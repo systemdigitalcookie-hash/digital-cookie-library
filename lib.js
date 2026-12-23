@@ -1,14 +1,22 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const DEFAULT_OWNER = "systemdigitalcookie-hash";
 const DEFAULT_REPO = "digital-cookie-library";
 const DEFAULT_REF = "main";
 const DEFAULT_CACHE_TTL_MS = 120_000;
 const DEFAULT_API_BASE = "https://api.github.com";
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 const HTML_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.html$/i;
 
 export function loadConfig(env = process.env) {
   const ttl = Number(env.CACHE_TTL_MS);
+  const requestedSource = String(env.DECK_SOURCE || "").trim().toLowerCase();
+  const source = requestedSource === "github" ? "github" : "local";
   return {
+    source,
     token: env.GITHUB_TOKEN || "",
     owner: env.GITHUB_OWNER || DEFAULT_OWNER,
     repo: env.GITHUB_REPO || DEFAULT_REPO,
@@ -16,6 +24,7 @@ export function loadConfig(env = process.env) {
     apiBase: (env.GITHUB_API_BASE || DEFAULT_API_BASE).replace(/\/$/, ""),
     cacheTtlMs: Number.isFinite(ttl) && ttl > 0 ? ttl : DEFAULT_CACHE_TTL_MS,
     port: Number(env.PORT) || 3000,
+    decksDir: env.DECKS_DIR || path.join(ROOT_DIR, "decks"),
   };
 }
 
@@ -58,11 +67,14 @@ function firstMatch(html, patterns) {
   return "";
 }
 
+export function stripBrandSuffix(title) {
+  return String(title || "")
+    .replace(/\s+[—–|-]\s+Digital Cookie\s*$/i, "")
+    .trim();
+}
+
 export function extractDeckTitle(html, filename) {
   const source = String(html || "");
-  const title = firstMatch(source, [/<title[^>]*>([\s\S]*?)<\/title>/i]);
-  if (title) return title;
-
   const cover = firstMatch(source, [
     /<h1[^>]*class=["'][^"']*cover-headline[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i,
     /<(?:section|div)[^>]*slide-cover[^>]*data-title=["']([^"']+)["'][^>]*>/i,
@@ -70,6 +82,9 @@ export function extractDeckTitle(html, filename) {
     /<h1[^>]*>([\s\S]*?)<\/h1>/i,
   ]);
   if (cover) return cover;
+
+  const title = firstMatch(source, [/<title[^>]*>([\s\S]*?)<\/title>/i]);
+  if (title) return stripBrandSuffix(title) || title;
 
   return readableFilename(filename);
 }
@@ -106,14 +121,20 @@ export function createCache(ttlMs, now = () => Date.now()) {
   };
 }
 
-async function githubFetch(config, path, { raw = false } = {}) {
+function notFound(message = "Deck not found") {
+  const error = new Error(message);
+  error.status = 404;
+  return error;
+}
+
+async function githubFetch(config, pathName, { raw = false } = {}) {
   if (!config.token) {
     const error = new Error("GITHUB_TOKEN is not set");
     error.status = 500;
     throw error;
   }
 
-  const url = `${config.apiBase}${path}`;
+  const url = `${config.apiBase}${pathName}`;
   const headers = {
     Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json",
     Authorization: `Bearer ${config.token}`,
@@ -140,8 +161,51 @@ function contentsPath(config, repoPath) {
   return `/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/${encoded}?ref=${encodeURIComponent(config.ref)}`;
 }
 
+function resolveDeckPath(decksDir, filename) {
+  const root = path.resolve(decksDir);
+  const resolved = path.resolve(root, filename);
+  const relative = path.relative(root, resolved);
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw notFound();
+  }
+  return resolved;
+}
+
+async function listLocalDeckFiles(decksDir) {
+  let entries;
+  try {
+    entries = await fs.readdir(decksDir, { withFileTypes: true });
+  } catch (error) {
+    if (error && error.code === "ENOENT") return [];
+    throw error;
+  }
+
+  return entries
+    .filter((entry) => entry.isFile() && isSafeDeckName(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+async function readLocalDeck(decksDir, filename) {
+  const filePath = resolveDeckPath(decksDir, filename);
+  try {
+    return await fs.readFile(filePath, "utf8");
+  } catch (error) {
+    if (error && (error.code === "ENOENT" || error.code === "EISDIR")) {
+      throw notFound();
+    }
+    throw error;
+  }
+}
+
 export function createLibrary(config, cache = createCache(config.cacheTtlMs)) {
+  const useGithub = config.source === "github";
+
   async function listDeckFiles() {
+    if (!useGithub) {
+      return listLocalDeckFiles(config.decksDir);
+    }
+
     const cached = cache.get("deck-files");
     if (cached) return cached;
 
@@ -156,29 +220,31 @@ export function createLibrary(config, cache = createCache(config.cacheTtlMs)) {
 
   async function getDeckHtml(filename) {
     if (!isSafeDeckName(filename)) {
-      const error = new Error("Deck not found");
-      error.status = 404;
-      throw error;
+      throw notFound();
+    }
+
+    const files = await listDeckFiles();
+    if (!files.includes(filename)) {
+      throw notFound();
+    }
+
+    if (!useGithub) {
+      return readLocalDeck(config.decksDir, filename);
     }
 
     const cacheKey = `deck:${filename}`;
     const cached = cache.get(cacheKey);
     if (cached) return cached;
 
-    const files = await listDeckFiles();
-    if (!files.includes(filename)) {
-      const error = new Error("Deck not found");
-      error.status = 404;
-      throw error;
-    }
-
     const html = await githubFetch(config, contentsPath(config, `decks/${filename}`), { raw: true });
     return cache.set(cacheKey, html);
   }
 
   async function listDecks() {
-    const cached = cache.get("decks");
-    if (cached) return cached;
+    if (useGithub) {
+      const cached = cache.get("decks");
+      if (cached) return cached;
+    }
 
     const files = await listDeckFiles();
     const decks = [];
@@ -192,7 +258,8 @@ export function createLibrary(config, cache = createCache(config.cacheTtlMs)) {
     }
 
     decks.sort((a, b) => a.title.localeCompare(b.title) || a.filename.localeCompare(b.filename));
-    return cache.set("decks", decks);
+    if (useGithub) return cache.set("decks", decks);
+    return decks;
   }
 
   return { listDecks, getDeckHtml, listDeckFiles, cache };

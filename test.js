@@ -1,4 +1,7 @@
+import fs from "node:fs/promises";
 import http from "node:http";
+import os from "node:os";
+import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -8,6 +11,7 @@ import {
   isSafeDeckName,
   loadConfig,
   readableFilename,
+  stripBrandSuffix,
 } from "./lib.js";
 import { createApp } from "./server.js";
 
@@ -28,25 +32,38 @@ function close(server) {
   });
 }
 
-async function request(port, path, options = {}) {
-  const response = await fetch(`http://127.0.0.1:${port}${path}`, options);
+async function request(port, pathName, options = {}) {
+  const response = await fetch(`http://127.0.0.1:${port}${pathName}`, options);
   const text = await response.text();
   return { response, text };
 }
 
 describe("title helpers", () => {
-  it("prefers the HTML title", () => {
+  it("prefers the cover title over the HTML title", () => {
     const html = `<html><head><title>Introduction to Vibe Coding — Digital Cookie</title></head>
-      <body><h1 class="cover-headline">Cover Title</h1></body></html>`;
+      <body><h1 class="cover-headline">Introduction to Vibe Coding</h1></body></html>`;
     assert.equal(
       extractDeckTitle(html, "introduction-to-vibe-coding.html"),
-      "Introduction to Vibe Coding — Digital Cookie"
+      "Introduction to Vibe Coding"
     );
   });
 
-  it("falls back to the cover title", () => {
-    const html = `<html><body><h1 class="cover-headline">Introduction to Vibe Coding</h1></body></html>`;
-    assert.equal(extractDeckTitle(html, "deck.html"), "Introduction to Vibe Coding");
+  it("strips a Digital Cookie suffix from a title fallback", () => {
+    assert.equal(
+      extractDeckTitle(
+        "<html><head><title>Introduction to Vibe Coding — Digital Cookie</title></head></html>",
+        "deck.html"
+      ),
+      "Introduction to Vibe Coding"
+    );
+    assert.equal(
+      extractDeckTitle(
+        "<html><head><title>Introduction to Vibe Coding | Digital Cookie</title></head></html>",
+        "deck.html"
+      ),
+      "Introduction to Vibe Coding"
+    );
+    assert.equal(stripBrandSuffix("Notes — Digital Cookie"), "Notes");
   });
 
   it("falls back to a readable file name", () => {
@@ -58,6 +75,13 @@ describe("title helpers", () => {
     assert.equal(isSafeDeckName("introduction-to-vibe-coding.html"), true);
     assert.equal(isSafeDeckName("../secret.html"), false);
     assert.equal(isSafeDeckName("notes.md"), false);
+  });
+
+  it("defaults to local decks and does not require a token", () => {
+    const config = loadConfig({});
+    assert.equal(config.source, "local");
+    assert.equal(config.token, "");
+    assert.match(config.decksDir, /decks$/);
   });
 });
 
@@ -72,7 +96,74 @@ describe("cache", () => {
   });
 });
 
-describe("site", () => {
+describe("local site", () => {
+  let app;
+  let appPort;
+  let decksDir;
+
+  before(async () => {
+    decksDir = await fs.mkdtemp(path.join(os.tmpdir(), "dc-decks-"));
+    await fs.writeFile(
+      path.join(decksDir, "introduction-to-vibe-coding.html"),
+      `<!DOCTYPE html><html><head><title>Introduction to Vibe Coding — Digital Cookie</title></head>
+      <body><section class="slide-cover" data-title="Introduction to Vibe Coding"><h1 class="cover-headline">Introduction to Vibe Coding</h1></section></body></html>`
+    );
+    await fs.writeFile(
+      path.join(decksDir, "cover-only.html"),
+      `<!DOCTYPE html><html><body><h1 class="cover-headline">Cover Only Deck</h1><p>Slides</p></body></html>`
+    );
+    await fs.writeFile(path.join(decksDir, "README.md"), "not a deck");
+    await fs.writeFile(path.join(decksDir, "..secret.html"), "nope");
+
+    const config = loadConfig({
+      DECKS_DIR: decksDir,
+      PORT: "0",
+    });
+    const library = createLibrary(config);
+    app = http.createServer(createApp(config, library));
+    appPort = await listen(app);
+  });
+
+  after(async () => {
+    await close(app);
+    await fs.rm(decksDir, { recursive: true, force: true });
+  });
+
+  it("lists local html decks without a GitHub token", async () => {
+    const { response, text } = await request(appPort, "/");
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /text\/html/);
+    assert.match(text, /Digital Cookie Decks/);
+    assert.match(text, />Introduction to Vibe Coding</);
+    assert.doesNotMatch(text, /Introduction to Vibe Coding — Digital Cookie/);
+    assert.match(text, /Cover Only Deck/);
+    assert.match(text, /href="\/decks\/introduction-to-vibe-coding.html"/);
+    assert.doesNotMatch(text, /README/);
+    assert.doesNotMatch(text, /secret/);
+  });
+
+  it("serves a local deck as html slides, not source", async () => {
+    const { response, text } = await request(appPort, "/decks/introduction-to-vibe-coding.html");
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+    assert.match(text, /<!DOCTYPE html>/);
+    assert.match(text, /<h1 class="cover-headline">Introduction to Vibe Coding<\/h1>/);
+    assert.doesNotMatch(text, /&lt;h1/);
+  });
+
+  it("returns 404 for unknown, unlisted, or unsafe paths", async () => {
+    const missing = await request(appPort, "/decks/nope.html");
+    const readme = await request(appPort, "/decks/README.md");
+    const traversal = await request(appPort, "/decks/..%2FREADME.md");
+    const sneaky = await request(appPort, "/decks/..secret.html");
+    assert.equal(missing.response.status, 404);
+    assert.equal(readme.response.status, 404);
+    assert.equal(traversal.response.status, 404);
+    assert.equal(sneaky.response.status, 404);
+  });
+});
+
+describe("optional github site", () => {
   let github;
   let app;
   let githubPort;
@@ -127,6 +218,7 @@ describe("site", () => {
     githubPort = await listen(github);
 
     const config = loadConfig({
+      DECK_SOURCE: "github",
       GITHUB_TOKEN: TOKEN,
       GITHUB_API_BASE: `http://127.0.0.1:${githubPort}`,
       CACHE_TTL_MS: "60000",
@@ -142,25 +234,12 @@ describe("site", () => {
     await close(github);
   });
 
-  it("lists every html deck with a readable name", async () => {
+  it("lists github decks with cover titles", async () => {
     const { response, text } = await request(appPort, "/");
     assert.equal(response.status, 200);
-    assert.match(response.headers.get("content-type"), /text\/html/);
-    assert.match(text, /Digital Cookie Decks/);
-    assert.match(text, /Introduction to Vibe Coding — Digital Cookie/);
+    assert.match(text, />Introduction to Vibe Coding</);
     assert.match(text, /Cover Only Deck/);
-    assert.match(text, /href="\/decks\/introduction-to-vibe-coding.html"/);
     assert.doesNotMatch(text, /README/);
-    assert.doesNotMatch(text, new RegExp(TOKEN));
-  });
-
-  it("serves a deck as html slides, not source", async () => {
-    const { response, text } = await request(appPort, "/decks/introduction-to-vibe-coding.html");
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
-    assert.match(text, /<!DOCTYPE html>/);
-    assert.match(text, /<h1 class="cover-headline">Introduction to Vibe Coding<\/h1>/);
-    assert.doesNotMatch(text, /&lt;h1/);
     assert.doesNotMatch(text, new RegExp(TOKEN));
   });
 
@@ -172,13 +251,6 @@ describe("site", () => {
       assert.doesNotMatch(page.text, new RegExp(TOKEN));
       assert.doesNotMatch(JSON.stringify([...page.response.headers]), /test-token/);
     }
-  });
-
-  it("returns 404 for unknown or unsafe paths", async () => {
-    const missing = await request(appPort, "/decks/nope.html");
-    const traversal = await request(appPort, "/decks/..%2FREADME.md");
-    assert.equal(missing.response.status, 404);
-    assert.equal(traversal.response.status, 404);
   });
 
   it("caches GitHub reads", async () => {
