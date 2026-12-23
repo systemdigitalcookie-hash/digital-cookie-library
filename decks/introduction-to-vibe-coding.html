@@ -1566,6 +1566,9 @@
   /* v17: contact emails are selectable text */
   .contact-email { cursor: text; user-select: text; -webkit-user-select: text; }
   .contact-email-link { text-decoration: none; }
+
+  .nav-bar { display: none !important; }
+  :root { --nav-h: 0px; }
 </style>
 </head>
 <body>
@@ -2488,16 +2491,23 @@
     buildSliders();
     renderRadarData(displayValues);
   }
-  /* Swipe left/right and tap the slide to move between slides on phones */
+  /* Tap the left or right side anywhere, or swipe, to move between slides */
   (function () {
-    const stage = document.getElementById('stage') || document.body;
-    let sx = 0, sy = 0, st = 0, tracking = false;
-    stage.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) { tracking = false; return; }
-      if (gridModal && gridModal.classList.contains('open')) { tracking = false; return; }
+    let sx = 0, sy = 0, st = 0, tracking = false, lastTouch = 0;
+    function blocked(tgt) {
+      if (gridModal && gridModal.classList.contains('open')) return true;
+      return !!(tgt && tgt.closest && tgt.closest('a, button, input, textarea, select, .grid-modal'));
+    }
+    function go(x) {
+      if (x > window.innerWidth / 2) showSlide(currentIndex + 1);
+      else showSlide(currentIndex - 1);
+    }
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || blocked(e.target)) { tracking = false; return; }
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); tracking = true;
     }, { passive: true });
-    stage.addEventListener('touchend', (e) => {
+    document.addEventListener('touchend', (e) => {
+      lastTouch = Date.now();
       if (!tracking) return;
       tracking = false;
       const t = e.changedTouches[0];
@@ -2506,14 +2516,13 @@
         if (dx < 0) showSlide(currentIndex + 1); else showSlide(currentIndex - 1);
         return;
       }
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - st < 400) {
-        const tgt = e.target;
-        if (tgt && tgt.closest && tgt.closest('a, button, input, textarea, select')) return;
-        const r = stage.getBoundingClientRect();
-        if (t.clientX - r.left > r.width * 0.35) showSlide(currentIndex + 1);
-        else showSlide(currentIndex - 1);
-      }
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - st < 500) go(t.clientX);
     }, { passive: true });
+    document.addEventListener('click', (e) => {
+      if (Date.now() - lastTouch < 800) return;
+      if (blocked(e.target)) return;
+      go(e.clientX);
+    });
   })();
 
 })();
