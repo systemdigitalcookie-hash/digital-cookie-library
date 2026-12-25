@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is a Database? — Digital Cookie</title>
+<style>
+  :root {
+    /* Digital Cookie Editorial Brand Palette */
+    --bg-stage: #F2E8E3;
+    --bg-slide: #FDF7F4;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F7EFEA;
+    --bg-tint: #F4E6E0;
+
+    --ink: #3B2826;
+    --ink-2: #5E4B49;
+    --ink-3: #8C7774;
+
+    --line: #EAE0DA;
+    --line-strong: #DBCBC3;
+
+    --rose: #A46460;
+    --rose-dark: #874D49;
+    --rose-soft: #F9ECEA;
+    --rose-border: #E5C8C4;
+
+    --sage: #5A7A68;
+    --sage-soft: #EFF4F1;
+    --sage-border: #CEDDD4;
+
+    --ochre: #A97438;
+    --ochre-soft: #FBF4EA;
+    --ochre-border: #E7D5BC;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+    --slide-w: 1280px;
+    --slide-h: 720px;
+    --slide-scale: 1;
+    --nav-h: 0px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-stage);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  .deck-shell {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px 18px;
+  }
+
+  .slide-frame {
+    width: var(--slide-w);
+    height: var(--slide-h);
+    position: relative;
+    transform: scale(var(--slide-scale));
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-slide);
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 18px 48px rgba(59, 40, 38, 0.08);
+    padding: 34px 56px 34px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+    animation: slideFade 200ms ease-out;
+  }
+
+  @keyframes slideFade {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .slide-num-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.1em;
+  }
+
+  .slide-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brown-title {
+    align-self: center;
+    flex-shrink: 0;
+    background: #3B2826;
+    color: #FDF7F4;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 15px 30px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(59,40,38,0.10);
+    margin: 0 0 18px;
+    letter-spacing: -0.015em;
+  }
+
+  .brown-title.compact {
+    padding: 13px 28px;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+
+  /* Brand Wordmark */
+  .dc-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .dc-logo-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .dc-wordmark {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  /* Shared Warm Panel Container */
+  .warm-panel {
+    width: 100%;
+    background: #FBF3EF;
+    border: 1px solid #EFE1DA;
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .bottom-pill {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1.2px solid var(--line-strong);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    box-shadow: 0 2px 8px rgba(59, 40, 38, 0.04);
+  }
+
+  .bottom-pill strong {
+    color: var(--ink);
+    font-weight: 750;
+  }
+
+  .bottom-pill svg {
+    color: var(--rose);
+    flex-shrink: 0;
+  }
+
+  /* ============================
+     SLIDE 1 — EDITORIAL COVER
+     ============================ */
+  .slide-cover {
+    padding: 46px 64px 42px;
+    justify-content: space-between;
+    background: var(--bg-slide);
+  }
+
+  .cover-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cover-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 920px;
+    padding: 16px 0;
+  }
+
+  .cover-byline {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 22px;
+  }
+
+  .cover-headline {
+    font-size: 86px;
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    color: var(--ink);
+    margin-bottom: 36px;
+  }
+
+  .cover-loop {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .cover-loop-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 22px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1.4px solid var(--line-strong);
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(59, 40, 38, 0.05);
+  }
+
+  .cover-loop-pill.mid {
+    background: var(--rose-soft);
+    border-color: var(--rose-border);
+    color: var(--rose-dark);
+  }
+
+  .cover-loop-pill.end {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FDF7F4;
+  }
+
+  .cover-loop-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rose);
+  }
+
+  .cover-loop-pill.end .cover-loop-dot {
+    background: #E2BEB9;
+  }
+
+  .cover-sep {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rose);
+    line-height: 1;
+  }
+
+  .cover-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .cover-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  /* ============================
+     SLIDE 2 — WHY NOT JUST EXCEL
+     ============================ */
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 56px 1fr;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .vs-card {
+    background: var(--bg-card);
+    border: 1.4px solid #D8C6BD;
+    border-radius: 14px;
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 16px rgba(59, 40, 38, 0.06);
+  }
+
+  .vs-card.highlight {
+    background: var(--rose-soft);
+    border: 2.2px solid var(--rose);
+  }
+
+  .vs-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .vs-card.highlight .vs-head {
+    border-bottom-color: var(--rose-border);
+  }
+
+  .vs-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    background: var(--bg-subtle);
+    border: 1.2px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .vs-card.highlight .vs-icon {
+    background: #FFFFFF;
+    border-color: var(--rose-border);
+    color: var(--rose-dark);
+  }
+
+  .vs-head h2 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .vs-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .vs-card.highlight .vs-kicker {
+    color: var(--rose-dark);
+  }
+
+  .vs-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .vs-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    font-size: 15.5px;
+    line-height: 1.42;
+    color: var(--ink-2);
+  }
+
+  .vs-list strong {
+    color: var(--ink);
+    font-weight: 750;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .vs-badge-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .vs-badge-icon.no {
+    background: #F4E6E0;
+    color: var(--rose-dark);
+    border: 1px solid var(--rose-border);
+  }
+
+  .vs-badge-icon.yes {
+    background: var(--sage-soft);
+    color: var(--sage);
+    border: 1px solid var(--sage-border);
+  }
+
+  .vs-mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vs-pill {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #FDF7F4;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(59, 40, 38, 0.14);
+  }
+
+  /* ============================
+     SLIDE 3 — 3 MAIN TYPES
+     ============================ */
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .type-card {
+    background: var(--bg-card);
+    border: 1.4px solid #D8C6BD;
+    border-radius: 14px;
+    padding: 26px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 336px;
+    box-shadow: 0 4px 16px rgba(59, 40, 38, 0.06);
+  }
+
+  .type-card.highlight {
+    background: var(--rose-soft);
+    border: 2.2px solid var(--rose);
+  }
+
+  .type-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .type-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--rose-soft);
+    border: 1.2px solid var(--rose-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rose-dark);
+  }
+
+  .type-card.highlight .type-icon {
+    background: #FFFFFF;
+  }
+
+  .type-card.ochre .type-icon {
+    background: var(--ochre-soft);
+    border-color: var(--ochre-border);
+    color: var(--ochre);
+  }
+
+  .type-card.sage .type-icon {
+    background: var(--sage-soft);
+    border-color: var(--sage-border);
+    color: var(--sage);
+  }
+
+  .type-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+
+  .type-card.highlight .type-badge {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #FFFFFF;
+  }
+
+  .type-title {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .type-desc {
+    font-size: 15.5px;
+    line-height: 1.48;
+    color: var(--ink-2);
+    margin-bottom: 20px;
+  }
+
+  .type-examples {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .type-card.highlight .type-examples {
+    border-top-color: var(--rose-border);
+  }
+
+  .ex-chip {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .type-card.highlight .ex-chip {
+    background: #FFFFFF;
+    border-color: var(--rose-border);
+    color: var(--rose-dark);
+  }
+
+  /* ============================
+     SLIDE 4 — RELATIONAL VS DOCUMENT
+     ============================ */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .cmp-box {
+    background: var(--bg-card);
+    border: 1.4px solid #D8C6BD;
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 14px rgba(59, 40, 38, 0.05);
+  }
+
+  .cmp-box.rel {
+    border-color: var(--rose-border);
+  }
+
+  .cmp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .cmp-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .cmp-title svg {
+    color: var(--rose-dark);
+  }
+
+  .cmp-box.doc .cmp-title svg {
+    color: var(--ochre);
+  }
+
+  .cmp-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--rose-soft);
+    color: var(--rose-dark);
+    border: 1px solid var(--rose-border);
+  }
+
+  .cmp-box.doc .cmp-tag {
+    background: var(--ochre-soft);
+    color: var(--ochre);
+    border-color: var(--ochre-border);
+  }
+
+  .mini-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    border: 1.2px solid var(--line-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-slide);
+  }
+
+  .mini-tbl caption {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 0 0 5px 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .mini-tbl th {
+    background: #F4E6E0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .mini-tbl td {
+    padding: 8px 10px;
+    color: var(--ink-2);
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mini-tbl tr:last-child td {
+    border-bottom: none;
+  }
+
+  .id-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--rose-soft);
+    color: var(--rose-dark);
+    border: 1px solid var(--rose-border);
+  }
+
+  .rel-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 9px 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--rose-dark);
+  }
+
+  .json-block {
+    background: #FDF9F6;
+    border: 1.2px solid var(--ochre-border);
+    border-radius: 10px;
+    padding: 15px 18px;
+    font-family: var(--font-mono);
+    font-size: 12.8px;
+    line-height: 1.58;
+    color: var(--ink);
+    white-space: pre;
+    overflow: hidden;
+  }
+
+  .jk { color: var(--rose-dark); font-weight: 700; }
+  .js { color: var(--sage); }
+  .jn { color: var(--ochre); font-weight: 700; }
+  .jp { color: var(--ink-3); }
+
+  .cmp-foot {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cmp-chip {
+    font-size: 12px;
+    font-weight: 650;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+
+  .takeaway-row {
+    width: 100%;
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .takeaway-strip {
+    background: var(--bg-card);
+    border: 1.2px solid var(--line-strong);
+    border-radius: 11px;
+    padding: 11px 18px;
+    font-size: 14px;
+    line-height: 1.38;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .takeaway-strip strong {
+    color: var(--ink);
+    font-weight: 750;
+  }
+
+  .takeaway-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--rose);
+    flex-shrink: 0;
+  }
+
+  .takeaway-dot.ochre {
+    background: var(--ochre);
+  }
+
+  /* ============================
+     SLIDE 5 — WHAT IS A SCHEMA?
+     ============================ */
+  .blueprint-bar {
+    background: var(--bg-card);
+    border: 1.4px solid var(--rose-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(59, 40, 38, 0.04);
+  }
+
+  .bp-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: #FDF7F4;
+    background: var(--ink);
+    padding: 7px 13px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .bp-fields {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .bp-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .bp-type {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--rose-soft);
+    color: var(--rose-dark);
+  }
+
+  .bp-type.sage {
+    background: var(--sage-soft);
+    color: var(--sage);
+  }
+
+  .bp-type.ochre {
+    background: var(--ochre-soft);
+    color: var(--ochre);
+  }
+
+  .schema-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .schema-card {
+    background: var(--bg-card);
+    border: 1.3px solid #D8C6BD;
+    border-radius: 13px;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 196px;
+    box-shadow: 0 3px 10px rgba(59, 40, 38, 0.05);
+  }
+
+  .schema-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--rose-soft);
+    border: 1.2px solid var(--rose-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rose-dark);
+  }
+
+  .schema-icon.ochre {
+    background: var(--ochre-soft);
+    border-color: var(--ochre-border);
+    color: var(--ochre);
+  }
+
+  .schema-icon.sage {
+    background: var(--sage-soft);
+    border-color: var(--sage-border);
+    color: var(--sage);
+  }
+
+  .schema-card h3 {
+    font-size: 17.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .schema-card p {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .contrast-strip {
+    width: 100%;
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .contrast-box {
+    border-radius: 11px;
+    padding: 13px 20px;
+    font-size: 14.5px;
+    line-height: 1.38;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .contrast-box.bad {
+    background: #F4E6E0;
+    border: 1.2px solid var(--rose-border);
+    color: var(--ink-2);
+  }
+
+  .contrast-box.good {
+    background: var(--sage-soft);
+    border: 1.2px solid var(--sage-border);
+    color: var(--ink);
+  }
+
+  .contrast-box strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  /* ============================
+     SLIDES 6–9 — SVG DIAGRAMS
+     ============================ */
+  .diagram-panel {
+    width: 100%;
+    background: #FBF3EF;
+    border: 1px solid #EFE1DA;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .diagram-svg {
+    width: 100%;
+    height: auto;
+    max-height: 415px;
+    display: block;
+  }
+
+  /* ============================
+     SLIDE 10 — WHY THIS MATTERS
+     ============================ */
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 26px;
+  }
+
+  .why-card {
+    background: var(--bg-card);
+    border: 1.4px solid #D8C6BD;
+    border-radius: 13px;
+    padding: 26px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 164px;
+    box-shadow: 0 3px 12px rgba(59, 40, 38, 0.06);
+  }
+
+  .why-card.highlight {
+    background: var(--rose-soft);
+    border: 2.4px solid var(--rose);
+  }
+
+  .why-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--rose);
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .why-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .why-text h3 {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .why-text p {
+    font-size: 14.5px;
+    line-height: 1.44;
+    color: var(--ink-2);
+  }
+
+  .why-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 15px;
+    background: var(--rose-soft);
+    border: 1.2px solid var(--rose-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rose-dark);
+    flex-shrink: 0;
+  }
+
+  .why-card.highlight .why-icon {
+    background: #FFFFFF;
+  }
+
+  /* ============================
+     GRID OVERVIEW MODAL (G key)
+     ============================ */
+  .grid-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(59, 40, 38, 0.56);
+    backdrop-filter: blur(5px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+
+  .grid-modal.open {
+    display: flex;
+  }
+
+  .grid-panel {
+    width: 100%;
+    max-width: 980px;
+    max-height: 90vh;
+    background: var(--bg-slide);
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .grid-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .grid-panel-head h2 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-btn {
+    border: 1px solid var(--line-strong);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 650;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    overflow-y: auto;
+    padding-bottom: 4px;
+  }
+
+  .grid-thumb {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 15px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 140ms ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 112px;
+  }
+
+  .grid-thumb:hover {
+    border-color: var(--ink);
+  }
+
+  .grid-thumb.current {
+    border-color: var(--ink);
+    background: var(--bg-subtle);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .grid-thumb .g-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--rose);
+    margin-bottom: 6px;
+  }
+
+  .grid-thumb .g-title {
+    font-size: 14.5px;
+    font-weight: 750;
+    line-height: 1.28;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .grid-thumb .g-desc {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-3);
+  }
+
+  /* Standing rule: hide bottom nav bar */
+  .nav-bar { display: none !important; }
+
+  /* ============================
+     MOBILE RESPONSIVE LAYOUT
+     ============================ */
+  @media (max-width: 768px) {
+    html, body {
+      overflow: hidden;
+    }
+
+    .stage {
+      padding: 0;
+      align-items: stretch;
+      justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide-frame {
+      width: 100%;
+      height: auto;
+      min-height: 100%;
+      transform: none !important;
+    }
+
+    .slide {
+      position: relative;
+      height: auto;
+      min-height: 100vh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      padding: 20px 18px 28px;
+      overflow: visible;
+    }
+
+    .cover-headline {
+      font-size: 46px;
+    }
+
+    .warm-panel,
+    .diagram-panel {
+      padding: 18px 16px;
+    }
+
+    .vs-grid,
+    .types-grid,
+    .compare-grid,
+    .takeaway-row,
+    .schema-grid,
+    .contrast-strip,
+    .why-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .vs-mid {
+      padding: 4px 0;
+    }
+
+    .blueprint-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .bp-fields {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    .type-card {
+      min-height: auto;
+    }
+
+    .grid-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="deck-shell">
+  <main class="stage" id="stage">
+    <div class="slide-frame" id="slideFrame">
+
+      <!-- ====================================================
+           SLIDE 1: EDITORIAL COVER
+           ==================================================== -->
+      <section class="slide slide-cover active" data-slide="1" data-title="What is a Database?" data-summary="A visual guide to databases, schemas, linked tables, and AI-ready data">
+        <div class="cover-topbar">
+          <div class="dc-brand-lockup">
+            <img class="dc-logo-img" src="data:image/png;base64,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" alt="Digital Cookie">
+            <span class="dc-wordmark">Digital Cookie</span>
+          </div>
+          <div class="slide-num-badge">01 / 10</div>
+        </div>
+
+        <div class="cover-hero">
+          <div class="cover-byline">Notion &amp; AI Consultancy · Thomas Yang</div>
+          <h1 class="cover-headline">What is a<br>Database?</h1>
+          <div class="cover-loop" aria-label="Relational, Document, Schema">
+            <span class="cover-loop-pill"><span class="cover-loop-dot"></span>Relational</span>
+            <span class="cover-sep" aria-hidden="true">·</span>
+            <span class="cover-loop-pill mid"><span class="cover-loop-dot"></span>Document</span>
+            <span class="cover-sep" aria-hidden="true">·</span>
+            <span class="cover-loop-pill end"><span class="cover-loop-dot"></span>Schema</span>
+          </div>
+        </div>
+
+        <div class="cover-footer">
+          <div class="cover-author">
+            <span>Thomas Yang</span>
+            <span>·</span>
+            <span>Digital Cookie, Malaysia</span>
+          </div>
+          <div class="slide-num-badge">PRESS → TO BEGIN</div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 2: WHY NOT JUST EXCEL?
+           ==================================================== -->
+      <section class="slide" data-slide="2" data-title="Why Not Just Excel?" data-summary="Why spreadsheets break for teams and apps, and how real databases fix it">
+        <div class="slide-top">
+          <div class="slide-num-badge">02 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title">Why Not Just Excel?</div>
+          <div class="warm-panel">
+            <div class="vs-grid">
+              <div class="vs-card">
+                <div class="vs-head">
+                  <div class="vs-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+                  </div>
+                  <div>
+                    <h2>Spreadsheets</h2>
+                    <div class="vs-kicker">Quick lists &amp; scratchpads</div>
+                  </div>
+                </div>
+                <ul class="vs-list">
+                  <li>
+                    <span class="vs-badge-icon no" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </span>
+                    <div><strong>Break with multiple users</strong>Conflicting edits, locked tabs, and accidental overwrites.</div>
+                  </li>
+                  <li>
+                    <span class="vs-badge-icon no" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </span>
+                    <div><strong>Fragile formulas</strong>One wrong drag or paste silently breaks totals across sheets.</div>
+                  </li>
+                  <li>
+                    <span class="vs-badge-icon no" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </span>
+                    <div><strong>No strict rules</strong>Text, numbers, blank cells, and typos mix in the same column.</div>
+                  </li>
+                  <li>
+                    <span class="vs-badge-icon no" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </span>
+                    <div><strong>Apps can't safely read/write</strong>Too slow and brittle to power real websites or automations.</div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="vs-mid">
+                <span class="vs-pill">VS</span>
+              </div>
+
+              <div class="vs-card highlight">
+                <div class="vs-head">
+                  <div class="vs-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                  </div>
+                  <div>
+                    <h2>Real Databases</h2>
+                    <div class="vs-kicker">Built for apps &amp; teams</div>
+                  </div>
+                </div>
+                <ul class="vs-list">
+                  <li>
+                    <span class="vs-badge-icon yes" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div><strong>Multi-user safety</strong>Hundreds of people and apps read and write at the same time.</div>
+                  </li>
+                  <li>
+                    <span class="vs-badge-icon yes" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div><strong>Strict data rules</strong>Rejects bad formats, missing fields, and duplicate IDs automatically.</div>
+                  </li>
+                  <li>
+                    <span class="vs-badge-icon yes" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div><strong>Instant lookups</strong>Finds any record out of millions in milliseconds.</div>
+                  </li>
+                  <li>
+                    <span class="vs-badge-icon yes" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div><strong>Clean links at scale</strong>Connects thousands of records cleanly without copy-pasting.</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 3: 3 MAIN TYPES
+           ==================================================== -->
+      <section class="slide" data-slide="3" data-title="3 Main Types" data-summary="Relational (SQL), Document (MongoDB style), Key-Value (Redis/KV), plus Vector DBs">
+        <div class="slide-top">
+          <div class="slide-num-badge">03 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title">3 Main Types</div>
+          <div class="warm-panel" style="padding: 26px 28px;">
+            <div class="types-grid">
+              <div class="type-card highlight">
+                <div>
+                  <div class="type-top">
+                    <span class="type-icon" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                    </span>
+                    <span class="type-badge">Default · 90% of apps</span>
+                  </div>
+                  <h2 class="type-title">Relational (SQL)</h2>
+                  <p class="type-desc">Structured tables linked together by IDs. The rock-solid default for almost every business app.</p>
+                </div>
+                <div class="type-examples">
+                  <span class="ex-chip">Postgres</span>
+                  <span class="ex-chip">Cloudflare D1</span>
+                  <span class="ex-chip">Notion DBs</span>
+                </div>
+              </div>
+
+              <div class="type-card ochre">
+                <div>
+                  <div class="type-top">
+                    <span class="type-icon" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+                    </span>
+                    <span class="type-badge">Flexible Shape</span>
+                  </div>
+                  <h2 class="type-title">Document</h2>
+                  <p class="type-desc">JSON-like records (MongoDB style) where every entry can hold nested data and different fields.</p>
+                </div>
+                <div class="type-examples">
+                  <span class="ex-chip">MongoDB</span>
+                  <span class="ex-chip">Firestore</span>
+                </div>
+              </div>
+
+              <div class="type-card sage">
+                <div>
+                  <div class="type-top">
+                    <span class="type-icon" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </span>
+                    <span class="type-badge">Instant Lookup</span>
+                  </div>
+                  <h2 class="type-title">Key-Value</h2>
+                  <p class="type-desc">Ultra-fast lookup pairs (<code>key → value</code>) built for login sessions, feature flags, settings, and caching.</p>
+                </div>
+                <div class="type-examples">
+                  <span class="ex-chip">Redis</span>
+                  <span class="ex-chip">Cloudflare KV</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+            <span>Bonus: <strong>Vector DBs</strong> store meaning &amp; embeddings so AI can search by similarity.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 4: RELATIONAL VS DOCUMENT
+           ==================================================== -->
+      <section class="slide" data-slide="4" data-title="Relational vs Document" data-summary="The exact same order stored as linked relational tables vs a nested MongoDB-style JSON document">
+        <div class="slide-top">
+          <div class="slide-num-badge">04 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title compact">Relational vs Document</div>
+          <div class="warm-panel" style="padding: 22px 26px;">
+            <div class="compare-grid">
+              <!-- Left: Relational -->
+              <div class="cmp-box rel">
+                <div>
+                  <div class="cmp-head">
+                    <div class="cmp-title">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                      <span>Relational (SQL)</span>
+                    </div>
+                    <span class="cmp-tag">Linked Tables</span>
+                  </div>
+
+                  <table class="mini-tbl">
+                    <caption>Customers</caption>
+                    <thead>
+                      <tr><th>id (PK)</th><th>name</th><th>email</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><span class="id-pill">C-01</span></td><td>Mei Lin</td><td>mei@co.my</td></tr>
+                    </tbody>
+                  </table>
+
+                  <div class="rel-connector">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                    <span>linked by customer_id = C-01</span>
+                  </div>
+
+                  <table class="mini-tbl">
+                    <caption>Orders</caption>
+                    <thead>
+                      <tr><th>id</th><th>customer_id</th><th>item</th><th>total</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>ORD-88</td><td><span class="id-pill">C-01</span></td><td>Matcha Kit</td><td>RM 120</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="cmp-foot">
+                  <span class="cmp-chip">Strict columns</span>
+                  <span class="cmp-chip">Zero repeated customer info</span>
+                </div>
+              </div>
+
+              <!-- Right: Document -->
+              <div class="cmp-box doc">
+                <div>
+                  <div class="cmp-head">
+                    <div class="cmp-title">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+                      <span>Document (MongoDB Style)</span>
+                    </div>
+                    <span class="cmp-tag">Nested JSON</span>
+                  </div>
+
+                  <div class="json-block"><span class="jp">{</span>
+  <span class="jk">"_id"</span><span class="jp">:</span> <span class="js">"ORD-88"</span><span class="jp">,</span>
+  <span class="jk">"customer"</span><span class="jp">: {</span>
+    <span class="jk">"name"</span><span class="jp">:</span> <span class="js">"Mei Lin"</span><span class="jp">,</span>
+    <span class="jk">"email"</span><span class="jp">:</span> <span class="js">"mei@co.my"</span>
+  <span class="jp">},</span>
+  <span class="jk">"items"</span><span class="jp">: [ {</span> <span class="jk">"title"</span><span class="jp">:</span> <span class="js">"Matcha Kit"</span><span class="jp">,</span> <span class="jk">"price"</span><span class="jp">:</span> <span class="jn">120</span> <span class="jp">} ],</span>
+  <span class="jk">"gift_note"</span><span class="jp">:</span> <span class="js">"Happy Birthday!"</span>
+<span class="jp">}</span></div>
+                </div>
+
+                <div class="cmp-foot">
+                  <span class="cmp-chip">All data in one record</span>
+                  <span class="cmp-chip">Flexible fields per entry</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-row">
+            <div class="takeaway-strip">
+              <span class="takeaway-dot"></span>
+              <span><strong>Relational</strong> when data connects &amp; must stay consistent.</span>
+            </div>
+            <div class="takeaway-strip">
+              <span class="takeaway-dot ochre"></span>
+              <span><strong>Document</strong> when every item looks different &amp; changes fast.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 5: WHAT IS A SCHEMA?
+           ==================================================== -->
+      <section class="slide" data-slide="5" data-title="What is a Schema?" data-summary="The 4 rules of a database schema and why structured blueprints prevent messy data">
+        <div class="slide-top">
+          <div class="slide-num-badge">05 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title compact">What is a Schema?</div>
+          <div class="warm-panel" style="padding: 22px 26px;">
+            <div class="blueprint-bar">
+              <span class="bp-label">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                BLUEPRINT · Products
+              </span>
+              <div class="bp-fields">
+                <span class="bp-field">id <span class="bp-type">PK · UNIQUE</span></span>
+                <span class="bp-field">title <span class="bp-type ochre">TEXT · REQ</span></span>
+                <span class="bp-field">price <span class="bp-type sage">NUMBER · &gt;0</span></span>
+                <span class="bp-field">category_id <span class="bp-type">FK → Categories</span></span>
+              </div>
+            </div>
+
+            <div class="schema-grid">
+              <div class="schema-card">
+                <div class="schema-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+                </div>
+                <h3>Fixed Columns</h3>
+                <p>Every single record in a table shares the exact same set of fields.</p>
+              </div>
+
+              <div class="schema-card">
+                <div class="schema-icon ochre" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                </div>
+                <h3>Data Types</h3>
+                <p>Text stays text, numbers stay numbers, and dates stay real dates.</p>
+              </div>
+
+              <div class="schema-card">
+                <div class="schema-icon sage" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <h3>Required Rules</h3>
+                <p>Blocks blank emails, missing prices, or duplicate IDs before saving.</p>
+              </div>
+
+              <div class="schema-card">
+                <div class="schema-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </div>
+                <h3>Relationships</h3>
+                <p>Defines exactly how tables connect so links never break or go stale.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="contrast-strip">
+            <div class="contrast-box bad">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#874D49" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+              <span><strong>Without a schema:</strong> messy data, broken apps, AI guessing.</span>
+            </div>
+            <div class="contrast-box good">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A7A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span><strong>With a schema:</strong> clean data any app or AI can trust.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 6: HOW TABLES LINK
+           ==================================================== -->
+      <section class="slide" data-slide="6" data-title="How Tables Link" data-summary="Primary Keys and Foreign Keys connecting Clients to Invoices cleanly">
+        <div class="slide-top">
+          <div class="slide-num-badge">06 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title compact">How Tables Link</div>
+          <div class="diagram-panel">
+            <svg class="diagram-svg" viewBox="0 0 1080 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clients table linked to Invoices table via Primary Key id and Foreign Key client_id">
+              <defs>
+                <marker id="arrow-rose-6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A46460"/>
+                </marker>
+                <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="114%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3B2826" flood-opacity="0.07"/>
+                </filter>
+              </defs>
+
+              <!-- LEFT TABLE: CLIENTS -->
+              <g filter="url(#card-shadow)">
+                <rect x="24" y="64" width="410" height="222" rx="14" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.6"/>
+                <path d="M 24 78 Q 24 64 38 64 L 420 64 Q 434 64 434 78 L 434 114 L 24 114 Z" fill="#3B2826"/>
+                <text x="44" y="96" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="800" fill="#FDF7F4">Clients</text>
+                <rect x="298" y="77" width="118" height="24" rx="6" fill="#A46460"/>
+                <text x="357" y="93" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">PRIMARY KEY</text>
+
+                <!-- Column Headers -->
+                <rect x="24" y="114" width="410" height="36" fill="#F4E6E0"/>
+                <line x1="24" y1="150" x2="434" y2="150" stroke="#DBCBC3" stroke-width="1.2"/>
+                <text x="44" y="137" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#874D49">id (PK)</text>
+                <text x="148" y="137" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#3B2826">company</text>
+                <text x="272" y="137" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#3B2826">email</text>
+
+                <!-- Row 1 (Highlighted) -->
+                <rect x="25" y="151" width="408" height="62" fill="#F9ECEA"/>
+                <line x1="24" y1="213" x2="434" y2="213" stroke="#E5C8C4" stroke-width="1.2"/>
+                <rect x="40" y="167" width="66" height="30" rx="7" fill="#A46460"/>
+                <text x="73" y="187" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#FFFFFF">C-01</text>
+                <text x="148" y="187" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#3B2826">Acme Co</text>
+                <text x="272" y="187" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#5E4B49">amy@acme.com</text>
+
+                <!-- Row 2 -->
+                <text x="46" y="253" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#8C7774">C-02</text>
+                <text x="148" y="253" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="500" fill="#8C7774">Kopi Labs</text>
+                <text x="272" y="253" font-family="ui-monospace, monospace" font-size="13" font-weight="500" fill="#8C7774">hi@kopi.my</text>
+              </g>
+
+              <!-- RIGHT TABLE: INVOICES -->
+              <g filter="url(#card-shadow)">
+                <rect x="646" y="42" width="410" height="290" rx="14" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.6"/>
+                <path d="M 646 56 Q 646 42 660 42 L 1042 42 Q 1056 42 1056 56 L 1056 92 L 646 92 Z" fill="#3B2826"/>
+                <text x="666" y="74" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="800" fill="#FDF7F4">Invoices</text>
+                <rect x="920" y="55" width="118" height="24" rx="6" fill="#A97438"/>
+                <text x="979" y="71" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">FOREIGN KEY</text>
+
+                <!-- Column Headers -->
+                <rect x="646" y="92" width="410" height="36" fill="#F4E6E0"/>
+                <line x1="646" y1="128" x2="1056" y2="128" stroke="#DBCBC3" stroke-width="1.2"/>
+                <text x="666" y="115" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#3B2826">id</text>
+                <text x="772" y="115" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#874D49">client_id (FK)</text>
+                <text x="938" y="115" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#3B2826">amount</text>
+
+                <!-- Row 1 (Highlighted) -->
+                <rect x="647" y="129" width="408" height="62" fill="#F9ECEA"/>
+                <line x1="646" y1="191" x2="1056" y2="191" stroke="#E5C8C4" stroke-width="1.2"/>
+                <text x="666" y="165" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#3B2826">INV-101</text>
+                <rect x="784" y="145" width="66" height="30" rx="7" fill="#FFFFFF" stroke="#A46460" stroke-width="1.8"/>
+                <text x="817" y="165" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#874D49">C-01</text>
+                <text x="938" y="165" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#3B2826">RM 4,500</text>
+
+                <!-- Row 2 (Highlighted) -->
+                <rect x="647" y="192" width="408" height="62" fill="#F9ECEA"/>
+                <line x1="646" y1="254" x2="1056" y2="254" stroke="#E5C8C4" stroke-width="1.2"/>
+                <text x="666" y="228" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#3B2826">INV-102</text>
+                <rect x="784" y="208" width="66" height="30" rx="7" fill="#FFFFFF" stroke="#A46460" stroke-width="1.8"/>
+                <text x="817" y="228" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#874D49">C-01</text>
+                <text x="938" y="228" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#3B2826">RM 2,800</text>
+
+                <!-- Row 3 -->
+                <text x="666" y="296" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#8C7774">INV-103</text>
+                <text x="794" y="296" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#8C7774">C-02</text>
+                <text x="938" y="296" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="500" fill="#8C7774">RM 1,900</text>
+              </g>
+
+              <!-- CURVED CONNECTORS FROM CLIENTS.id -> INVOICES.client_id -->
+              <circle cx="434" cy="182" r="5.5" fill="#A46460"/>
+              <path d="M 440 182 C 530 182, 545 160, 638 160" fill="none" stroke="#A46460" stroke-width="2.6" marker-end="url(#arrow-rose-6)"/>
+              <path d="M 440 182 C 530 182, 545 223, 638 223" fill="none" stroke="#A46460" stroke-width="2.6" marker-end="url(#arrow-rose-6)"/>
+
+              <!-- CENTER RELATIONSHIP PILL -->
+              <rect x="448" y="276" width="184" height="36" rx="18" fill="#FFFFFF" stroke="#A46460" stroke-width="1.6"/>
+              <text x="540" y="299" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="800" fill="#874D49">1 client → many invoices</text>
+            </svg>
+          </div>
+
+          <div class="bottom-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span><strong>Store each client once.</strong> Update their email in one place and every linked record stays accurate.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 7: EXAMPLE 1 · ONLINE STORE
+           ==================================================== -->
+      <section class="slide" data-slide="7" data-title="Example 1 · Online Store" data-summary="4-table relational schema for an online store: Customers, Orders, Order Items, Products">
+        <div class="slide-top">
+          <div class="slide-num-badge">07 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title compact">Example 1 · Online Store</div>
+          <div class="diagram-panel">
+            <svg class="diagram-svg" viewBox="0 0 1080 370" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Online Store relational schema connecting Customers, Orders, Order Items, and Products">
+              <defs>
+                <marker id="arr-7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A46460"/>
+                </marker>
+                <filter id="sh-7" x="-5%" y="-5%" width="110%" height="114%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3B2826" flood-opacity="0.07"/>
+                </filter>
+              </defs>
+
+              <!-- TABLE 1: CUSTOMERS -->
+              <g filter="url(#sh-7)">
+                <rect x="16" y="76" width="212" height="196" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 16 89 Q 16 76 29 76 L 215 76 Q 228 76 228 89 L 228 122 L 16 122 Z" fill="#3B2826"/>
+                <text x="34" y="105" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FDF7F4">Customers</text>
+
+                <rect x="17" y="123" width="210" height="44" fill="#F9ECEA"/>
+                <text x="34" y="150" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="174" y="135" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="193" y="149" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="16" y1="167" x2="228" y2="167" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="34" y="198" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">name</text>
+                <text x="170" y="198" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="16" y1="214" x2="228" y2="214" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="34" y="246" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">email</text>
+                <text x="170" y="246" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 2: ORDERS -->
+              <g filter="url(#sh-7)">
+                <rect x="292" y="54" width="224" height="240" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 292 67 Q 292 54 305 54 L 503 54 Q 516 54 516 67 L 516 100 L 292 100 Z" fill="#3B2826"/>
+                <text x="310" y="83" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FDF7F4">Orders</text>
+
+                <rect x="293" y="101" width="222" height="44" fill="#F9ECEA"/>
+                <text x="310" y="128" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="462" y="113" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="481" y="127" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="292" y1="145" x2="516" y2="145" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="293" y="146" width="222" height="44" fill="#FBF4EA"/>
+                <text x="310" y="173" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#A97438">customer_id</text>
+                <rect x="462" y="158" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="481" y="172" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="292" y1="190" x2="516" y2="190" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="310" y="220" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">date</text>
+                <text x="456" y="220" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">DATE</text>
+                <line x1="292" y1="238" x2="516" y2="238" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="310" y="270" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">status</text>
+                <text x="456" y="270" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 3: ORDER ITEMS (Join Table Highlight) -->
+              <g filter="url(#sh-7)">
+                <rect x="580" y="32" width="234" height="284" rx="13" fill="#FFFFFF" stroke="#A46460" stroke-width="2"/>
+                <path d="M 580 45 Q 580 32 593 32 L 801 32 Q 814 32 814 45 L 814 78 L 580 78 Z" fill="#A46460"/>
+                <text x="598" y="61" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Order Items</text>
+
+                <rect x="581" y="79" width="232" height="44" fill="#F9ECEA"/>
+                <text x="598" y="106" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="760" y="91" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="779" y="105" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="580" y1="123" x2="814" y2="123" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="581" y="124" width="232" height="44" fill="#FBF4EA"/>
+                <text x="598" y="151" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#A97438">order_id</text>
+                <rect x="760" y="136" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="779" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="580" y1="168" x2="814" y2="168" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="581" y="169" width="232" height="44" fill="#FBF4EA"/>
+                <text x="598" y="196" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#A97438">product_id</text>
+                <rect x="760" y="181" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="779" y="195" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="580" y1="213" x2="814" y2="213" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="598" y="244" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">qty</text>
+                <text x="766" y="244" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">INT</text>
+                <line x1="580" y1="262" x2="814" y2="262" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="598" y="293" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">unit_price</text>
+                <text x="762" y="293" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">NUM</text>
+              </g>
+
+              <!-- TABLE 4: PRODUCTS -->
+              <g filter="url(#sh-7)">
+                <rect x="878" y="54" width="186" height="240" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 878 67 Q 878 54 891 54 L 1051 54 Q 1064 54 1064 67 L 1064 100 L 878 100 Z" fill="#3B2826"/>
+                <text x="896" y="83" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FDF7F4">Products</text>
+
+                <rect x="879" y="101" width="184" height="44" fill="#F9ECEA"/>
+                <text x="896" y="128" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="1012" y="113" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="1031" y="127" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="878" y1="145" x2="1064" y2="145" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="896" y="175" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">title</text>
+                <text x="1012" y="175" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="878" y1="190" x2="1064" y2="190" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="896" y="220" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">price</text>
+                <text x="1016" y="220" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">NUM</text>
+                <line x1="878" y1="238" x2="1064" y2="238" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="896" y="270" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">stock</text>
+                <text x="1016" y="270" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">INT</text>
+              </g>
+
+              <!-- CONNECTING ARROWS -->
+              <!-- Customers.id -> Orders.customer_id -->
+              <path d="M 228 145 C 260 145, 260 168, 286 168" fill="none" stroke="#A46460" stroke-width="2.4" marker-end="url(#arr-7)"/>
+              <rect x="241" y="114" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="260" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+
+              <!-- Orders.id -> Order Items.order_id -->
+              <path d="M 516 123 C 548 123, 548 146, 574 146" fill="none" stroke="#A46460" stroke-width="2.4" marker-end="url(#arr-7)"/>
+              <rect x="529" y="92" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="548" y="106" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+
+              <!-- Products.id -> Order Items.product_id -->
+              <path d="M 878 123 C 846 123, 846 191, 820 191" fill="none" stroke="#A46460" stroke-width="2.4" marker-end="url(#arr-7)"/>
+              <rect x="827" y="92" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="846" y="106" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">N:1</text>
+            </svg>
+          </div>
+
+          <div class="bottom-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <span>One order can hold many products without repeating customer addresses or overwriting past prices.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 8: EXAMPLE 2 · AGENCY CRM
+           ==================================================== -->
+      <section class="slide" data-slide="8" data-title="Example 2 · Agency CRM" data-summary="4-table relational schema for an agency CRM: Clients, Projects, Meetings, Invoices">
+        <div class="slide-top">
+          <div class="slide-num-badge">08 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title compact">Example 2 · Agency CRM</div>
+          <div class="diagram-panel">
+            <svg class="diagram-svg" viewBox="0 0 1080 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agency CRM relational schema connecting Clients to Projects, and Projects to Meetings and Invoices">
+              <defs>
+                <marker id="arr-8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A46460"/>
+                </marker>
+                <filter id="sh-8" x="-5%" y="-5%" width="110%" height="114%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3B2826" flood-opacity="0.07"/>
+                </filter>
+              </defs>
+
+              <!-- TABLE 1: CLIENTS -->
+              <g filter="url(#sh-8)">
+                <rect x="24" y="106" width="268" height="178" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 24 119 Q 24 106 37 106 L 279 106 Q 292 106 292 119 L 292 150 L 24 150 Z" fill="#3B2826"/>
+                <text x="44" y="134" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FDF7F4">Clients</text>
+
+                <rect x="25" y="151" width="266" height="44" fill="#F9ECEA"/>
+                <text x="44" y="178" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="236" y="163" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="255" y="177" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="24" y1="195" x2="292" y2="195" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="44" y="224" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">company</text>
+                <text x="236" y="224" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="24" y1="240" x2="292" y2="240" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="44" y="268" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">contact</text>
+                <text x="236" y="268" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 2: PROJECTS (Hub Highlight) -->
+              <g filter="url(#sh-8)">
+                <rect x="388" y="84" width="286" height="222" rx="13" fill="#FFFFFF" stroke="#A46460" stroke-width="2"/>
+                <path d="M 388 97 Q 388 84 401 84 L 661 84 Q 674 84 674 97 L 674 128 L 388 128 Z" fill="#A46460"/>
+                <text x="408" y="112" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Projects</text>
+
+                <rect x="389" y="129" width="284" height="44" fill="#F9ECEA"/>
+                <text x="408" y="156" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="618" y="141" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="637" y="155" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="388" y1="173" x2="674" y2="173" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="389" y="174" width="284" height="44" fill="#FBF4EA"/>
+                <text x="408" y="201" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#A97438">client_id</text>
+                <rect x="618" y="186" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="637" y="200" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="388" y1="218" x2="674" y2="218" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="408" y="246" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">name</text>
+                <text x="618" y="246" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="388" y1="262" x2="674" y2="262" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="408" y="290" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">status</text>
+                <text x="618" y="290" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 3: MEETINGS (Top Right) -->
+              <g filter="url(#sh-8)">
+                <rect x="770" y="14" width="286" height="174" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 770 27 Q 770 14 783 14 L 1043 14 Q 1056 14 1056 27 L 1056 54 L 770 54 Z" fill="#3B2826"/>
+                <text x="790" y="40" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="800" fill="#FDF7F4">Meetings</text>
+
+                <rect x="771" y="55" width="284" height="33" fill="#F9ECEA"/>
+                <text x="790" y="76" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#874D49">id</text>
+                <rect x="1002" y="62" width="36" height="18" rx="5" fill="#A46460"/>
+                <text x="1020" y="75" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="770" y1="88" x2="1056" y2="88" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="771" y="89" width="284" height="33" fill="#FBF4EA"/>
+                <text x="790" y="110" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#A97438">project_id</text>
+                <rect x="1002" y="96" width="36" height="18" rx="5" fill="#A97438"/>
+                <text x="1020" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="770" y1="122" x2="1056" y2="122" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="790" y="143" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#3B2826">date</text>
+                <text x="1002" y="143" font-family="ui-monospace, monospace" font-size="10.5" fill="#8C7774">DATE</text>
+                <line x1="770" y1="155" x2="1056" y2="155" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="790" y="176" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#3B2826">summary</text>
+                <text x="1002" y="176" font-family="ui-monospace, monospace" font-size="10.5" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 4: INVOICES (Bottom Right) -->
+              <g filter="url(#sh-8)">
+                <rect x="770" y="204" width="286" height="174" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 770 217 Q 770 204 783 204 L 1043 204 Q 1056 204 1056 217 L 1056 244 L 770 244 Z" fill="#3B2826"/>
+                <text x="790" y="230" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="800" fill="#FDF7F4">Invoices</text>
+
+                <rect x="771" y="245" width="284" height="33" fill="#F9ECEA"/>
+                <text x="790" y="266" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#874D49">id</text>
+                <rect x="1002" y="252" width="36" height="18" rx="5" fill="#A46460"/>
+                <text x="1020" y="265" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="770" y1="278" x2="1056" y2="278" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="771" y="279" width="284" height="33" fill="#FBF4EA"/>
+                <text x="790" y="300" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#A97438">project_id</text>
+                <rect x="1002" y="286" width="36" height="18" rx="5" fill="#A97438"/>
+                <text x="1020" y="299" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="770" y1="312" x2="1056" y2="312" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="790" y="333" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#3B2826">amount</text>
+                <text x="1004" y="333" font-family="ui-monospace, monospace" font-size="10.5" fill="#8C7774">NUM</text>
+                <line x1="770" y1="345" x2="1056" y2="345" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="790" y="366" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#3B2826">paid</text>
+                <text x="1002" y="366" font-family="ui-monospace, monospace" font-size="10.5" fill="#8C7774">BOOL</text>
+              </g>
+
+              <!-- CONNECTING ARROWS -->
+              <!-- Clients.id -> Projects.client_id -->
+              <path d="M 292 173 C 338 173, 340 196, 381 196" fill="none" stroke="#A46460" stroke-width="2.5" marker-end="url(#arr-8)"/>
+              <rect x="321" y="144" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="340" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+
+              <!-- Projects.id -> Meetings.project_id -->
+              <path d="M 674 151 C 722 151, 722 105, 763 105" fill="none" stroke="#A46460" stroke-width="2.5" marker-end="url(#arr-8)"/>
+              <rect x="701" y="88" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="720" y="102" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+
+              <!-- Projects.id -> Invoices.project_id -->
+              <path d="M 674 151 C 722 151, 722 295, 763 295" fill="none" stroke="#A46460" stroke-width="2.5" marker-end="url(#arr-8)"/>
+              <rect x="701" y="256" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="720" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+            </svg>
+          </div>
+
+          <div class="bottom-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span>Every call note, deliverable, and invoice rolls cleanly back to the right client and project.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 9: EXAMPLE 3 · BOOKING SYSTEM
+           ==================================================== -->
+      <section class="slide" data-slide="9" data-title="Example 3 · Booking System" data-summary="4-table relational schema for a booking or clinic system: Customers, Staff, Bookings, Visit Notes">
+        <div class="slide-top">
+          <div class="slide-num-badge">09 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title compact">Example 3 · Booking System</div>
+          <div class="diagram-panel">
+            <svg class="diagram-svg" viewBox="0 0 1080 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Booking System relational schema connecting Customers and Staff to Bookings, and Bookings to Visit Notes">
+              <defs>
+                <marker id="arr-9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A46460"/>
+                </marker>
+                <filter id="sh-9" x="-5%" y="-5%" width="110%" height="114%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3B2826" flood-opacity="0.07"/>
+                </filter>
+              </defs>
+
+              <!-- TABLE 1: CUSTOMERS (Top Left) -->
+              <g filter="url(#sh-9)">
+                <rect x="24" y="18" width="272" height="168" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 24 31 Q 24 18 37 18 L 283 18 Q 296 18 296 31 L 296 60 L 24 60 Z" fill="#3B2826"/>
+                <text x="44" y="45" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="800" fill="#FDF7F4">Customers</text>
+
+                <rect x="25" y="61" width="270" height="40" fill="#F9ECEA"/>
+                <text x="44" y="86" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="242" y="71" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="261" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="24" y1="101" x2="296" y2="101" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="44" y="128" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">name</text>
+                <text x="240" y="128" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="24" y1="143" x2="296" y2="143" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="44" y="170" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">phone</text>
+                <text x="240" y="170" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 2: STAFF (Bottom Left) -->
+              <g filter="url(#sh-9)">
+                <rect x="24" y="206" width="272" height="168" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 24 219 Q 24 206 37 206 L 283 206 Q 296 206 296 219 L 296 248 L 24 248 Z" fill="#3B2826"/>
+                <text x="44" y="233" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="800" fill="#FDF7F4">Staff</text>
+
+                <rect x="25" y="249" width="270" height="40" fill="#F9ECEA"/>
+                <text x="44" y="274" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="242" y="259" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="261" y="273" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="24" y1="289" x2="296" y2="289" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="44" y="316" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">name</text>
+                <text x="240" y="316" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="24" y1="331" x2="296" y2="331" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="44" y="358" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">role</text>
+                <text x="240" y="358" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 3: BOOKINGS (Center Hub) -->
+              <g filter="url(#sh-9)">
+                <rect x="392" y="64" width="296" height="264" rx="13" fill="#FFFFFF" stroke="#A46460" stroke-width="2"/>
+                <path d="M 392 77 Q 392 64 405 64 L 675 64 Q 688 64 688 77 L 688 108 L 392 108 Z" fill="#A46460"/>
+                <text x="412" y="92" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">Bookings</text>
+
+                <rect x="393" y="109" width="294" height="44" fill="#F9ECEA"/>
+                <text x="412" y="136" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="632" y="121" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="651" y="135" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="392" y1="153" x2="688" y2="153" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="393" y="154" width="294" height="44" fill="#FBF4EA"/>
+                <text x="412" y="181" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#A97438">customer_id</text>
+                <rect x="632" y="166" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="651" y="180" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="392" y1="198" x2="688" y2="198" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="393" y="199" width="294" height="44" fill="#FBF4EA"/>
+                <text x="412" y="226" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#A97438">staff_id</text>
+                <rect x="632" y="211" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="651" y="225" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="392" y1="243" x2="688" y2="243" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="412" y="271" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">slot_time</text>
+                <text x="612" y="271" font-family="ui-monospace, monospace" font-size="10.5" fill="#8C7774">DATETIME</text>
+                <line x1="392" y1="286" x2="688" y2="286" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="412" y="313" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">status</text>
+                <text x="634" y="313" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+              </g>
+
+              <!-- TABLE 4: VISIT NOTES (Right) -->
+              <g filter="url(#sh-9)">
+                <rect x="784" y="88" width="272" height="216" rx="13" fill="#FFFFFF" stroke="#DBCBC3" stroke-width="1.5"/>
+                <path d="M 784 101 Q 784 88 797 88 L 1043 88 Q 1056 88 1056 101 L 1056 132 L 784 132 Z" fill="#3B2826"/>
+                <text x="804" y="116" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#FDF7F4">Visit Notes</text>
+
+                <rect x="785" y="133" width="270" height="42" fill="#F9ECEA"/>
+                <text x="804" y="159" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#874D49">id</text>
+                <rect x="1002" y="144" width="38" height="20" rx="5" fill="#A46460"/>
+                <text x="1021" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">PK</text>
+                <line x1="784" y1="175" x2="1056" y2="175" stroke="#EAE0DA" stroke-width="1"/>
+
+                <rect x="785" y="176" width="270" height="42" fill="#FBF4EA"/>
+                <text x="804" y="202" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#A97438">booking_id</text>
+                <rect x="1002" y="187" width="38" height="20" rx="5" fill="#A97438"/>
+                <text x="1021" y="201" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">FK</text>
+                <line x1="784" y1="218" x2="1056" y2="218" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="804" y="246" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">notes</text>
+                <text x="1002" y="246" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">TEXT</text>
+                <line x1="784" y1="261" x2="1056" y2="261" stroke="#EAE0DA" stroke-width="1"/>
+
+                <text x="804" y="288" font-family="ui-monospace, monospace" font-size="13.5" font-weight="600" fill="#3B2826">follow_up</text>
+                <text x="1002" y="288" font-family="ui-monospace, monospace" font-size="11" fill="#8C7774">DATE</text>
+              </g>
+
+              <!-- CONNECTING ARROWS -->
+              <!-- Customers.id -> Bookings.customer_id -->
+              <path d="M 296 81 C 344 81, 344 176, 385 176" fill="none" stroke="#A46460" stroke-width="2.5" marker-end="url(#arr-9)"/>
+              <rect x="325" y="100" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="344" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+
+              <!-- Staff.id -> Bookings.staff_id -->
+              <path d="M 296 269 C 344 269, 344 221, 385 221" fill="none" stroke="#A46460" stroke-width="2.5" marker-end="url(#arr-9)"/>
+              <rect x="325" y="256" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="344" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+
+              <!-- Bookings.id -> Visit Notes.booking_id -->
+              <path d="M 688 131 C 736 131, 736 197, 777 197" fill="none" stroke="#A46460" stroke-width="2.5" marker-end="url(#arr-9)"/>
+              <rect x="717" y="132" width="38" height="20" rx="10" fill="#FFFFFF" stroke="#E5C8C4" stroke-width="1.2"/>
+              <text x="736" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#874D49">1:N</text>
+            </svg>
+          </div>
+
+          <div class="bottom-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span>Schema rules enforce valid time slots, prevent orphan bookings, and preserve complete history.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           SLIDE 10: WHY THIS MATTERS FOR AI
+           ==================================================== -->
+      <section class="slide" data-slide="10" data-title="Why This Matters for AI" data-summary="Four reasons a clean relational schema supercharges AI and vibe coding">
+        <div class="slide-top">
+          <div class="slide-num-badge">10 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="brown-title">Why This Matters for AI</div>
+          <div class="warm-panel" style="padding: 30px 32px;">
+            <div class="why-grid">
+              <div class="why-card">
+                <span class="why-num">1</span>
+                <div class="why-text">
+                  <h3>Design the schema once</h3>
+                  <p>Agree on tables, fields, and links before writing a single line of code.</p>
+                </div>
+                <div class="why-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg>
+                </div>
+              </div>
+
+              <div class="why-card">
+                <span class="why-num">2</span>
+                <div class="why-text">
+                  <h3>Data outlives the app</h3>
+                  <p>You can rebuild or swap the front end anytime without losing records.</p>
+                </div>
+                <div class="why-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                </div>
+              </div>
+
+              <div class="why-card">
+                <span class="why-num">3</span>
+                <div class="why-text">
+                  <h3>AI works 10× better on structured data</h3>
+                  <p>Clear columns and types mean accurate queries and zero guessing.</p>
+                </div>
+                <div class="why-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+                </div>
+              </div>
+
+              <div class="why-card highlight">
+                <span class="why-num">4</span>
+                <div class="why-text">
+                  <h3>Safe vibe coding</h3>
+                  <p>Even if code breaks, your relational database stays clean and intact.</p>
+                </div>
+                <div class="why-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="nav-bar" aria-label="Slide navigation">
+    <button type="button" id="prevBtn">Prev</button>
+    <span id="slideCounter">1 / 10</span>
+    <div id="progressTrack"><div id="progressFill"></div></div>
+    <button type="button" id="gridBtn">Grid</button>
+    <button type="button" id="fullscreenBtn">Fullscreen</button>
+    <button type="button" id="nextBtn">Next</button>
+  </nav>
+</div>
+
+<div class="grid-modal" id="gridModal" role="dialog" aria-modal="true" aria-label="All slides overview">
+  <div class="grid-panel">
+    <div class="grid-panel-head">
+      <h2>Slide Overview (10 Slides)</h2>
+      <button type="button" class="nav-btn" id="closeGridBtn">Close (Esc)</button>
+    </div>
+    <div class="grid-cards" id="gridCards"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  let currentIndex = 0;
+
+  const stageEl = document.getElementById('stage');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const slideCounter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const gridBtn = document.getElementById('gridBtn');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const gridModal = document.getElementById('gridModal');
+  const closeGridBtn = document.getElementById('closeGridBtn');
+  const gridCards = document.getElementById('gridCards');
+
+  function updateScale() {
+    if (window.innerWidth <= 768) {
+      document.documentElement.style.setProperty('--slide-scale', '1');
+      return;
+    }
+    const availW = stageEl.clientWidth - 36;
+    const availH = stageEl.clientHeight - 28;
+    const scale = Math.max(0.25, Math.min(availW / 1280, availH / 720));
+    document.documentElement.style.setProperty('--slide-scale', scale.toFixed(4));
+  }
+
+  function showSlide(idx) {
+    const clamped = Math.max(0, Math.min(totalSlides - 1, idx));
+    currentIndex = clamped;
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === currentIndex);
+    });
+    if (slideCounter) slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+    if (progressFill) progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+    if (prevBtn) prevBtn.disabled = currentIndex === 0;
+    if (nextBtn) nextBtn.disabled = currentIndex === totalSlides - 1;
+    updateGridCurrent();
+    if (window.innerWidth <= 768) {
+      stageEl.scrollTop = 0;
+    }
+  }
+
+  function buildGrid() {
+    gridCards.innerHTML = '';
+    slides.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'grid-thumb' + (i === currentIndex ? ' current' : '');
+      btn.dataset.idx = String(i);
+      btn.innerHTML = `
+        <div>
+          <div class="g-num">SLIDE ${String(i + 1).padStart(2, '0')}</div>
+          <div class="g-title">${s.dataset.title || ''}</div>
+        </div>
+        <div class="g-desc">${s.dataset.summary || ''}</div>
+      `;
+      btn.addEventListener('click', () => {
+        showSlide(i);
+        closeGrid();
+      });
+      gridCards.appendChild(btn);
+    });
+  }
+
+  function updateGridCurrent() {
+    const thumbs = gridCards.querySelectorAll('.grid-thumb');
+    thumbs.forEach((t, i) => t.classList.toggle('current', i === currentIndex));
+  }
+
+  function openGrid() {
+    gridModal.classList.add('open');
+    updateGridCurrent();
+  }
+
+  function closeGrid() {
+    gridModal.classList.remove('open');
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen && document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', () => showSlide(currentIndex - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => showSlide(currentIndex + 1));
+  if (gridBtn) gridBtn.addEventListener('click', () => {
+    if (gridModal.classList.contains('open')) closeGrid();
+    else openGrid();
+  });
+  if (closeGridBtn) closeGridBtn.addEventListener('click', closeGrid);
+  if (gridModal) gridModal.addEventListener('click', (e) => {
+    if (e.target === gridModal) closeGrid();
+  });
+  if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && gridModal.classList.contains('open')) {
+      closeGrid();
+      return;
+    }
+    const active = document.activeElement;
+    const tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'button' || tag === 'select' || (active && active.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      showSlide(currentIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      showSlide(currentIndex - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      showSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      showSlide(totalSlides - 1);
+    } else if (e.key >= '1' && e.key <= '9') {
+      e.preventDefault();
+      showSlide(parseInt(e.key, 10) - 1);
+    } else if (e.key === '0') {
+      e.preventDefault();
+      showSlide(9);
+    } else if (e.key === 'g' || e.key === 'G') {
+      e.preventDefault();
+      if (gridModal.classList.contains('open')) closeGrid();
+      else openGrid();
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  });
+
+  window.addEventListener('resize', updateScale);
+
+  buildGrid();
+  updateScale();
+  showSlide(0);
+
+  /* Tap left/right half anywhere, or swipe, to navigate */
+  (function () {
+    let sx = 0, sy = 0, st = 0, tracking = false, lastTouch = 0;
+    function blocked(tgt) {
+      if (gridModal && gridModal.classList.contains('open')) return true;
+      return !!(tgt && tgt.closest && tgt.closest('a, button, input, textarea, select, .grid-modal'));
+    }
+    function go(x) {
+      if (x > window.innerWidth / 2) showSlide(currentIndex + 1);
+      else showSlide(currentIndex - 1);
+    }
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || blocked(e.target)) { tracking = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); tracking = true;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      lastTouch = Date.now();
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) showSlide(currentIndex + 1); else showSlide(currentIndex - 1);
+        return;
+      }
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - st < 500) go(t.clientX);
+    }, { passive: true });
+    document.addEventListener('click', (e) => {
+      if (Date.now() - lastTouch < 800) return;
+      if (blocked(e.target)) return;
+      go(e.clientX);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
