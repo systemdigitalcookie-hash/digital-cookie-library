@@ -3,6 +3,7 @@
 Private library of Digital Cookie skills and slide decks, plus a small public site for sharing the decks.
 
 - `skills/` holds skill folders.
+- `skills/shorts-video-edit/SKILL.md` is the Shorts video editing workflow (v3).
 - `decks/` holds slide decks as HTML files.
 - `decks/introduction-to-vibe-coding.html` is the Introduction to Vibe Coding deck.
 
