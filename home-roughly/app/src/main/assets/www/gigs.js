@@ -107,7 +107,7 @@ function gigPanel() {
 
 /* ---------- surprises in the street ---------- */
 const sur = { x: 0, hop: 0 }, SUR_TAG = { box: '?', cups: 'Game?', hen: 'Bawk!', well: 'Wish?' };
-function newSurprise() { const l = ['box', 'cups', 'hen', 'well'].filter(k => k != S.sur?.k); S.sur = S.tut < 9 ? null : { k: pick(l), x: pick([262, 402, 460]), n: 0 }; sur.x = S.sur?.x || 0; }
+function newSurprise() { const l = ['box', 'cups', 'hen', 'well'].filter(k => k != S.sur?.k); S.sur = S.tut < 9 ? null : { k: pick(l), x: pick([238, 402, 460]), n: 0 }; sur.x = S.sur?.x || 0; }
 function surpriseItem(gy, c) {
   const s = S.sur; if (!sur.x) sur.x = s.x; const run = Math.abs(s.x - sur.x) > 2; if (run) sur.x += Math.sign(s.x - sur.x) * 3.4; const x = Math.round(sur.x - c), y = gy + 25, hop = run ? Math.abs(Math.sin(T / 2)) * 4 : 0;
   return [y, () => {

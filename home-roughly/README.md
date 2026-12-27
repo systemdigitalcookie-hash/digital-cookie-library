@@ -11,6 +11,7 @@ A pixel art idle game about driving between small towns and decorating your RV. 
   - `gigs.js`: walking inside shops, part-time shifts, mini-games and street surprises
   - `world.js`: needs, daily wants, townsfolk routines and ambient life
   - `episodes.js`: one-time stories with choices that change the towns
+  - `street.js`: the road sign, noticeboard and favors in the street
   - `audio.js`: the soundtrack and sound effects, original and synthesised live, with no samples
   - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
