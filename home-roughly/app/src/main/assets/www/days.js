@@ -8,7 +8,7 @@ function advance(n) { while (n-- > 0) { const next = part() == 3; S.clock++; if 
 function newDay() { // bills, a fresh town, and whatever life has ready
   shut(); const c = living(), earn = S.partner ? 9 : 0, page = fanPay(); S.coins += earn + page; S.bill = { c, earn, page }; newBrief();
   if (S.coins < c) { S.coins = 0; S.queue.push(S.broke++ ? 'soup' : 'broke'); } else S.coins -= c;
-  openBook(); cozyDay(); newSurprise(); findRider(); newWants(); const d = today() - S.left; if (LIFE['call' + d]) S.queue.push('call' + d);
+  openBook(); cozyDay(); cardMorning(); newSurprise(); findRider(); newWants(); const d = today() - S.left; if (LIFE['call' + d]) S.queue.push('call' + d);
   S.kids.forEach((k, i) => { if (k.again === today()) S.queue.push('kid26:' + i); const e = `kid${today() - k.born}`; if (LIFE[e]) S.queue.push(`${e}:${i}`); });
 }
 function toMorning() { do advance(1); while (part()); }

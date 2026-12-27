@@ -44,7 +44,7 @@ function street() {
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
     locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
-    strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, s.look, T + s.i * 30, s.go, s.flip)]));
+    strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'pim' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
     if (S.sur) items.push(surpriseItem(gy, c));
     items.push([you.y, () => person(you.x - c, you.y, YOU, T + 20, you.moving, you.flip)]); items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); passersby(c, gy); chatterBubble(c);
@@ -54,7 +54,7 @@ function street() {
 const spotAt = (a, b, w, h, act, v, tag, cls = '', extra = '') => `<button class="spot ${cls}" data-do="${act}" data-v="${v}" ${extra} style="left:${a / W * 100}%;top:${b / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%">${tag ? `<span>${tag}</span>` : ''}</button>`;
 function streetSpots() {
   const gy = GY(), y = FEET(), top = S.up.loft ? 66 : 50; let h = shopsHere().map((k, i) => spotAt(SHOPX + i * SHOPW + 5, gy - SIGNY[k], 46, SIGNY[k] + 6, 'enter', k, SHOPS[k], 'shopfront')).join('');
-  h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
+  h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, collector(s.i) ? ico('binder', 24) : '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
   h += spotAt(FIREX - 4, fireY(gy) - 16, 26, 22, 'fire', '', S.tut >= 9 ? 'Fire' : '', '', 'aria-label="Campfire"');
   h += cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') || freshStory(k) ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
   h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
