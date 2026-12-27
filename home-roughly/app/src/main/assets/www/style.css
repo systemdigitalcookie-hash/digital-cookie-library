@@ -63,3 +63,8 @@ nav button[aria-current=page]{background:var(--sign-dk);color:#ffe08a;box-shadow
 #card>button{width:100%;margin-top:14px;min-height:52px}
 #toast{position:fixed;left:16px;right:16px;bottom:86px;margin:auto;max-width:420px;border:6px solid transparent;border-image:var(--f-quest) 3 fill/6px;color:#4a3010;padding:6px 10px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 textarea{width:100%;height:90px;margin-top:10px;font:13px monospace;user-select:text;-webkit-user-select:text;border:2px solid #b3bd98;background:var(--white);color:var(--ink);padding:8px}
+#coach{position:fixed;left:0;right:0;margin:8px auto 0;width:calc(100% - 16px);max-width:544px;display:flex;align-items:center;gap:10px;border:6px solid transparent;border-image:var(--f-speech) 3 fill/6px;padding:3px 4px 4px 8px;line-height:1.08;z-index:2}#coach span{flex:1}#coach button{flex:none}
+.hint{outline:4px solid var(--amber)!important;outline-offset:1px;animation:hint .9s steps(3) infinite alternate;z-index:1}nav .hint{outline-offset:-4px}
+@keyframes hint{from{outline-color:#f2b632;filter:brightness(1)}to{outline-color:#ff6a4d;filter:brightness(1.18)}}
+@media (prefers-reduced-motion:reduce){.hint{animation:none}}
+#sheet{z-index:5}#toast{z-index:6}.card+h2{margin-top:16px}

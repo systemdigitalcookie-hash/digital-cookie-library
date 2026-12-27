@@ -1,13 +1,13 @@
 const $ = s => document.querySelector(s), KEY = 'home-roughly-1';
 const fresh = () => ({ v: 1, coins: 60, at: 'pickle', trip: null, trips: 0, goods: {}, bag: ['armchair'], placed: [{ id: 'cot', x: 1, y: 6 }, { id: 'lantern', x: 9, y: 0 }],
   hearts: { pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, rider: null, met: {}, offer: null, cards: [], log: [], paint: 0, wall: 0, paints: [0], walls: [0], fast: false, report: null,
-  seen: ['pickle'], open: ['pickle', 'dust', 'maple'], friends: {}, talked: {}, quest: 0, xp: 0, pets: [], bond: {}, petted: {}, up: { engine: 0, rack: 0, solar: 0, loft: 0 }, job: null, jobAt: -1, jobs: 0, rides: 0, music: true, sfx: true });
+  seen: ['pickle'], open: ['pickle', 'dust', 'maple'], friends: {}, talked: {}, quest: 0, xp: 0, pets: [], bond: {}, petted: {}, up: { engine: 0, rack: 0, solar: 0, loft: 0 }, job: null, jobAt: -1, jobs: 0, rides: 0, music: true, sfx: true, tut: 0, tutSeen: false, tips: [] });
 const valid = s => s && s.v === 1 && typeof s.coins === 'number' && TOWNS[s.at] && Array.isArray(s.placed) && Array.isArray(s.bag) && s.placed.every(p => DECOR[p.id]) && s.bag.every(i => DECOR[i]);
-function migrate(s) { if (!s.seen) { s.seen = [...new Set(['pickle', s.at, ...(s.log || []).map(l => l.to)])]; s.rides = Object.values(s.met || {}).filter(v => v == 2).length; } const o = Object.assign(fresh(), s); o.hearts = Object.assign({ pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, s.hearts); o.up = Object.assign(fresh().up, s.up); return o; }
+function migrate(s) { if (!s.seen) { s.seen = [...new Set(['pickle', s.at, ...(s.log || []).map(l => l.to)])]; s.rides = Object.values(s.met || {}).filter(v => v == 2).length; } const o = Object.assign(fresh(), s); if (s.tut === undefined && (o.trips || o.quest || o.trip)) o.tut = 9; o.hearts = Object.assign({ pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, s.hearts); o.up = Object.assign(fresh().up, s.up); return o; }
 let S; try { const s = JSON.parse(localStorage.getItem(KEY)); S = valid(s) ? migrate(s) : fresh(); } catch { S = fresh(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
-let tab = 'drive', place = null, seg = 'cards', talk = null, routeId = 'scenic', sel = -1, drag = null, T = 0;
+let tab = 'drive', place = null, seg = 'cards', talk = null, showMe = false, routeId = 'scenic', sel = -1, drag = null, T = 0;
 const stats = () => { const o = { cozy: 0, plant: 0, music: 0, view: 0, odd: 0, store: 0 }; S.placed.forEach(p => { for (const k in o) o[k] += DECOR[p.id][k] || 0; }); S.pets.forEach(p => { if (PETS[p].kind == 'cat') o.cozy += bonded(p) ? 3 : 2; }); return o; };
 const bonded = p => (S.bond[p] || 0) >= 5, rows = () => S.up.loft ? 13 : 8, petCap = () => S.up.loft ? 4 : 2;
 const level = () => { let n = 1, x = S.xp; while (x >= 50 * n) { x -= 50 * n; n++; } return { n, x, of: 50 * n }; };
@@ -22,8 +22,8 @@ const dur = m => m >= 60 ? `${m / 60} hours` : `${m} min`;
 
 /* ---------- travel ---------- */
 function depart(to) {
-  const r = ROUTES.find(r => r.id == routeId), ms = r.min * 60000 * (1 - S.up.engine * .12) / (S.fast ? 60 : 1);
-  S.trip = { from: S.at, to, route: r.id, start: Date.now(), end: Date.now() + ms }; S.offer = null; place = null; talk = null; Sound.fx('go'); save(); draw();
+  const r = ROUTES.find(r => r.id == routeId), ms = r.min * 60000 * (1 - S.up.engine * .12) / (S.fast ? 60 : 1), first = S.tut < 9 && !S.trips;
+  S.trip = { from: S.at, to, route: r.id, start: Date.now(), end: Date.now() + (first ? 20000 : ms) }; S.offer = null; place = null; talk = null; Sound.fx('go'); save(); draw();
 }
 function arrive() {
   const r = ROUTES.find(r => r.id == S.trip.route), st = stats(), rd = S.rider && RIDERS[S.rider.id], out = [];
@@ -181,7 +181,7 @@ const price = n => `${ico('coin', 17)}${n}`, meter = (a, b) => `<div class="bar"
 const thumb = t => `<img class="px thumb" alt="" src="${url('t' + t + phase(), () => paintOn(canvas(74, 56), () => { ctx.drawImage(gradient('sky' + phase(), SKY[phase()], 74, 42), 0, 0); ctx.drawImage(farLayer(t), -30, -16); ctx.drawImage(gradient('mid' + t, MID[t], 74, 30), 0, 38); ctx.drawImage(townSprite(t), { pickle: -16, dust: -146, maple: -126, fizz: -140, far: -106 }[t], -46); ctx.drawImage(bank(t), 0, 50); }))}">`;
 function questCard() {
   if (S.quest >= QUESTS.length) return ''; const q = QUESTS[S.quest], [a, b] = goal(q), ok = a >= b;
-  return `<section class="card quest">${ico('letter', 34)}<div><small>${q.ch}</small><h3>${q.t}</h3>${ok ? '' : `<p>${q.why}</p>${b > 1 ? meter(a, b) : ''}<p class="where">${q.at}${b > 1 ? `, ${Math.min(a, b)} of ${b}` : ''}</p>`}${ok ? '<button data-do="quest">Continue the story</button>' : ''}</div></section>`;
+  return `<section class="card quest">${ico('letter', 34)}<div><small>${q.ch}</small><h3>${q.t}</h3>${ok ? '' : `<p>${q.why}</p>${b > 1 ? meter(a, b) : ''}<p class="where">${q.at}${b > 1 ? `, ${Math.min(a, b)} of ${b}` : ''}</p>`}${ok ? '<button data-do="quest">Continue the story</button>' : S.trip || S.tut < 9 ? '' : `<button class="${showMe ? '' : 'plain'} sm" data-do="showMe" aria-pressed="${showMe}">${showMe ? 'Stop showing me' : 'Show me'}</button>`}</div></section>`;
 }
 const parcelTo = () => { const o = S.open.filter(t => t != S.at && (t != 'fizz' && t != 'far' || S.seen.includes(t))); return o[Math.floor(hash(S.trips * 7 + 3) * o.length)]; }, parcelPay = () => 14 + level().n * 4 + Math.floor(hash(S.trips) * 8);
 const SHOPS = { market: ['Market', 'Buy low, sell far away'], decor: ['Home shop', 'Things for the van'], garage: ['Garage', 'Upgrade your RV'], shelter: ['Shelter', 'Cats and dogs'] };
@@ -241,7 +241,7 @@ const VIEW = {
     const L = level(), B = { story: () => `${questCard()}${S.quest ? QUESTS.slice(0, S.quest).reverse().map(q => `<div class="card"><small>${q.ch}</small><h3>${q.t}</h3><p>${q.end}</p>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}</div>`).join('') : ''}`,
       cards: () => `<h2>Postcards, ${S.cards.length} of ${POSTCARDS.length}</h2>${S.cards.length ? `<div class="cards">${S.cards.map(i => `<div><canvas data-card="${i}" class="px" width="60" height="40"></canvas>${POSTCARDS[i].t}</div>`).join('')}</div>` : '<p>They turn up along the road. Longer routes have more.</p>'}<h3>Travel log</h3>${S.log.length ? S.log.map(l => `<div class="card"><b>To ${TOWNS[l.to].name}</b><p>${l.story}</p></div>`).join('') : '<p>Nothing yet. Go somewhere.</p>'}`,
       people: () => `<h2>Friends</h2>${Object.keys(PEOPLE).filter(k => S.friends[k]).map(k => `<div class="card flex">${face(PEOPLE[k].look)}<div><b>${PEOPLE[k].name}</b> ${heartRow(hearts(k))}<p>${hearts(k) ? PEOPLE[k].tells[hearts(k) - 1] : `Lives in ${TOWNS[PEOPLE[k].town].name}`}</p></div></div>`).join('') || '<p>Talk to people in town and they will appear here.</p>'}<h3>Travelers</h3>${Object.keys(RIDERS).map(k => { const r = RIDERS[k]; return `<div class="card flex">${S.met[k] && !r.raccoon ? face(r.look) : ico(r.stat, 40)}<div><b>${S.met[k] ? `${r.name}, ${r.job}` : 'Someone new'}</b><p>${S.met[k] == 2 ? 'Reached their stop' : S.met[k] ? 'On board now' : `Will ask for a ride when ${STATS[r.stat].name} is ${r.need}`}</p></div></div>`; }).join('')}`,
-      settings: () => { const row = (t, p, b) => `<div class="card flex"><div><b>${t}</b><p>${p}</p></div>${b}</div>`, sw = (k, on) => `<button class="${on ? '' : 'plain'}" data-do="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button>`; return `${row('Music', 'Original tunes, one for each place', sw('music', S.music))}${row('Sounds', 'Taps, coins and the horn', sw('sfx', S.sfx))}${row('Speed up trips', 'For testing. 30 minutes takes 30 seconds', sw('fast', S.fast))}${row('Backup', 'Copy your save, or paste one in', '<button class="plain" data-do="backup">Open</button>')}${row('Start over', 'Erases everything on this phone', '<button class="plain" data-do="reset">Erase</button>')}`; } };
+      settings: () => { const row = (t, p, b) => `<div class="card flex"><div><b>${t}</b><p>${p}</p></div>${b}</div>`, sw = (k, on) => `<button class="${on ? '' : 'plain'}" data-do="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button>`; return `${row('How to play', 'A short guide to everything', '<button class="plain" data-do="help">Open</button>')}${row('Music', 'Original tunes, one for each place', sw('music', S.music))}${row('Sounds', 'Taps, coins and the horn', sw('sfx', S.sfx))}${row('Speed up trips', 'For testing. 30 minutes takes 30 seconds', sw('fast', S.fast))}${row('Backup', 'Copy your save, or paste one in', '<button class="plain" data-do="backup">Open</button>')}${row('Start over', 'Erases everything on this phone', '<button class="plain" data-do="reset">Erase</button>')}`; } };
     return `<div class="level"><b>Road level ${L.n}</b><span>${L.x} of ${L.of}</span></div>${meter(L.x, L.of)}${segs([['story', 'Story'], ['people', 'People'], ['cards', 'Cards'], ['settings', 'Settings']], seg, 'seg')}${B[seg]()}`;
   },
 };
@@ -254,7 +254,7 @@ function draw() {
   const tr = S.trip; $('#place').textContent = tr ? `To ${TOWNS[tr.to].name}` : TOWNS[S.at].name; $('#when').textContent = `${PHASE_NAME[phase()]}, level ${level().n}`; $('#coins').textContent = S.coins; $('#mute').innerHTML = ico(S.music || S.sfx ? 'sound' : 'mute', 32);
   const m = $('#panel'), y = m.scrollTop, x = $('.tray')?.scrollLeft || 0; m.innerHTML = VIEW[tab](); m.scrollTop = y; if ($('.tray')) $('.tray').scrollLeft = x;
   $('#tabs').innerHTML = [['drive', 'Drive', questReady()], ['home', 'Home', false], ['town', 'Town', S.offer && !tr], ['journal', 'Journal', false]].map(([k, n, dot]) => `<button data-tab="${k}" ${k == tab ? 'aria-current="page"' : ''}>${ico(k, 32)}<span>${n}</span>${dot ? '<i class="dot"></i>' : ''}</button>`).join('');
-  document.querySelectorAll('[data-card]').forEach(postcard); progress();
+  document.querySelectorAll('[data-card]').forEach(postcard); progress(); if (window.guideReady) coach();
 }
 function progress() { if (S.trip && $('#left')) { $('#left').textContent = left(); drawRoute(); } }
 const sheet = h => { $('#card').innerHTML = h; $('#sheet').hidden = false; }, closeSheet = () => { $('#sheet').hidden = true; if (S.report) { S.report = null; save(); } draw(); };
@@ -270,13 +270,13 @@ const DO = {
   adopt: k => { const p = PETS[k]; if (S.pets.includes(k) || S.pets.length >= petCap() || stats().cozy < p.cozy) return; S.pets.push(k); gain(20); Sound.fx('happy'); sheet(`<div class="center">${petFace(k, 156)}</div><h2>${p.name} is coming with you</h2><p>${p.about}</p><p>Find ${p.name} in your van and tap to say hello.</p><button data-do="close">Welcome home</button>`); },
   chat: k => { if (S.talked[k] !== S.trips) { startTalk(k); top0(); } }, choose, say: sayIt, next: nextLine, job: () => { S.job = { to: parcelTo(), pay: parcelPay() }; S.jobAt = S.trips; Sound.fx('place'); },
   favor: () => { const f = FAVORS[S.at][S.hearts[S.at]], l = PEOPLE[localOf(S.at)]; if (f && S.goods[f.good] >= f.n) { S.goods[f.good] -= f.n; S.coins += f.pay; S.hearts[S.at]++; gain(25); Sound.fx('happy'); sheet(`<div class="flex">${face(l.look, 72)}<h2>${l.name} is delighted</h2></div><div class="speech">${f.thanks}</div><p>${f.pay} coins earned, and new things in the home shop.</p><button data-do="close">Lovely</button>`); } },
-  quest: () => { if (!questReady()) return; const q = QUESTS[S.quest]; S.quest++; S.coins += q.coins; if (q.opens && !S.open.includes(q.opens)) S.open.push(q.opens); if (q.gift) S.bag.push(q.gift); gain(30); Sound.fx('happy'); const n = QUESTS[S.quest]; sheet(`<small>${q.ch}</small><h2>${q.t}</h2>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}<p>${q.end}</p><p class="where">${q.coins} coins${q.gift ? `, and ${DECOR[q.gift].name}` : ''}${q.opens ? `, and the road to ${TOWNS[q.opens].name}` : ''}</p>${n ? `<div class="card"><small>Next</small><h3>${n.t}</h3><p>${n.why}</p></div>` : ''}<button data-do="close">${n ? 'Onwards' : 'The end, roughly'}</button>`); top0(); },
+  quest: () => { if (!questReady()) return; const q = QUESTS[S.quest]; S.quest++; showMe = false; S.coins += q.coins; if (q.opens && !S.open.includes(q.opens)) S.open.push(q.opens); if (q.gift) S.bag.push(q.gift); gain(30); Sound.fx('happy'); const n = QUESTS[S.quest]; sheet(`<small>${q.ch}</small><h2>${q.t}</h2>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}<p>${q.end}</p><p class="where">${q.coins} coins${q.gift ? `, and ${DECOR[q.gift].name}` : ''}${q.opens ? `, and the road to ${TOWNS[q.opens].name}` : ''}</p>${n ? `<div class="card"><small>Next</small><h3>${n.t}</h3><p>${n.why}</p></div>` : ''}<button data-do="close">${n ? 'Onwards' : 'The end, roughly'}</button>`); top0(); },
   ride: () => { const k = S.offer; if (k) { S.rider = { id: k, left: RIDERS[k].trips }; S.met[k] = 1; S.offer = null; Sound.fx('happy'); toast(`${RIDERS[k].name} is on board.`); } },
   fast: () => { S.fast = !S.fast; }, music: () => { S.music = !S.music; audio(); }, sfx: () => { S.sfx = !S.sfx; audio(); }, mute: () => { const on = !(S.music || S.sfx); S.music = S.sfx = on; audio(); },
   backup: () => sheet(`<h2>Backup</h2><p>Copy this text somewhere safe. To restore, replace it with a saved one.</p><textarea id="dump" aria-label="Save data">${btoa(JSON.stringify(S))}</textarea><button data-do="restore">Restore from this text</button><button class="plain" data-do="close">Close</button>`),
   restore: () => { let s; try { s = JSON.parse(atob($('#dump').value.trim())); } catch {} if (!valid(s)) return no('That text is not a complete save.'); S = migrate(s); sel = -1; place = talk = null; closeSheet(); audio(); toast('Save restored.'); },
   reset: () => sheet('<h2>Erase this game?</h2><p>Your van, pets, friends and letters will be gone for good.</p><button data-do="wipe">Erase and start over</button><button class="plain" data-do="close">Keep playing</button>'),
-  wipe: () => { S = fresh(); sel = -1; place = talk = null; tab = 'drive'; closeSheet(); audio(); }, close: closeSheet, closeReport: () => { tab = questReady() ? 'drive' : 'town'; place = null; closeSheet(); top0(); },
+  wipe: () => { S = fresh(); sel = -1; place = talk = null; tab = 'drive'; closeSheet(); audio(); welcome(); }, close: closeSheet, closeReport: () => { tab = questReady() ? 'drive' : 'town'; place = null; closeSheet(); top0(); },
 };
 const audio = () => { Sound.music = S.music; Sound.sfx = S.sfx; };
 document.addEventListener('click', e => {
@@ -299,7 +299,7 @@ function frame(now) {
   Sound.want = tab == 'home' ? 'home' : S.trip ? 'road' : S.at;
   if (tab == 'home') inside(); else if (tab == 'town' && !S.trip && place) place == 'talk' ? talkScene() : shopScene(place, S.at, W, H, T); else outside();
   if (talk?.phase == 'time' && $('#beat')) { const k = (now - talk.t0) * PACE() % 200; talk.pos = k > 100 ? 200 - k : k; $('#beat').style.left = talk.pos + '%'; }
-  if (now - sec > 250) { sec = now; progress(); }
+  if (now - sec > 250) { sec = now; progress(); coach(); }
 }
 addEventListener('resize', resize);
-audio(); $('#coinpic').src = url('icoin', () => sprite('icocoin', 17, 17, ICON.coin)); resize(); draw(); requestAnimationFrame(frame);
+audio(); window.guideReady = false; $('#coinpic').src = url('icoin', () => sprite('icocoin', 17, 17, ICON.coin)); resize(); draw(); requestAnimationFrame(frame);

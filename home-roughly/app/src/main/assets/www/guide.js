@@ -1,0 +1,55 @@
+// The tutorial, one-time tips, and "Show me" for story goals. All three point at the next thing to tap.
+const nav = t => `nav [data-tab="${t}"]`, btn = (d, v) => `#panel [data-do="${d}"]${v ? `[data-v="${v}"]` : ''}`;
+const inTown = (p, target) => { if (S.trip) return null; if (tab != 'town') return nav('town'); if (place == p) return target; return place ? btn('leave') : btn('visit', p); };
+const onDrive = target => tab != 'drive' ? nav('drive') : target;
+const armchairIn = () => S.placed.some(p => p.id == 'armchair');
+const LESSONS = [
+  { say: () => 'This van is your home. Tap Home to look inside.', at: () => nav('home'), done: () => tab == 'home' || armchairIn() },
+  { say: () => tab == 'home' ? 'Your spare things wait in the decor box. Tap the armchair to place it.' : 'Go back to Home to place the armchair.', at: () => tab == 'home' ? btn('place') : nav('home'), done: armchairIn },
+  { say: () => 'Drag the armchair wherever you like. Tap Done when you are happy.', at: () => btn('unsel'), done: () => sel < 0 && !drag },
+  { say: () => tab == 'drive' ? 'The yellow card is always your next goal. This one is finished, so read on.' : 'That finished your first goal. Go to Drive to see it.', at: () => onDrive(btn('quest')), done: () => S.quest > 0 },
+  { say: () => !talk ? 'Time to meet someone. Go to Town and talk to Marn.' : talk.phase == 'pick' ? 'Read what Marn says, then pick the reply that fits the mood.' : talk.phase == 'time' ? 'Tap when the marker is in the green. The dark middle is best.' : talk.phase == 'said' ? 'Good timing earns more friendship. Carry on.' : 'Friendship fills hearts. You can talk once each visit.',
+    at: () => talk ? talk.phase == 'pick' ? '.replies' : btn({ time: 'say', said: 'next', done: 'leave' }[talk.phase]) : S.trip ? null : tab != 'town' ? nav('town') : place ? btn('leave') : btn('chat', 'marn'), done: () => S.talked.marn !== undefined && !talk },
+  { say: () => `Goods sell for more in other towns. Buy 3 pickles at the Market. You have ${S.goods.pickles || 0}.`, at: () => inTown('market', btn('buy', 'pickles')), done: () => (S.goods.pickles || 0) >= 3 },
+  { say: () => 'Someone in Dustwell wants those pickles. Go to Drive and set off.', at: () => onDrive(btn('go', 'dust')), done: () => S.trip || S.trips > 0 },
+  { say: () => 'You are on your way. Real trips take minutes or hours, and carry on with the app closed. This first one is quick.', at: () => null, done: () => S.trips > 0 && !S.trip },
+  { say: () => 'You made it. Odell asked for pickles on the Noticeboard. Favors pay well and bring new things to the shops.', at: () => S.trip ? null : tab != 'town' ? nav('town') : place ? btn('leave') : btn('favor'), done: () => S.hearts.dust > 0 || S.at != 'dust' || (S.goods.pickles || 0) < 3 },
+];
+const TIPS = {
+  decor: ['Icons show what each item does for your home. Greyed items unlock when you do favors in this town.', () => place == 'decor'],
+  garage: ['Upgrades need coins and a road level. You level up by driving, talking, delivering parcels and doing favors.', () => place == 'garage'],
+  shelter: ['Raise your Cozy score with beds, rugs and chairs until a pet wants to move in.', () => place == 'shelter'],
+  ride: ['Someone wants a ride. Passengers help on each trip and leave a gift when they get off.', () => tab == 'town' && !place && S.offer && !S.trip],
+  journal: ['Your Journal keeps the letters, friends and postcards. How to play is under Settings.', () => tab == 'journal'],
+};
+let tip = null, aimed = '';
+function goalTarget() { // the next tap towards the current story goal
+  if (S.quest >= QUESTS.length || S.trip) return null; if (questReady()) return onDrive(btn('quest'));
+  const [k, a] = QUESTS[S.quest].goal, go = t => S.at == t ? null : onDrive(btn('go', t)), away = () => onDrive('#panel .dest [data-do="go"]');
+  const meet = p => { const t = PEOPLE[p].town; if (S.at != t) return go(t); if (S.talked[p] === S.trips) return away(); return tab != 'town' ? nav('town') : place == 'talk' ? null : place ? btn('leave') : btn('chat', p); };
+  if (k == 'placed') return tab != 'home' ? nav('home') : btn('place'); if (k == 'visit') return go(a); if (k == 'friend') return meet(a);
+  if (k == 'favors' || k == 'allfavors') { const t = k == 'favors' ? a : S.at, f = FAVORS[t][S.hearts[t]]; if (!f) return away(); if ((S.goods[f.good] || 0) >= f.n) return S.at != t ? go(t) : tab != 'town' ? nav('town') : place ? btn('leave') : btn('favor'); const src = Object.keys(TOWNS).find(q => TOWNS[q].goods.includes(f.good)); return S.at == src ? inTown('market', btn('buy', f.good)) : S.open.includes(src) ? go(src) : away(); }
+  if (k == 'cozy') return S.bag.some(i => DECOR[i].cozy) ? tab != 'home' ? nav('home') : btn('place', S.bag.findIndex(i => DECOR[i].cozy)) : inTown('decor', null);
+  if (k == 'pet') return inTown('shelter', '#panel [data-do="adopt"]:not(:disabled)'); if (k == 'up') return ['dust', 'fizz'].includes(S.at) ? inTown('garage', btn('upgrade', a)) : go('dust');
+  if (k == 'rides') return S.offer ? tab != 'town' ? nav('town') : place ? btn('leave') : btn('ride') : S.rider ? away() : tab != 'home' ? nav('home') : null;
+  const p = Object.keys(PEOPLE).find(q => PEOPLE[q].town == S.at && S.talked[q] !== S.trips && hearts(q) < 3); return p ? meet(p) : away();
+}
+function coach() { // runs after every redraw and a few times a second
+  const box = $('#coach'), open = !$('#sheet').hidden; let say = '', at = null, kind = '';
+  if (!open) while (S.tut < LESSONS.length && LESSONS[S.tut].done()) { S.tut++; save(); if (S.tut == LESSONS.length) return finishTutorial(); }
+  if (S.tut < LESSONS.length) { const l = LESSONS[S.tut]; say = l.say(); at = l.at(); kind = 'skipTut'; }
+  else { if (tip && !TIPS[tip][1]()) tip = null; if (!tip && S.tut < 99) tip = Object.keys(TIPS).find(k => !S.tips.includes(k) && TIPS[k][1]()) || null; if (tip) { say = TIPS[tip][0]; kind = 'gotTip'; } if (showMe) at = goalTarget(); }
+  document.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); box.hidden = open || !say;
+  if (!box.hidden) { const h = `<span>${say}</span><button class="plain sm" data-do="${kind}">${kind == 'gotTip' ? 'Got it' : 'Skip'}</button>`; if (box.dataset.h != h) { box.dataset.h = h; box.innerHTML = h; } box.style.top = $('#scene').offsetTop + 'px'; }
+  const el = !open && at && $(at); if (el) { el.classList.add('hint'); if (aimed != S.tut + at) { aimed = S.tut + at; el.scrollIntoView({ block: 'center' }); } } else aimed = '';
+}
+function finishTutorial() { S.coins += 30; gain(10); save(); Sound.fx('happy'); draw(); sheet(`<h2>You know the ropes</h2><p>Here are 30 coins for the road.</p><ul class="list"><li>The <b>yellow card</b> on Drive is your next story goal. Tap <b>Show me</b> if you are not sure how.</li><li>Before each drive, buy local goods and take a parcel. Both pay when you arrive.</li><li>Pick <b>Long way</b> before bed and wake up somewhere new.</li></ul><button data-do="close">Hit the road</button>`); }
+const welcome = () => sheet(`<div class="center"><img class="px" alt="" width="216" height="160" src="${url('welcome', () => paintOn(canvas(108, 80), () => { ctx.drawImage(rvSprite(PAINTS[0], stats(), null, false, S.up), 0, 0); [21, 85].forEach(a => wheel(a, 73, 0, 6)); }))}"></div><h2>Welcome to Home, Roughly</h2><p>You have just bought an old motorhome. Drive between towns, make it a home, and find out who had it before you.</p><p>A two minute tour will show you how. Just tap whatever is glowing.</p><button data-do="startTut">Show me around</button><button class="plain" data-do="skipTut">I will work it out</button>`);
+const helpSheet = () => sheet(`<h2>How to play</h2>${[['drive', 'Drive', 'Pick a town and set off. The van keeps driving while the app is closed.'], ['home', 'Decorate', 'Drag things around the van. Each one adds to a score that helps you on the road.'], ['market', 'Trade', 'Buy goods where they are made and sell them in another town.'], ['parcel', 'Parcels and favors', 'Check the Noticeboard in every town. Favors also unlock new decor.'], ['joke', 'Talk', 'Match the reply to the mood, then stop the marker in the green. Once each visit.'], ['shelter', 'Pets', 'They move in when your van is cozy enough. Cats add Cozy, dogs fetch finds.'], ['garage', 'Upgrades', 'Garages are in Dustwell and Upper Fizz. You need coins and road levels.'], ['letter', 'Story', 'The yellow card is your next goal. Show me points the way.']].map(([i, t, p]) => `<div class="card flex">${ico(i, 40)}<div><b>${t}</b><p>${p}</p></div></div>`).join('')}<button data-do="close">Got it</button>`);
+Object.assign(DO, {
+  startTut: () => { S.tutSeen = true; closeSheet(); }, skipTut: () => { S.tutSeen = true; S.tut = LESSONS.length; closeSheet(); toast('How to play is in Journal, under Settings.'); },
+  gotTip: () => { S.tips.push(tip); tip = null; }, help: helpSheet, showMe: () => { showMe = !showMe; if (showMe && !goalTarget()) toast(QUESTS[S.quest].goal[0] == 'rides' ? 'Raise a decor score. Journal, People shows who likes what.' : QUESTS[S.quest].at); },
+});
+window.guideReady = true; draw();
+if (S.tut == 0 && !S.tutSeen) welcome();
+coach();

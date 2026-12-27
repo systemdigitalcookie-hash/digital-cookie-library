@@ -7,6 +7,7 @@ A pixel art idle game about driving between small towns and decorating your RV. 
   - `story.js`: people, conversations, the main questline, pets and upgrades
   - `art.js`, `decor.js`, `places.js`: every sprite, landscape, shop and icon, drawn in code
   - `audio.js`: the soundtrack and sound effects, original and synthesised live, with no samples
+  - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
 - `app/src/main/java/` is a small wrapper that shows the game on Android.
 
