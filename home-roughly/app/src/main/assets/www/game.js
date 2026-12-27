@@ -42,7 +42,7 @@ function arrive() {
   const coins = Math.round((r.coins + (st.cozy + st.music * 2) * scale) * (1 + S.up.solar * .2) * (mealFx('coins') ? 1.25 : 1)) + (S.rider?.id == 'pim' ? 10 : 0) - (S.rider?.id == 'bin' ? 2 : 0);
   S.coins += coins; out.push(`${coins} coins from odd jobs and tips`);
   if (S.job?.to == S.at) { S.coins += S.job.pay; S.jobs++; out.push(`Parcel delivered: ${S.job.pay} coins`); S.job = null; gain(20); }
-  gain({ highway: 8, scenic: 20, long: 45, ferry: 40, bridge: 15 }[r.id]);
+  if (r.id == 'bridge') learn('sg_bridge'); gain({ highway: 8, scenic: 20, long: 45, ferry: 40, bridge: 15 }[r.id]);
   const herbs = add('herbs', Math.ceil(st.plant * scale / 1.5) + (S.rider?.id == 'ivo' ? 2 : 0)); if (herbs) out.push(`${herbs} road herbs grown on the way`);
   let finds = r.finds + (mealFx('find') ? 1 : 0) + Math.floor(st.view / 3) + (['sol', 'bin'].includes(S.rider?.id) ? 1 : 0) + S.pets.reduce((a, p) => a + (PETS[p].kind == 'dog' ? bonded(p) ? 2 : 1 : 0), 0);
   while (finds-- > 0) {
@@ -127,7 +127,7 @@ function spots() { // tappable things in the scene, as real buttons over the can
   let h = at(x, y - top, 106, top, 'home', '', S.trip ? 'Go inside' : 'Home', 'van'); return h;
 }
 function outside() {
-  if (!S.trip) return street(); if (S.trip.route == 'ferry') return ferryScene();
+  if (!S.trip) return street(); if (S.trip.route == 'ferry') return ferryScene(); if (onBridge()) return causeway();
   const tr = S.trip, [p, reg] = tr ? tripNow() : [0, S.at], x = Math.floor(W / 2) - (tr ? 54 : 48), y = FEET(), rd = S.rider && RIDERS[S.rider.id], b = tr && T % 14 < 7 ? 1 : 0, top = y - 80 - b;
   landscape(reg, tr ? T * 2 : 0, !tr, gy => {
     R('rgba(24,16,44,.35)', x + 3, y - 2, 102, 4); LIGHTS = LIGHTS.filter(l => l[0] + l[2] < x + 2 || l[0] > x + 96 || l[1] + l[3] < top + (S.up.loft ? 16 : 34));
