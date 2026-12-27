@@ -165,7 +165,7 @@ land('my', (() => {
   const goods = {
     my_kopi: { name: 'Kopi powder', color: '#6a4030', buy: 8 }, my_nutmeg: { name: 'Pickled nutmeg', color: '#d9a04a', buy: 10 },
     my_teh: { name: 'Hill tea', color: '#4f8f4a', buy: 9 }, my_jam: { name: 'Strawberry jam', color: '#d9443c', buy: 12 },
-    my_keropok: { name: 'Keropok', color: '#e6c48a', buy: 7 }, my_batik: { name: 'Batik cloth', color: '#5a62a8', buy: 18 },
+    my_keropok: { name: 'Keropok', color: '#e6c48a', buy: 7 }, my_batik: { name: 'Painted batik', color: '#5a62a8', buy: 18 },
     my_pepper: { name: 'Black pepper', color: '#4a4450', buy: 14 }, my_honey: { name: 'Jungle honey', color: '#e0902c', buy: 20 },
   };
   const icons = {
@@ -190,7 +190,7 @@ land('my', (() => {
     my_pitcher: { name: 'Pitcher plant', w: 2, h: 2, layer: 'ceil', plant: 1, odd: 1, town: 'my_hill', price: 40, need: 1 },
     my_rotan: { name: 'Rattan chair', w: 3, h: 3, layer: 'floor', cozy: 3, town: 'my_hill', price: 78, need: 2 },
     my_gasing: { name: 'Spinning top', w: 2, h: 2, layer: 'floor', odd: 2, town: 'my_shore', price: 28, need: 0 },
-    my_hanging: { name: 'Batik hanging', w: 3, h: 3, layer: 'wall', cozy: 1, view: 1, town: 'my_shore', price: 44, need: 1 },
+    my_hanging: { name: 'Batik banner', w: 3, h: 3, layer: 'wall', cozy: 1, view: 1, town: 'my_shore', price: 44, need: 1 },
     my_wau: { name: 'Moon kite', w: 4, h: 4, layer: 'wall', view: 3, music: 1, town: 'my_shore', price: 110, need: 3 },
     my_mat: { name: 'Reed mat', w: 6, h: 1, layer: 'rug', cozy: 1, town: 'my_river', price: 26, need: 0 },
     my_gong: { name: 'Small brass gong', w: 3, h: 3, layer: 'floor', music: 2, town: 'my_river', price: 62, need: 1 },
@@ -336,7 +336,7 @@ land('my', (() => {
     },
     items: {
       my_kembung: { n: 'Kembung', k: 'fish', t: 'my_port', p: 9, c: ['#6f9ab0', '#e2eef0'] }, my_mullet: { n: 'Jetty mullet', k: 'fish', t: 'my_port', p: 13, c: ['#8a8f9c', '#f0e6d4'] }, my_lampfish: { n: 'Paper lantern fish', k: 'fish', t: 'my_port', p: 46, rare: 1, c: ['#d9443c', '#ffd07a'] }, my_star: { n: 'Fallen starfruit', k: 'wild', t: 'my_port', p: 9, a: 'star', c: ['#d9d04a', '#f6f2a0'] },
-      my_loach: { n: 'Mist loach', k: 'fish', t: 'my_hill', p: 9, c: ['#9ab0ac', '#eef4ee'] }, my_barb: { n: 'Stream barb', k: 'fish', t: 'my_hill', p: 13, c: ['#c9844a', '#f6dca8'] }, my_kelah: { n: 'Cloud kelah', k: 'fish', t: 'my_hill', p: 50, rare: 1, c: ['#e2b04a', '#fff3cf'] }, my_kantan: { n: 'Torch ginger bud', k: 'wild', t: 'my_hill', p: 12, a: 'flower', c: ['#ef7f9a', '#ffd9d0'] },
+      my_loach: { n: 'Mist loach', k: 'fish', t: 'my_hill', p: 9, c: ['#9ab0ac', '#eef4ee'] }, my_barb: { n: 'River barb', k: 'fish', t: 'my_hill', p: 13, c: ['#c9844a', '#f6dca8'] }, my_kelah: { n: 'Cloud kelah', k: 'fish', t: 'my_hill', p: 50, rare: 1, c: ['#e2b04a', '#fff3cf'] }, my_kantan: { n: 'Torch ginger bud', k: 'wild', t: 'my_hill', p: 12, a: 'flower', c: ['#ef7f9a', '#ffd9d0'] },
       my_selar: { n: 'Yellowstripe selar', k: 'fish', t: 'my_shore', p: 10, c: ['#8fb0a8', '#f2d86a'] }, my_tenggiri: { n: 'Tenggiri', k: 'fish', t: 'my_shore', p: 15, c: ['#5f7f9c', '#dfe8ee'] }, my_kiteray: { n: 'Kite ray', k: 'fish', t: 'my_shore', p: 52, rare: 1, c: ['#7a3f8a', '#f2c65a'] }, my_shell: { n: 'Turban shell', k: 'wild', t: 'my_shore', p: 11, a: 'shell', c: ['#e6b89a', '#a86a5a'] },
       my_seluang: { n: 'Seluang', k: 'fish', t: 'my_river', p: 9, c: ['#b5a878', '#f4ecc8'] }, my_baung: { n: 'Baung', k: 'fish', t: 'my_river', p: 14, c: ['#6a5a4a', '#d9c4a0'] }, my_empurau: { n: 'Empurau', k: 'fish', t: 'my_river', p: 55, rare: 1, c: ['#d98a6a', '#ffe0c0'] }, my_illipe: { n: 'Winged illipe nut', k: 'wild', t: 'my_river', p: 14, a: 'nut', c: ['#9a5a34', '#e0a86a'] },
     },
