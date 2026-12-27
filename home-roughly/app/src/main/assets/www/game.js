@@ -1,30 +1,40 @@
 const $ = s => document.querySelector(s), KEY = 'home-roughly-1';
 const fresh = () => ({ v: 1, coins: 60, at: 'pickle', trip: null, trips: 0, goods: {}, bag: ['armchair'], placed: [{ id: 'cot', x: 1, y: 6 }, { id: 'lantern', x: 9, y: 0 }],
-  hearts: { pickle: 0, dust: 0, maple: 0 }, rider: null, met: {}, offer: null, cards: [], log: [], paint: 0, wall: 0, paints: [0], walls: [0], fast: false, report: null });
+  hearts: { pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, rider: null, met: {}, offer: null, cards: [], log: [], paint: 0, wall: 0, paints: [0], walls: [0], fast: false, report: null,
+  seen: ['pickle'], open: ['pickle', 'dust', 'maple'], friends: {}, talked: {}, quest: 0, xp: 0, pets: [], bond: {}, petted: {}, up: { engine: 0, rack: 0, solar: 0, loft: 0 }, job: null, jobAt: -1, jobs: 0, rides: 0, music: true, sfx: true });
 const valid = s => s && s.v === 1 && typeof s.coins === 'number' && TOWNS[s.at] && Array.isArray(s.placed) && Array.isArray(s.bag) && s.placed.every(p => DECOR[p.id]) && s.bag.every(i => DECOR[i]);
-let S; try { const s = JSON.parse(localStorage.getItem(KEY)); S = valid(s) ? Object.assign(fresh(), s) : fresh(); } catch { S = fresh(); }
+function migrate(s) { if (!s.seen) { s.seen = [...new Set(['pickle', s.at, ...(s.log || []).map(l => l.to)])]; s.rides = Object.values(s.met || {}).filter(v => v == 2).length; } const o = Object.assign(fresh(), s); o.hearts = Object.assign({ pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, s.hearts); o.up = Object.assign(fresh().up, s.up); return o; }
+let S; try { const s = JSON.parse(localStorage.getItem(KEY)); S = valid(s) ? migrate(s) : fresh(); } catch { S = fresh(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
-let tab = 'drive', routeId = 'scenic', sel = -1, drag = null, T = 0;
-const stats = () => { const o = { cozy: 0, plant: 0, music: 0, view: 0, odd: 0, store: 0 }; S.placed.forEach(p => { for (const k in o) o[k] += DECOR[p.id][k] || 0; }); return o; };
-const cap = () => 8 + stats().store, load = () => Object.values(S.goods).reduce((a, b) => a + b, 0);
+let tab = 'drive', place = null, seg = 'cards', talk = null, routeId = 'scenic', sel = -1, drag = null, T = 0;
+const stats = () => { const o = { cozy: 0, plant: 0, music: 0, view: 0, odd: 0, store: 0 }; S.placed.forEach(p => { for (const k in o) o[k] += DECOR[p.id][k] || 0; }); S.pets.forEach(p => { if (PETS[p].kind == 'cat') o.cozy += bonded(p) ? 3 : 2; }); return o; };
+const bonded = p => (S.bond[p] || 0) >= 5, rows = () => S.up.loft ? 13 : 8, petCap = () => S.up.loft ? 4 : 2;
+const level = () => { let n = 1, x = S.xp; while (x >= 50 * n) { x -= 50 * n; n++; } return { n, x, of: 50 * n }; };
+function gain(xp) { const a = level().n; S.xp += xp; const b = level().n; if (b > a) { let c = 0; for (let i = a + 1; i <= b; i++) c += i * 5; S.coins += c; setTimeout(() => { toast(`Road level ${b}. ${c} coins from grateful regulars.`); Sound.fx('happy'); }, 500); } }
+const hearts = p => FRIEND_AT.filter(n => (S.friends[p] || 0) >= n).length, localOf = t => Object.keys(PEOPLE).find(k => PEOPLE[k].town == t);
+const GOAL = { placed: n => [S.placed.length, n], visit: t => [S.seen.includes(t) ? 1 : 0, 1], favors: (t, n) => [S.hearts[t], n], friend: (p, n) => [hearts(p), n], cozy: n => [stats().cozy, n], pet: n => [S.pets.length, n], up: (k, n) => [S.up[k], n], rides: n => [S.rides, n], allfavors: n => [Object.values(S.hearts).reduce((a, b) => a + b, 0), n], allfriends: n => [Object.keys(PEOPLE).reduce((a, p) => a + hearts(p), 0), n] };
+const goal = q => GOAL[q.goal[0]](...q.goal.slice(1)), questReady = () => S.quest < QUESTS.length && goal(QUESTS[S.quest])[0] >= goal(QUESTS[S.quest])[1];
+const cap = () => 8 + stats().store + S.up.rack * 4, load = () => Object.values(S.goods).reduce((a, b) => a + b, 0);
 const add = (g, n) => { n = Math.min(n, cap() - load()); if (n > 0) S.goods[g] = (S.goods[g] || 0) + n; return Math.max(n, 0); };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const dur = m => m >= 60 ? `${m / 60} hours` : `${m} min`;
 
 /* ---------- travel ---------- */
 function depart(to) {
-  const r = ROUTES.find(r => r.id == routeId), ms = r.min * 60000 / (S.fast ? 60 : 1);
-  S.trip = { from: S.at, to, route: r.id, start: Date.now(), end: Date.now() + ms }; S.offer = null; save(); draw();
+  const r = ROUTES.find(r => r.id == routeId), ms = r.min * 60000 * (1 - S.up.engine * .12) / (S.fast ? 60 : 1);
+  S.trip = { from: S.at, to, route: r.id, start: Date.now(), end: Date.now() + ms }; S.offer = null; place = null; talk = null; Sound.fx('go'); save(); draw();
 }
 function arrive() {
   const r = ROUTES.find(r => r.id == S.trip.route), st = stats(), rd = S.rider && RIDERS[S.rider.id], out = [];
-  S.at = S.trip.to; S.trip = null; S.trips++;
+  S.at = S.trip.to; S.trip = null; S.trips++; if (!S.seen.includes(S.at)) S.seen.push(S.at);
   const scale = r.id == 'long' ? 3 : r.id == 'scenic' ? 1.5 : .5;
-  const coins = r.coins + Math.round((st.cozy + st.music * 2) * scale) + (S.rider?.id == 'pim' ? 10 : 0) - (S.rider?.id == 'bin' ? 2 : 0);
+  const coins = Math.round((r.coins + (st.cozy + st.music * 2) * scale) * (1 + S.up.solar * .2)) + (S.rider?.id == 'pim' ? 10 : 0) - (S.rider?.id == 'bin' ? 2 : 0);
   S.coins += coins; out.push(`${coins} coins from odd jobs and tips`);
+  if (S.job?.to == S.at) { S.coins += S.job.pay; S.jobs++; out.push(`Parcel delivered: ${S.job.pay} coins`); S.job = null; gain(20); }
+  gain({ highway: 8, scenic: 20, long: 45 }[r.id]);
   const herbs = add('herbs', Math.ceil(st.plant * scale / 1.5) + (S.rider?.id == 'ivo' ? 2 : 0)); if (herbs) out.push(`${herbs} road herbs grown on the way`);
-  let finds = r.finds + Math.floor(st.view / 3) + (['sol', 'bin'].includes(S.rider?.id) ? 1 : 0);
+  let finds = r.finds + Math.floor(st.view / 3) + (['sol', 'bin'].includes(S.rider?.id) ? 1 : 0) + S.pets.reduce((a, p) => a + (PETS[p].kind == 'dog' ? bonded(p) ? 2 : 1 : 0), 0);
   while (finds-- > 0) {
     const k = Math.random(), left = POSTCARDS.map((_, i) => i).filter(i => !S.cards.includes(i));
     if (k < .3 && left.length) { const c = pick(left); S.cards.push(c); out.push(`New postcard: ${POSTCARDS[c].t}`); }
@@ -33,7 +43,7 @@ function arrive() {
   }
   const story = pick(STORIES); S.log.unshift({ to: S.at, story }); S.log.length = Math.min(S.log.length, 20);
   let bye = null;
-  if (rd && --S.rider.left <= 0) { S.bag.push(rd.gift); S.met[S.rider.id] = 2; bye = S.rider.id; S.rider = null; }
+  if (rd && --S.rider.left <= 0) { S.bag.push(rd.gift); S.met[S.rider.id] = 2; S.rides++; bye = S.rider.id; S.rider = null; }
   S.report = { out, story, bye }; findRider(); save();
 }
 function findRider() {
@@ -42,167 +52,254 @@ function findRider() {
 }
 function report() {
   const { out, story, bye } = S.report, b = bye && RIDERS[bye];
-  sheet(`<h2>You made it to ${TOWNS[S.at].name}</h2><p>${story}</p><h3>Picked up on the way</h3>${out.map(o => `<div class="row"><div>${o}</div></div>`).join('')}
-  ${b ? `<h3>${b.name} got off here</h3><p>${b.bye}</p><p><b>${DECOR[b.gift].name}</b> is in your decor box.</p>` : ''}<button data-do="closeReport">Look around</button>`);
+  sheet(`<h2>You made it to ${TOWNS[S.at].name}</h2><p>${story}</p><ul class="list">${out.map(o => `<li>${o}</li>`).join('')}</ul>
+  ${b ? `<div class="card flex">${b.raccoon ? '' : face(b.look)}<div><b>${b.name} got off here</b><p>${b.bye} The ${DECOR[b.gift].name.replace(/^Pim's /, '')} is in your decor box.</p></div></div>` : ''}<button data-do="closeReport">Look around</button>`); Sound.fx('arrive');
 }
 
 /* ---------- decorating ---------- */
-const snap = (id, x, y) => { const d = DECOR[id]; x = Math.max(0, Math.min(COLS - d.w, x)); y = d.layer == 'ceil' ? 0 : d.layer == 'floor' || d.layer == 'rug' ? ROWS - d.h : Math.max(0, Math.min(ROWS - d.h - 1, y)); return { x, y }; };
+const snap = (id, x, y) => { // with an upper deck, items belong to whichever floor they are nearest
+  const d = DECOR[id], up = S.up.loft && y + d.h / 2 < 5, base = S.up.loft && !up ? 5 : 0, tall = up ? 5 : 8; x = Math.max(0, Math.min(COLS - d.w, x));
+  return { x, y: d.layer == 'ceil' ? base : d.layer == 'floor' || d.layer == 'rug' ? base + tall - d.h : Math.max(base, Math.min(base + tall - d.h - 1, y)) };
+};
 const fits = (id, x, y, skip = -1) => { const d = DECOR[id]; return !S.placed.some((p, i) => { if (i == skip) return false; const e = DECOR[p.id]; if ((e.layer == 'rug') != (d.layer == 'rug')) return false; return x < p.x + e.w && p.x < x + d.w && y < p.y + e.h && p.y < y + d.h; }); };
-function place(i) {
+function place2(i) {
   const id = S.bag[i], d = DECOR[id];
-  for (let y = d.layer == 'wall' ? 1 : 0; y < ROWS; y++) for (let x = 0; x <= COLS - d.w; x++) { const s = snap(id, x, y); if (fits(id, s.x, s.y)) { S.bag.splice(i, 1); S.placed.push({ id, ...s }); sel = S.placed.length - 1; findRider(); save(); return draw(); } }
-  toast('No room for that. Move or box something first.');
+  for (let y = d.layer == 'wall' ? 1 : 0; y < rows(); y++) for (let x = 0; x <= COLS - d.w; x++) { const s = snap(id, x, y); if (fits(id, s.x, s.y)) { S.bag.splice(i, 1); S.placed.push({ id, ...s }); sel = S.placed.length - 1; Sound.fx('place'); findRider(); save(); return draw(); } }
+  no('No room for that. Move or box something first.');
 }
 function stow() {
   const id = S.placed[sel].id, s = DECOR[id].store || 0;
-  if (load() > cap() - s) return toast('That is holding your goods. Sell some first.');
-  S.bag.push(id); S.placed.splice(sel, 1); sel = -1; findRider(); save(); draw();
+  if (load() > cap() - s) return no('That is holding your goods. Sell some first.');
+  S.bag.push(id); S.placed.splice(sel, 1); sel = -1; Sound.fx('lift'); findRider(); save(); draw();
 }
+const no = m => { Sound.fx('no'); toast(m); };
 
 /* ---------- canvas ---------- */
-const cv = $('#scene'); let W = 200, H = 142, SC = 2;
-const thumb = {}; // cached sprite icons
-function icon(id) {
-  if (!thumb[id]) { const d = DECOR[id], c = document.createElement('canvas'); c.width = d.w * C; c.height = d.h * C; const old = ctx; ctx = c.getContext('2d'); DRAW[id](0, 0, 30); ctx = old; thumb[id] = [c.toDataURL(), Math.min(2, 56 / c.width) * c.width]; }
-  return `<img alt="" src="${thumb[id][0]}" style="image-rendering:pixelated;width:${thumb[id][1]}px">`;
-}
+const cv = $('#scene'); let W = 200, H = 150, SC = 2, world;
+const decorIcon = (id, max = 60) => { const d = DECOR[id], s = Math.min(2, max / (d.w * C), max / (d.h * C)); return `<img class="px" alt="" src="${url('d' + id, () => { const c = decorSprite(id, 30, '#8fc3d6')[0]; return paintOn(canvas(d.w * C + 2, d.h * C + 1), () => ctx.drawImage(c, -2, -3)); })}" width="${Math.round((d.w * C + 2) * s)}" height="${Math.round((d.h * C + 1) * s)}">`; };
 function resize() {
   const w = document.body.clientWidth, dpr = window.devicePixelRatio || 1; SC = Math.max(1, Math.floor(w * dpr / 184)); W = Math.ceil(w * dpr / SC);
-  H = Math.min(150, Math.floor(innerHeight * dpr * .42 / SC)); cv.width = W; cv.height = H; cv.style.width = W * SC / dpr + 'px'; cv.style.height = H * SC / dpr + 'px'; ctx = cv.getContext('2d');
+  H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); cv.width = W; cv.height = H; cv.style.width = W * SC / dpr + 'px'; cv.style.height = H * SC / dpr + 'px'; ctx = cv.getContext('2d'); world = canvas(W, H);
 }
-const room = () => ({ x: Math.floor((W - 182) / 2) + 4, y: Math.max(10, Math.floor((H - 64) / 2) - 2) });
-const me = { x: 60, to: 60, wait: 60 }, guest = { x: 110, to: 110, wait: 20 };
-const stroll = (a, w) => { if (a.wait-- > 0) return false; if (Math.abs(a.x - a.to) < 1) { a.to = 6 + Math.random() * (COLS * C - w - 12); a.wait = 80 + Math.random() * 200; return false; } a.x += Math.sign(a.to - a.x) * .5; return true; };
-const YOU = { hair: '#5b3a2a', shirt: '#f2b632', hat: null };
-
+const GY = () => H - 44, FEET = () => H - 14;
+const room = () => { const rh = rows() * C; return { x: Math.floor((W - 182) / 2) + 4, y: Math.max(8, GY() - rh + 3), rh }; };
+const walker = x => ({ x, to: x, wait: 40 + x % 60 }), me = walker(60), guest = walker(110), petWalk = {};
+const stroll = (a, w, v = .5) => { if (a.wait-- > 0) return false; if (Math.abs(a.x - a.to) < 1) { a.to = 6 + Math.random() * (COLS * C - w - 12); a.wait = 90 + Math.random() * 260; return false; } a.x += Math.sign(a.to - a.x) * v; return true; };
+const tripNow = () => { const p = (Date.now() - S.trip.start) / (S.trip.end - S.trip.start); return [p, p < .5 ? S.trip.from : S.trip.to]; };
+const MID = { pickle: ['#6fb0c2', '#4c93b0', '#37789c', '#58a3b0'], dust: ['#ecbd86', '#dca468'], maple: ['#c08a45', '#cfa552'], fizz: ['#c9d9ea', '#eef4f9'], far: ['#8f7fc4', '#8a9a72'] };
+const TINT = { night: 'rgba(24,22,84,.5)', dawn: 'rgba(250,160,150,.13)', dusk: 'rgba(214,84,84,.17)', day: 'rgba(0,0,0,0)' };
+function landscape(reg, sc, town, front) { // everything outdoors; `front` draws what stands on the road
+  const gy = GY(), hor = gy - 26, main = ctx; sky(W, hor, T); LIGHTS = []; ctx = world.getContext('2d'); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+  tile(farLayer(reg), sc * .1 + 60, hor - 59, W); ctx.drawImage(gradient('mid' + reg, MID[reg], W, 30), 0, hor);
+  if (reg == 'pickle') { for (let i = 0; i < 34; i++) { const y = hash(i + 9) * 24, k = (T + i * 17) % 90; if (k < 60) R(k < 30 ? '#a8d8e0' : '#7fbccb', ((hash(i) * 300 - sc * (.1 + y * .008)) % 300 + 300) % 300, hor + 1 + y, 2 + y / 5, 1); } const [sx] = sunPos(W, hor); for (let i = 0; i < 12; i++) R(isNight() ? '#c9d0ff' : '#fff0b8', sx - 5 + Math.sin(T / 12 + i * 2) * 3 + i / 3, hor + 1 + i * 2, 9 - i / 2, 1); }
+  else for (let i = 0; i < 26; i++) R(BANK[reg][i % 2 ? 0 : 3], ((hash(i) * 340 - sc * .3) % 340 + 340) % 340, hor + 3 + hash(i + 4) * 20, 3, 1);
+  const tx = Math.round(W / 2 - 120); if (town) { blit(townSprite(reg), tx, gy - 96); TOWN_LIGHTS[reg].forEach(([x, y, w, h, c]) => LIGHTS.push([tx + x, gy - 96 + y, w, h, c])); } else tile(roadside(reg), sc * .6, gy - 80, W);
+  tile(bank(reg), sc, gy, W); if (town) smoke(reg, tx, gy); front(gy);
+  ctx.globalCompositeOperation = 'source-atop'; R(TINT[phase()], 0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx = main; ctx.drawImage(world, 0, 0);
+  if (isNight()) LIGHTS.forEach(([x, y, w, h, c]) => { R(c || '#ffd97a', x, y, w, h); glow(x + w / 2, y + h / 2, 13, c || '#ffb84a', .09); });
+  if (reg == 'maple') for (let i = 0; i < 9; i++) { const f = (T * .35 + hash(i) * 120) % 120; R(['#d85f3a', '#fbc662', '#e98a38'][i % 3], (hash(i + 4) * W + Math.sin(f / 9 + i) * 8 - sc * .8 % W + W * 9) % W, f * .95, 2, 1); }
+  if (reg == 'fizz') for (let i = 0; i < 26; i++) { const f = (T * (.3 + hash(i) * .3) + hash(i) * H) % H; R('#ffffff', (hash(i + 4) * W + Math.sin(f / 14 + i) * 6 - sc * .8 % W + W * 9) % W, f); }
+  if (reg == 'far' && phase() != 'day') for (let i = 0; i < 12; i++) if ((T + i * 23) % 70 < 40) { const x = hash(i) * W + Math.sin(T / 30 + i) * 9, y = gy - 24 + hash(i + 3) * 26; R('#f7f3a0', x, y); }
+}
+const SMOKE = { pickle: [78, 42], maple: [69, 42], fizz: [71, 46], far: [61, 52] };
+function smoke(reg, tx, gy) { const s = SMOKE[reg]; if (s) for (let i = 0; i < 5; i++) { const f = (T * .22 + i * 6) % 30; ctx.globalAlpha = .5 * (1 - f / 30); disc('#f3f0f4', tx + s[0] + Math.sin(f / 5) * 2 + f * .3, gy - 96 + s[1] - f, 1 + Math.floor(f / 11)); ctx.globalAlpha = 1; } if (reg == 'fizz') for (let i = 0; i < 6; i++) { const f = (T * .3 + i * 7) % 26; ctx.globalAlpha = .55 * (1 - f / 26); disc('#ffffff', tx + 94 + i * 6, gy - 10 - f, 2); ctx.globalAlpha = 1; } }
 function outside() {
-  LIGHTS = []; const gy = H - 34, hor = gy - 16, tr = S.trip; sky(W, hor, T);
-  let reg = S.at, p = 0, sc = 0;
-  if (tr) { p = (Date.now() - tr.start) / (tr.end - tr.start); reg = p < .5 ? tr.from : tr.to; sc = T * 2; }
-  land(reg, W, hor, gy, sc, T); R(GROUND[reg][0], 0, gy - 4, W, 8); if (tr) roadside(reg, W, gy, sc); else townSet(reg, Math.floor(W / 2), gy, T);
-  R(GROUND[reg][1], 0, gy + 1, W, 3); R('#4d4a5c', 0, gy + 4, W, 24); R('#6b687a', 0, gy + 4, W, 1); for (let x = -(sc % 24); x < W; x += 24) R('#f2d37a', x, gy + 20, 12, 1);
-  R(GROUND[reg][1], 0, gy + 28, W, H - gy); R(GROUND[reg][0], 0, gy + 28, W, 1);
-  const x = Math.floor(W / 2) - 44, rd = S.rider && RIDERS[S.rider.id];
-  LIGHTS = LIGHTS.filter(l => l[0] + l[2] < x || l[0] > x + 88 || l[1] + l[3] < gy - 32); // the RV hides windows behind it
-  rv(x, gy + 14, T, !!tr, PAINTS[S.paint], stats(), rd, YOU);
-  if (!tr) { person(x + 98, gy + 14, YOU, T, false, true); person(x - 18, gy + 11, TOWNS[S.at].local.look, T + 40); if (S.offer) { const o = RIDERS[S.offer]; o.raccoon ? raccoon(x - 42, gy + 13, T) : person(x - 36, gy + 13, o.look, T + 70); } }
-  if (isNight()) { R('rgba(22,22,72,.42)', 0, 0, W, H); LIGHTS.forEach(l => R('#ffd97a', ...l)); if (tr) for (let i = 0; i < 40; i++) R(`rgba(255,240,170,${.32 - i * .008})`, x + 88 + i, gy + 3 - i * .1, 1, 6 + i * .22); }
+  const tr = S.trip, [p, reg] = tr ? tripNow() : [0, S.at], street = tab == 'town' && !tr, x = Math.floor(W / 2) - (tr ? 54 : 48), y = FEET(), rd = S.rider && RIDERS[S.rider.id], b = tr && T % 14 < 7 ? 1 : 0, top = y - 80 - b;
+  landscape(reg, tr ? T * 2 : 0, !tr, gy => {
+    if (street) {
+      const ppl = Object.keys(PEOPLE).filter(k => PEOPLE[k].town == reg); person(W * .2, gy + 16, PEOPLE[ppl[0]].look, T); person(W * .7, gy + 13, PEOPLE[ppl[1]].look, T + 40, false, true); person(W * .46, y, YOU, T + 20);
+      S.pets.slice(0, 2).forEach((k, i) => pet(k, W * .46 + 18 + i * 24, y + 2 + i * 3, T + i * 30, 'sit', true)); if (S.offer) { const o = RIDERS[S.offer]; o.raccoon ? raccoon(W * .32, y - 2, T) : person(W * .33, y - 3, o.look, T + 70); } return;
+    }
+    R('rgba(24,16,44,.35)', x + 3, y - 2, 102, 4); LIGHTS = LIGHTS.filter(l => l[0] + l[2] < x + 2 || l[0] > x + 96 || l[1] + l[3] < top + (S.up.loft ? 16 : 34));
+    blit(rvSprite(PAINTS[S.paint], stats(), rd, !!tr, S.up), x, top); [21, 85].forEach(a => wheel(x + a, y - 7, tr ? Math.floor(T / 2) % 4 : 0, 7)); RV_LIGHTS.forEach(l => LIGHTS.push([x + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([x + a, top + 22, 10, 5]));
+    if (tr) { for (let i = 0; i < 4; i++) { const f = (T + i * 6) % 24; ctx.globalAlpha = .4 * (1 - f / 24); disc('#d9d4e0', x - 2 - f, y - 5 - f * .3, 1 + Math.floor(f / 9)); ctx.globalAlpha = 1; } }
+    else { const l = PEOPLE[localOf(reg)].look; person(x - 18, y - 6, l, T + 40); person(x + 108, y - 2, YOU, T, false, true); S.pets.slice(0, 1).forEach(k => pet(k, x + 120, y + 3, T, 'sit', true)); }
+  });
+  if (isNight() && tr) { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 46; i++) R(`rgba(255,226,140,${.3 * (1 - i / 46)})`, x + 106 + i, y - 17 - i * .16, 1, 7 + i * .4); ctx.globalCompositeOperation = 'source-over'; }
   if (tr) { const d = Math.abs((p - .5) * (tr.end - tr.start)); if (d < 900) R(`rgba(24,20,40,${1 - d / 900})`, 0, 0, W, H); }
 }
 function inside() {
-  LIGHTS = []; const o = room(), rw = COLS * C, rh = ROWS * C, wl = WALLS[S.wall], pt = PAINTS[S.paint], sk = SKY[phase()], reg = S.trip ? ((Date.now() - S.trip.start) / (S.trip.end - S.trip.start) < .5 ? S.trip.from : S.trip.to) : S.at, b = S.trip ? Math.floor(T / 9) % 2 : 0;
-  sky(W, o.y + rh - 4, T); R(GROUND[reg][0], 0, o.y + rh - 4, W, 40); R('#4d4a5c', 0, o.y + rh + 12, W, H); for (let x = -(S.trip ? T * 2 % 24 : 0); x < W; x += 24) R('#f2d37a', x, o.y + rh + 24, 12, 1);
-  o.y -= b;
-  box(pt[1], o.x - 4, o.y - 5, rw + 8, rh + 14); box(pt[1], o.x + rw + 1, o.y + 22, 21, rh - 13); R(pt[2], o.x - 3, o.y + rh + 4, rw + 23, 3); box(sk[2], o.x + rw + 6, o.y + 26, 13, 15);
-  [24, 134].forEach(a => { disc(INK, o.x + a, o.y + rh + 11 + b, 8); disc('#8d95a8', o.x + a, o.y + rh + 11 + b, 4); disc(INK, o.x + a, o.y + rh + 11 + b, 1); });
-  R(INK, o.x - 1, o.y - 1, rw + 2, rh + 4); R(wl[1], o.x, o.y, rw, rh); for (let x = 0; x < rw; x += 8) R(wl[2], o.x + x, o.y, 4, rh); R('rgba(255,255,255,.18)', o.x, o.y, rw, 1);
-  R('rgba(43,34,51,.25)', o.x, o.y + rh - 6, rw, 1); R('#7a4f30', o.x, o.y + rh - 2, rw, 5); R('#a8743f', o.x, o.y + rh - 2, rw, 1);
-  if (tab == 'home' && (drag || sel >= 0)) for (let y = 0; y <= ROWS; y++) for (let x = 0; x <= COLS; x++) R('rgba(255,255,255,.4)', o.x + x * C, o.y + y * C - (y == ROWS ? 1 : 0));
-  const order = S.placed.map((p, i) => i).sort((a, b) => (DECOR[S.placed[b].id].layer == 'rug') - (DECOR[S.placed[a].id].layer == 'rug'));
-  for (const i of order) if (!drag || drag.i != i) { const p = S.placed[i]; DRAW[p.id](o.x + p.x * C, o.y + p.y * C, T, sk[1]); }
-  const w1 = stroll(me, 12); if (!S.trip || S.rider) { if (!S.trip) person(o.x + me.x, o.y + rh, YOU, T, w1, me.to < me.x); }
-  if (S.rider) { const w2 = stroll(guest, 16), r = RIDERS[S.rider.id]; r.raccoon ? raccoon(o.x + guest.x, o.y + rh, T, w2) : person(o.x + guest.x, o.y + rh, r.look, T + 50, w2, guest.to < guest.x); }
-  if (S.trip) { R('#e8b48c', o.x + rw + 8, o.y + 32, 7, 7); R(YOU.hair, o.x + rw + 8, o.y + 30, 7, 3); R(INK, o.x + rw + 13, o.y + 35); }
-  if (isNight()) S.placed.forEach(p => { if (['lantern', 'neon', 'stove', 'jukebox'].includes(p.id)) { const d = DECOR[p.id]; ctx.globalAlpha = .1; disc(p.id == 'neon' ? '#ff6fa0' : '#ffe08a', o.x + (p.x + d.w / 2) * C, o.y + (p.y + d.h / 2) * C, 14); ctx.globalAlpha = 1; } });
-  const q = drag || S.placed[sel]; if (q) {
-    const d = DECOR[q.id], X = o.x + q.x * C, Y = o.y + q.y * C, ok = !drag || fits(q.id, q.x, q.y, drag.i); if (drag) DRAW[q.id](X, Y, T, sk[1]);
-    const c = ok ? '#ffe08a' : '#ff4d4d'; if (!ok) R('rgba(255,60,60,.35)', X, Y, d.w * C, d.h * C); R(c, X - 1, Y - 1, d.w * C + 2, 1); R(c, X - 1, Y + d.h * C, d.w * C + 2, 1); R(c, X - 1, Y, 1, d.h * C); R(c, X + d.w * C, Y, 1, d.h * C);
+  const o = room(), rw = COLS * C, rh = o.rh, wl = WALLS[S.wall], pt = PAINTS[S.paint], sk = SKY[phase()], tr = S.trip, b = tr ? Math.floor(T / 9) % 2 : 0; landscape(tr ? tripNow()[1] : S.at, tr ? T * 2 : 0, !tr, () => {});
+  R('rgba(24,16,44,.35)', o.x - 2, o.y + rh + 23, rw + 24, 4); o.y -= b;
+  ctx.drawImage(cached(`shell${pt[0]}${wl[0]}${rh}`, rw + 40, rh + 32, () => {
+    const x = 8, y = 8, lo = mix(pt[1], '#5a3a60', .2); rbox(pt[1], x + rw - 8, y + rh - 42, 31, 54, 4); rbox(pt[1], x - 5, y - 6, rw + 10, rh + 18, 4); R(pt[1], x + rw + 3, y + rh - 20, 6, 30); R(pt[2], x - 4, y + rh + 6, rw + 26, 3); R(lo, x - 4, y + rh + 9, rw + 26, 1); rbox('#84b5c6', x + rw + 7, y + rh - 36, 13, 16, 2); R('#b9dde2', x + rw + 9, y + rh - 34, 9, 6); rbox('#fff3b8', x + rw + 18, y + rh - 4, 5, 6, 1);
+    R(INK, x - 1, y - 1, rw + 2, rh + 6); R(wl[1], x, y, rw, rh); for (let a = 0; a < rw; a += 8) R(wl[2], x + a, y, 4, rh);
+    const m = mix(wl[1], '#ffffff', .25); for (let a = 2; a < rw; a += 16) for (let q = 5; q < rh - 12; q += 12) { const s = a + (q % 24 == 5 ? 0 : 8); R(m, x + s, y + q); R(m, x + s - 1, y + q + 1, 3, 1); R(m, x + s, y + q + 2); }
+    const deck = f => { R(mix(wl[2], '#5a3040', .3), x, f - 11, rw, 10); R(mix(wl[1], '#ffffff', .2), x, f - 12, rw, 1); for (let a = 5; a < rw; a += 10) R(mix(wl[2], '#5a3040', .5), x + a, f - 10, 1, 9); }; deck(y + rh);
+    if (rh > 70) { deck(y + 40); R(INK, x, y + 39, rw, 4); R('#a8743f', x, y + 40, rw, 2); R('#d6a064', x, y + 40, rw, 1); }
+    R('rgba(40,20,60,.22)', x, y, rw, 2); R('#a8743f', x, y + rh - 1, rw, 6); R('#d6a064', x, y + rh - 1, rw, 1); for (let a = 9; a < rw; a += 17) R('#7a4f30', x + a, y + rh, 1, 5); R('#7a4f30', x, y + rh + 2, rw, 1);
+  }), o.x - 8, o.y - 8);
+  [26, 134].forEach(a => wheel(o.x + a, o.y + rh + 17 + b, tr ? Math.floor(T / 2) % 4 : 0, 8));
+  if (tab == 'home' && (drag || sel >= 0)) for (let y = 0; y <= rows(); y++) for (let x = 0; x <= COLS; x++) R('rgba(255,255,255,.45)', o.x + x * C, o.y + y * C - (y == rows() ? 1 : 0));
+  S.placed.map((p, i) => i).sort((a, b) => (DECOR[S.placed[b].id].layer == 'rug') - (DECOR[S.placed[a].id].layer == 'rug')).forEach(i => { if (drag?.i != i) { const p = S.placed[i]; drawDecor(p.id, o.x + p.x * C, o.y + p.y * C, T, sk[1]); } });
+  const fy = o.y + rh + 2, w1 = stroll(me, 14); if (!tr) person(o.x + me.x, fy, YOU, T, w1, me.to < me.x);
+  if (S.rider) { const w2 = stroll(guest, 18), r = RIDERS[S.rider.id]; r.raccoon ? raccoon(o.x + guest.x, fy, T, w2, guest.to < guest.x) : person(o.x + guest.x, fy, r.look, T + 50, w2, guest.to < guest.x); }
+  S.pets.forEach((k, i) => { const a = petWalk[k] ||= { ...walker(20 + i * 34), hop: 0 }, w = stroll(a, 24, .7), up = S.up.loft && i % 2, y = (up ? o.y + 41 : fy) - (a.hop > 0 ? Math.abs(Math.sin(a.hop / 4)) * 5 : 0); a.y = y - o.y; pet(k, o.x + a.x, y, T + i * 20, w ? 'walk' : isNight() || a.wait > 200 ? 'sleep' : 'sit', a.to < a.x); if (a.hop-- > 0) { ctx.globalAlpha = Math.min(1, a.hop / 12); R('#ff6f7f', o.x + a.x + 8, y - 26 + a.hop / 4, 2, 2); R('#ff6f7f', o.x + a.x + 11, y - 26 + a.hop / 4, 2, 2); R('#ff6f7f', o.x + a.x + 8, y - 24 + a.hop / 4, 5, 2); R('#ff6f7f', o.x + a.x + 10, y - 22 + a.hop / 4, 1, 1); ctx.globalAlpha = 1; } });
+  if (tr) { R('#eab98f', o.x + rw + 9, o.y + rh - 31, 7, 8); R(YOU.hair, o.x + rw + 9, o.y + rh - 33, 7, 3); R(YOU.hair, o.x + rw + 8, o.y + rh - 32, 2, 5); R('#33223a', o.x + rw + 14, o.y + rh - 28, 1, 2); }
+  if (isNight()) { R('rgba(30,18,72,.3)', o.x, o.y, rw, rh + 4); S.placed.forEach(p => { const c = { lantern: '#ffc860', neon: '#ff6fa0', stove: '#ff9a4a', jukebox: '#ffb060', starlamp: '#ffe08a', moonflower: '#b9c0ff' }[p.id], d = DECOR[p.id]; if (c) glow(o.x + (p.x + d.w / 2) * C, o.y + (p.y + d.h / 2) * C, 26, c, .085); }); }
+  const q = drag || S.placed[sel]; if (q && tab == 'home') {
+    const d = DECOR[q.id], X = o.x + q.x * C, Y = o.y + q.y * C, ok = !drag || fits(q.id, q.x, q.y, drag.i); if (drag) drawDecor(q.id, X, Y, T, sk[1]);
+    const c = ok ? '#fff0a8' : '#ff4d4d'; if (!ok) R('rgba(255,60,60,.35)', X, Y, d.w * C, d.h * C); [[-2, -2], [d.w * C - 3, -2], [-2, d.h * C - 3], [d.w * C - 3, d.h * C - 3]].forEach(([a, e], k) => { R(c, X + a, Y + (k < 2 ? e : e + 4), 5, 1); R(c, X + (k % 2 ? a + 4 : a), Y + e, 1, 5); });
   }
+}
+function talkScene() { // two people, close up
+  const p = PEOPLE[talk.id], fy = H + 26; landscape(S.at, 40, false, () => {}); R('rgba(40,24,64,.28)', 0, 0, W, H);
+  const big = (look, x, flip, bob) => { const c = personSprite(look, 0, (T + (flip ? 40 : 0)) % 120 < 5); ctx.save(); ctx.translate(x + (flip ? 72 : 0), fy - 120 + bob); ctx.scale(flip ? -4 : 4, 4); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0); ctx.restore(); };
+  big(YOU, 6, false, Math.floor(T / 30) % 2); big(p.look, W - 78, true, Math.floor(T / 26) % 2);
+  const m = talk.phase == 'said' || talk.phase == 'done' ? talk.got > 1 ? 'heart' : talk.got ? 'joke' : 'ask' : null, y = 10 + Math.sin(T / 10) * 2; if (m) { ctx.drawImage(cached('bub', 30, 28, () => { rbox('#fffaf0', 0, 0, 30, 24, 4); R(INK, 19, 23, 5, 3); R('#fffaf0', 20, 22, 3, 3); }), W - 98, y); ctx.drawImage(sprite('ico' + m, 17, 17, ICON[m]), W - 91, y + 4); }
 }
 const cell = e => { const r = cv.getBoundingClientRect(), o = room(); return [((e.clientX - r.left) / r.width * W - o.x) / C, ((e.clientY - r.top) / r.height * H - o.y) / C]; };
 cv.onpointerdown = e => {
   if (tab != 'home') return; const [x, y] = cell(e); let hit = -1;
-  S.placed.forEach((p, i) => { const d = DECOR[p.id]; if (x >= p.x && x < p.x + d.w && y >= p.y && y < p.y + d.h && (hit < 0 || d.layer != 'rug')) hit = i; });
-  sel = hit; if (hit >= 0) { const p = S.placed[hit]; drag = { i: hit, id: p.id, x: p.x, y: p.y, dx: x - p.x, dy: y - p.y }; try { cv.setPointerCapture(e.pointerId); } catch {} } draw();
+  const pt = sel < 0 && S.pets.find(k => { const a = petWalk[k]; return a && x * C > a.x - 3 && x * C < a.x + 23 && y * C > a.y - 21 && y * C < a.y + 3; });
+  if (pt) { petWalk[pt].hop = 40; petWalk[pt].wait = 120; Sound.fx('happy'); if (S.petted[pt] !== S.trips) { S.petted[pt] = S.trips; S.bond[pt] = (S.bond[pt] || 0) + 1; toast(S.bond[pt] == 5 ? `${PETS[pt].name} has decided you are family.` : `${PETS[pt].name} leans into it.`); save(); } return draw(); }
+  S.placed.forEach((p, i) => { const d = DECOR[p.id]; if (x >= p.x && x < p.x + d.w && y >= p.y && y < p.y + d.h + (d.layer == 'rug' ? .7 : 0) && (hit < 0 || d.layer != 'rug')) hit = i; });
+  if (hit >= 0 && hit != sel) Sound.fx('lift'); sel = hit; if (hit >= 0) { const p = S.placed[hit]; drag = { i: hit, id: p.id, x: p.x, y: p.y, dx: x - p.x, dy: y - p.y }; try { cv.setPointerCapture(e.pointerId); } catch {} } draw();
 };
 cv.onpointermove = e => { if (drag) { const [x, y] = cell(e); Object.assign(drag, snap(drag.id, Math.round(x - drag.dx), Math.round(y - drag.dy))); } };
-cv.onpointerup = () => { if (drag) { if (fits(drag.id, drag.x, drag.y, drag.i)) { S.placed[drag.i].x = drag.x; S.placed[drag.i].y = drag.y; save(); } else toast('Something is already there.'); drag = null; } };
+cv.onpointerup = () => { if (drag) { const p = S.placed[drag.i]; if (!fits(drag.id, drag.x, drag.y, drag.i)) no('Something is already there.'); else if (p.x != drag.x || p.y != drag.y) { p.x = drag.x; p.y = drag.y; Sound.fx('place'); save(); } drag = null; } };
 cv.onpointercancel = () => { drag = null; };
 
+/* ---------- small talk, the conversation game ---------- */
+function startTalk(id) { const o = [0, 1, 2, 3].sort(() => Math.random() - .5).slice(0, 3); talk = { id, order: o, round: 0, pts: 0, phase: 'pick', pos: 0, got: 0 }; place = 'talk'; }
+function choose(c) { const right = PEOPLE[talk.id].talks[talk.order[talk.round]][0] == c, w = right ? 34 : 13; Object.assign(talk, { phase: 'time', choice: c, right, w, a: 12 + Math.random() * (76 - w), pos: 0, t0: performance.now() }); }
+function sayIt() {
+  const off = Math.abs(talk.pos - talk.a - talk.w / 2) / (talk.w / 2); talk.got = off <= .4 ? 3 : off <= 1 ? 2 : talk.right ? 1 : 0; talk.pts += talk.got; talk.phase = 'said'; Sound.fx(talk.got > 1 ? 'coin' : talk.got ? 'tap' : 'no');
+  talk.reply = talk.got > 1 && talk.right ? PEOPLE[talk.id].talks[talk.order[talk.round]][2] : talk.got > 1 ? 'Not what I expected you to say. I like it, though.' : talk.got ? 'Hm? Oh. Yes. I think I know what you meant.' : 'Right. Well. Moving on.';
+}
+function nextLine() {
+  if (++talk.round < 3) { talk.phase = 'pick'; return; } const id = talk.id, b = hearts(id); S.friends[id] = (S.friends[id] || 0) + talk.pts; S.talked[id] = S.trips; const a = hearts(id); talk.phase = 'done'; talk.gift = 0; talk.tells = PEOPLE[id].tells.slice(b, a);
+  for (let i = b; i < a; i++) talk.gift += FRIEND_GIFT[i]; S.coins += talk.gift; gain(talk.pts + (a - b) * 15); Sound.fx(a > b ? 'happy' : 'arrive');
+}
+const PACE = () => .055 + Math.min(.03, hearts(talk.id) * .01);
+
 /* ---------- panels ---------- */
-const chips = d => Object.keys(STATS).filter(k => d[k]).map(k => `<span class="stat" style="color:${STATS[k].color}">${STATS[k].name} +${d[k]}</span>`).join('');
-const dot = g => `<i style="display:inline-block;width:12px;height:12px;background:${GOODS[g].color};border:2px solid #24352f;margin-right:8px"></i>`;
+const stat = (k, n) => `<span class="stat">${ico(k, 17)}${n}</span>`, chips = d => Object.keys(STATS).filter(k => d[k]).map(k => stat(k, '+' + d[k])).join('');
 const left = () => { const s = Math.max(0, Math.ceil((S.trip.end - Date.now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
-const roadNote = () => `<h2>On the road</h2><p>The shops can wait until you reach ${TOWNS[S.trip.to].name}.</p>`;
+const heartRow = n => `<span class="hearts">${[0, 1, 2].map(i => ico(i < n ? 'heart' : 'heartoff', 17)).join('')}</span>`;
+const price = n => `${ico('coin', 17)}${n}`, meter = (a, b) => `<div class="bar"><i style="width:${Math.min(100, a / b * 100)}%"></i></div>`;
+const thumb = t => `<img class="px thumb" alt="" src="${url('t' + t + phase(), () => paintOn(canvas(74, 56), () => { ctx.drawImage(gradient('sky' + phase(), SKY[phase()], 74, 42), 0, 0); ctx.drawImage(farLayer(t), -30, -16); ctx.drawImage(gradient('mid' + t, MID[t], 74, 30), 0, 38); ctx.drawImage(townSprite(t), { pickle: -16, dust: -146, maple: -126, fizz: -140, far: -106 }[t], -46); ctx.drawImage(bank(t), 0, 50); }))}">`;
+function questCard() {
+  if (S.quest >= QUESTS.length) return ''; const q = QUESTS[S.quest], [a, b] = goal(q), ok = a >= b;
+  return `<section class="card quest">${ico('letter', 34)}<div><small>${q.ch}</small><h3>${q.t}</h3>${ok ? '' : `<p>${q.why}</p>${b > 1 ? meter(a, b) : ''}<p class="where">${q.at}${b > 1 ? `, ${Math.min(a, b)} of ${b}` : ''}</p>`}${ok ? '<button data-do="quest">Continue the story</button>' : ''}</div></section>`;
+}
+const parcelTo = () => { const o = S.open.filter(t => t != S.at && (t != 'fizz' && t != 'far' || S.seen.includes(t))); return o[Math.floor(hash(S.trips * 7 + 3) * o.length)]; }, parcelPay = () => 14 + level().n * 4 + Math.floor(hash(S.trips) * 8);
+const SHOPS = { market: ['Market', 'Buy low, sell far away'], decor: ['Home shop', 'Things for the van'], garage: ['Garage', 'Upgrade your RV'], shelter: ['Shelter', 'Cats and dogs'] };
+const back = t => `<div class="head"><button class="plain sm" data-do="leave">Back</button><h2>${t}</h2></div>`;
+const PLACE = {
+  market() {
+    const t = TOWNS[S.at], own = Object.keys(S.goods).filter(g => S.goods[g] > 0); return `${back('Market')}<p>You are carrying ${load()} of ${cap()}.</p>${meter(load(), cap())}
+    <h3>Made in ${t.name}</h3>${t.goods.map(g => `<div class="card flex">${ico(g, 40)}<div><b>${GOODS[g].name}</b><p>Sells for more elsewhere</p></div><button data-do="buy" data-v="${g}" ${S.coins < GOODS[g].buy || load() >= cap() ? 'disabled' : ''}>${price(GOODS[g].buy)}</button></div>`).join('')}
+    <h3>Sell from your van</h3>${own.length ? own.map(g => `<div class="card flex">${ico(g, 40)}<div><b>${GOODS[g].name}</b><p>You have ${S.goods[g]}</p></div><button class="plain" data-do="sell" data-v="${g}">${price(GOODS[g].at[S.at])}</button></div>`).join('') : '<p>Nothing to sell yet.</p>'}`;
+  },
+  decor() {
+    const h = S.hearts[S.at], stock = Object.keys(DECOR).filter(k => DECOR[k].town == S.at), l = PEOPLE[localOf(S.at)].name; return `${back('Home shop')}<div class="grid">${stock.map(k => { const d = DECOR[k], ok = d.need <= h; return `<div class="card item ${ok ? '' : 'locked'}"><span class="pic">${decorIcon(k)}</span><b>${d.name}</b><div>${chips(d)}</div>${ok ? `<button data-do="decor" data-v="${k}" ${S.coins < d.price ? 'disabled' : ''}>${price(d.price)}</button>` : `<p>${d.need} ${d.need == 1 ? 'favor' : 'favors'} for ${l}</p>`}</div>`; }).join('')}</div>`;
+  },
+  garage() {
+    return `${back('Garage')}<p>Every upgrade shows on the outside too.</p>${Object.keys(UPGRADES).map(k => { const u = UPGRADES[k], n = S.up[k], max = n >= u.cost.length, lv = u.level[n]; return `<div class="card flex">${ico(k, 40)}<div><b>${u.name}</b> <span class="pips">${u.cost.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><p>${u.does}</p></div>${max ? '<b>Done</b>' : level().n < lv ? `<span class="lock">${ico('lock', 22)}Level ${lv}</span>` : `<button data-do="upgrade" data-v="${k}" ${S.coins < u.cost[n] ? 'disabled' : ''}>${price(u.cost[n])}</button>`}</div>`; }).join('')}`;
+  },
+  shelter() {
+    const l = Object.keys(PETS).filter(k => PETS[k].town == S.at && !S.pets.includes(k)), c = stats().cozy; return `${back('Shelter')}<p>They choose a home by how cozy it feels. Yours is at ${c}. Room for ${petCap() - S.pets.length} more.</p>${l.length ? l.map(k => { const p = PETS[k]; return `<div class="card flex">${petFace(k)}<div><b>${p.name}</b><p>${p.about}</p><p class="where">${p.kind == 'cat' ? 'Adds 2 Cozy' : 'Fetches an extra find each trip'}. Wants Cozy ${p.cozy}</p></div><button data-do="adopt" data-v="${k}" ${c < p.cozy || S.pets.length >= petCap() ? 'disabled' : ''}>Adopt</button></div>`; }).join('') : '<p>Everyone here has a home. Try another town.</p>'}`;
+  },
+  talk() {
+    const p = PEOPLE[talk.id], q = p.talks[talk.order[Math.min(2, talk.round)]], dots = `<span class="pips">${[0, 1, 2].map(i => `<i class="${i < talk.round || talk.phase == 'done' ? 'on' : ''}"></i>`).join('')}</span>`;
+    const head = `<div class="head"><h2>${p.name}</h2>${heartRow(hearts(talk.id))}${dots}</div>`;
+    if (talk.phase == 'done') return `${head}<div class="speech">${talk.tells.length ? talk.tells.join(' ') : talk.pts > 6 ? 'That was good. Same again next time you pass through?' : talk.pts > 3 ? 'Nice talking. Mind the potholes.' : 'Well. The weather, eh.'}</div><p>${talk.pts} friendship earned${talk.gift ? `, and a gift of ${talk.gift} coins` : ''}.</p>${hearts(talk.id) < 3 ? meter(S.friends[talk.id], FRIEND_AT[hearts(talk.id)]) : ''}<div class="pair"><button data-do="leave">Say goodbye</button></div>`;
+    if (talk.phase == 'said') return `${head}<div class="speech">${talk.reply}</div><p>${['Missed the moment.', 'Right idea, awkward timing.', 'That landed.', 'Perfect moment.'][talk.got]}${talk.right ? '' : ` ${REPLIES[q[0]].name} would have suited better.`}</p><div class="pair"><button data-do="next">${talk.round < 2 ? 'Keep talking' : 'Finish up'}</button></div>`;
+    if (talk.phase == 'time') return `${head}<div class="speech">${q[1]}</div><div class="beat"><span style="left:${talk.a}%;width:${talk.w}%"></span><span class="best" style="left:${talk.a + talk.w * .3}%;width:${talk.w * .4}%"></span><i id="beat"></i></div><p>Stop the marker in the green. The middle is the perfect moment.</p><button class="wide" data-do="say">${REPLIES[talk.choice].name} now</button>`;
+    return `${head}<div class="speech">${q[1]}</div><div class="replies">${Object.keys(REPLIES).map(k => `<button class="plain" data-do="choose" data-v="${k}">${ico(k, 32)}<span><b>${REPLIES[k].name}</b><small>${REPLIES[k].hint}</small></span></button>`).join('')}</div>`;
+  },
+};
+const segs = (list, cur, act) => `<div class="segs">${list.map(([k, n]) => `<button data-do="${act}" data-v="${k}" aria-pressed="${k == cur}">${n}</button>`).join('')}</div>`;
 const VIEW = {
   drive() {
-    const rd = S.rider && RIDERS[S.rider.id], ride = rd ? `<h3>Riding with ${rd.name}, ${rd.job}</h3><p>${rd.perk}. Getting off in ${S.rider.left} ${S.rider.left == 1 ? 'trip' : 'trips'}.</p>` : '';
-    if (S.trip) return `<h2>Heading to ${TOWNS[S.trip.to].name}</h2><div class="bar"><i id="bar"></i></div><p><span id="left"></span> to go. You can close the app and the RV keeps driving.</p>${ride}<div class="pair"><button data-tab="home">Decorate while you wait</button></div>`;
-    const r = ROUTES.find(r => r.id == routeId);
-    return `<h2>Where to next?</h2><div class="choice">${ROUTES.map(q => `<button data-do="route" data-v="${q.id}" aria-pressed="${q.id == routeId}">${q.name}</button>`).join('')}</div><p>${r.blurb}. ${dur(r.min)}${S.fast ? ', sped up for testing' : ''}.</p><div style="height:12px"></div>
-    ${Object.keys(TOWNS).filter(t => t != S.at).map(t => `<div class="row"><div><b>${TOWNS[t].name}</b><p>${TOWNS[t].blurb}</p></div><button data-do="go" data-v="${t}">Drive</button></div>`).join('')}${ride}`;
+    const rd = S.rider && RIDERS[S.rider.id], ride = (rd ? `<div class="card flex">${rd.raccoon ? ico('odd', 40) : face(rd.look, 48)}<div><b>Riding with ${rd.name}</b><p>${rd.perk}. ${S.rider.left} ${S.rider.left == 1 ? 'trip' : 'trips'} left.</p></div></div>` : '') + (S.job ? `<div class="card flex">${ico('parcel', 40)}<div><b>Parcel for ${TOWNS[S.job.to].name}</b><p>Pays ${S.job.pay} coins on arrival</p></div></div>` : '');
+    if (S.trip) return `<h2>Heading to ${TOWNS[S.trip.to].name}</h2><canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b> to go. You can close the app and the van keeps driving.</p><div class="pair"><button data-tab="home">Decorate while you wait</button></div>${ride}${questCard()}`;
+    const r = ROUTES.find(r => r.id == routeId), mins = r.min * (1 - S.up.engine * .12);
+    return `${questCard()}<h2>Where to next?</h2>${segs(ROUTES.map(q => [q.id, q.name.replace('The long', 'Long').replace(' road', '')]), routeId, 'route')}<p>${r.blurb}. ${mins >= 60 ? `${Math.round(mins / 6) / 10} hours` : `${Math.round(mins)} min`}${S.fast ? ', sped up for testing' : ''}.</p>
+    ${Object.keys(TOWNS).filter(t => t != S.at).map(t => S.open.includes(t) ? `<div class="card flex dest">${thumb(t)}<div><b>${TOWNS[t].name}</b><p>${TOWNS[t].blurb}</p></div><button data-do="go" data-v="${t}">Drive</button></div>` : `<div class="card flex dest locked"><span class="thumb dark">${ico('lock', 30)}</span><div><b>Somewhere further</b><p>Follow the letters to open this road.</p></div></div>`).join('')}${ride}`;
   },
   home() {
     const st = stats(), p = S.placed[sel], d = p && DECOR[p.id];
-    return `${d ? `<h2>${d.name}</h2><p>${chips(d)}</p><p>Drag it to move it.</p><div class="pair"><button data-do="stow">Put in box</button><button class="plain" data-do="unsel">Done</button></div>` : `<h2>Decorate</h2><p>Tap or drag anything in the RV.</p>`}
-    <h3>Decor box</h3>${S.bag.length ? `<div class="tray">${S.bag.map((id, i) => `<button data-do="place" data-v="${i}">${icon(id)}<span>${DECOR[id].name}</span></button>`).join('')}</div>` : '<p>Empty. Each town sells different things.</p>'}
-    <h3>What your home does</h3>${Object.keys(STATS).map(k => `<div class="row"><div><b style="color:${STATS[k].color}">${STATS[k].name}</b><p>${STATS[k].does}</p></div><b>${st[k]}</b></div>`).join('')}
-    <h3>Paint</h3><div class="pair">${PAINTS.map((q, i) => `<button class="swatch" data-do="paint" data-v="${i}" aria-label="${q[0]} paint" aria-pressed="${i == S.paint}" style="background:linear-gradient(${q[1]} 65%,${q[2]} 65%)"></button>`).join('')}</div>
-    <h3>Wallpaper</h3><div class="pair">${WALLS.map((q, i) => `<button class="swatch" data-do="wall" data-v="${i}" aria-label="${q[0]} wallpaper" aria-pressed="${i == S.wall}" style="background:repeating-linear-gradient(90deg,${q[1]} 0 8px,${q[2]} 8px 16px)"></button>`).join('')}</div><p>New colors cost ${LOOK_PRICE} coins once, then they are yours.</p>`;
+    return `${d ? `<div class="card flex">${decorIcon(p.id, 48)}<div><b>${d.name}</b><div>${chips(d)}</div></div><button data-do="stow">Box it</button><button class="plain" data-do="unsel">Done</button></div>` : ''}
+    <h2>Decor box</h2>${S.bag.length ? `<div class="tray">${S.bag.map((id, i) => `<button class="tile" data-do="place" data-v="${i}"><span class="pic">${decorIcon(id, 52)}</span><span>${DECOR[id].name}</span></button>`).join('')}</div>` : '<p>Empty. Each town has a home shop with its own things.</p>'}
+    <h3>What your home does</h3><div class="grid">${Object.keys(STATS).map(k => `<div class="card statcard">${ico(k, 34)}<b>${st[k]}</b><div>${STATS[k].name}<small>${STATS[k].does}</small></div></div>`).join('')}</div>
+    ${S.pets.length ? `<h3>Pets</h3>${S.pets.map(k => `<div class="card flex">${petFace(k, 62)}<div><b>${PETS[k].name}</b>${bonded(k) ? ' <small>Family</small>' : meter(S.bond[k] || 0, 5)}<p>${S.petted[k] === S.trips ? 'Happy for now' : 'Tap them in the van to say hello'}</p></div></div>`).join('')}` : ''}
+    <h3>Paint</h3><div class="pair">${PAINTS.map((q, i) => `<button class="swatch" data-do="paint" data-v="${i}" aria-label="${q[0]} paint" aria-pressed="${i == S.paint}" style="background:linear-gradient(${q[1]} 60%,${q[2]} 60%)"></button>`).join('')}</div>
+    <h3>Wallpaper</h3><div class="pair">${WALLS.map((q, i) => `<button class="swatch" data-do="wall" data-v="${i}" aria-label="${q[0]} wallpaper" aria-pressed="${i == S.wall}" style="background:repeating-linear-gradient(90deg,${q[1]} 0 8px,${q[2]} 8px 16px)"></button>`).join('')}</div><p>A new color costs ${LOOK_PRICE} coins once.</p>`;
   },
   town() {
-    if (S.trip) return roadNote();
-    const t = TOWNS[S.at], h = S.hearts[S.at], f = FAVORS[S.at][h], o = S.offer && RIDERS[S.offer];
-    const stock = Object.keys(DECOR).filter(k => DECOR[k].town == S.at);
-    return `<h2>${t.name}</h2><p>${t.blurb}</p>
-    ${o ? `<h3>${o.name}, ${o.job}, wants a ride</h3><p>${o.ask}</p><p>${o.perk}, for ${o.trips} trips.</p><div class="pair"><button data-do="ride">Welcome aboard</button></div>` : ''}
-    <h3>${t.local.name}, ${t.local.job} <span style="color:#c9563c">${'♥'.repeat(h)}</span></h3>${f ? `<p>${f.ask}</p><div class="pair"><button data-do="favor" ${(S.goods[f.good] || 0) < f.n ? 'disabled' : ''}>Give ${f.n} ${GOODS[f.good].name.toLowerCase()} (have ${S.goods[f.good] || 0})</button></div><p>Pays ${f.pay} coins and brings new stock to the shop.</p>` : '<p>Nothing needed today. Good to see you, though.</p>'}
-    <h3>Market, hold ${load()} of ${cap()}</h3>
-    ${t.goods.map(g => `<div class="row"><div>${dot(g)}<b>${GOODS[g].name}</b><p>Made here. Sells for more elsewhere.</p></div><button data-do="buy" data-v="${g}" ${S.coins < GOODS[g].buy || load() >= cap() ? 'disabled' : ''}>Buy ${GOODS[g].buy}</button></div>`).join('')}
-    ${Object.keys(S.goods).filter(g => S.goods[g] > 0).map(g => `<div class="row"><div>${dot(g)}<b>${GOODS[g].name} x${S.goods[g]}</b></div><button class="plain" data-do="sell" data-v="${g}">Sell ${GOODS[g].at[S.at]}</button></div>`).join('')}
-    <h3>Decor shop</h3>${stock.filter(k => DECOR[k].need <= h).map(k => `<div class="row"><span style="width:58px;text-align:center">${icon(k)}</span><div><b>${DECOR[k].name}</b><p>${chips(DECOR[k])}</p></div><button data-do="decor" data-v="${k}" ${S.coins < DECOR[k].price ? 'disabled' : ''}>${DECOR[k].price}</button></div>`).join('')}
-    ${stock.some(k => DECOR[k].need > h) ? `<p>Help ${t.local.name} to see more.</p>` : ''}`;
+    if (S.trip) return `<h2>On the road</h2><p>The shops can wait until you reach ${TOWNS[S.trip.to].name}.</p>`; if (place) return PLACE[place]();
+    const t = TOWNS[S.at], l = PEOPLE[localOf(S.at)], h = S.hearts[S.at], f = FAVORS[S.at][h], o = S.offer && RIDERS[S.offer], sh = ['market', 'decor', ...(['dust', 'fizz'].includes(S.at) ? ['garage'] : []), 'shelter'];
+    return `<h2>${t.name}</h2><p>${t.blurb}</p><div class="grid shops">${sh.map(k => `<button class="tile shop" data-do="visit" data-v="${k}">${ico(k, 40)}<span><b>${SHOPS[k][0]}</b><small>${SHOPS[k][1]}</small></span></button>`).join('')}</div>
+    <h3>People</h3>${Object.keys(PEOPLE).filter(k => PEOPLE[k].town == S.at).map(k => { const p = PEOPLE[k], done = S.talked[k] === S.trips; return `<div class="card flex">${face(p.look)}<div><b>${p.name}</b> ${heartRow(hearts(k))}<p>${done ? 'Come back after another trip' : p.job[0].toUpperCase() + p.job.slice(1)}</p></div><button data-do="chat" data-v="${k}" ${done ? 'disabled' : ''}>Talk</button></div>`; }).join('')}
+    ${o ? `<div class="card flex">${o.raccoon ? ico('odd', 48) : face(o.look)}<div><b>${o.name}, ${o.job}, wants a ride</b><p>${o.ask}</p><p class="where">${o.perk}, for ${o.trips} trips</p><button data-do="ride">Welcome aboard</button></div></div>` : ''}
+    <h3>Noticeboard</h3>${f ? `<div class="card flex">${ico(f.good, 40)}<div><b>Favor for ${l.name}</b><p>${f.ask}</p><p class="where">${S.goods[f.good] || 0} of ${f.n} ${GOODS[f.good].name.toLowerCase()}, sold in ${TOWNS[Object.keys(TOWNS).find(t => TOWNS[t].goods.includes(f.good))].name}. Pays ${f.pay}</p>${(S.goods[f.good] || 0) >= f.n ? '<button data-do="favor">Hand them over</button>' : ''}</div></div>` : ''}
+    ${S.job ? `<div class="card flex">${ico('parcel', 40)}<div><b>Parcel on board</b><p>For ${TOWNS[S.job.to].name}, pays ${S.job.pay} coins</p></div></div>` : S.jobAt !== S.trips ? `<div class="card flex">${ico('parcel', 40)}<div><b>Parcel to ${TOWNS[parcelTo()].name}</b><p>Pays ${parcelPay()} coins on arrival</p></div><button data-do="job">Take it</button></div>` : '<p>No parcels waiting. There will be more next time.</p>'}`;
   },
   journal() {
-    return `<h2>Postcards, ${S.cards.length} of ${POSTCARDS.length}</h2><div style="height:10px"></div>${S.cards.length ? `<div class="cards">${S.cards.map(i => `<div><canvas data-card="${i}" width="48" height="32"></canvas>${POSTCARDS[i].t}</div>`).join('')}</div>` : '<p>They turn up along the road. Longer routes have more.</p>'}
-    <h3>Passengers</h3>${Object.keys(RIDERS).map(k => { const r = RIDERS[k]; return `<div class="row"><div><b>${S.met[k] ? `${r.name}, ${r.job}` : 'Someone new'}</b><p>${S.met[k] == 2 ? `Left you the ${DECOR[r.gift].name.replace(/^Pim's/, '')}` : S.met[k] ? 'On board now' : `Likes a home with ${STATS[r.stat].name} ${r.need}`}</p></div></div>`; }).join('')}
-    <h3>Travel log</h3>${S.log.length ? S.log.map(l => `<div class="row"><div><b>To ${TOWNS[l.to].name}</b><p>${l.story}</p></div></div>`).join('') : '<p>Nothing yet. Go somewhere.</p>'}
-    <h3>Settings</h3><div class="row"><div><b>Speed up trips</b><p>For testing. A 30 minute drive takes 30 seconds.</p></div><button class="${S.fast ? '' : 'plain'}" data-do="fast" aria-pressed="${S.fast}">${S.fast ? 'On' : 'Off'}</button></div>
-    <div class="row"><div><b>Backup</b><p>Copy your save, or paste one in.</p></div><button class="plain" data-do="backup">Open</button></div>
-    <div class="row"><div><b>Start over</b><p>Erases everything on this phone.</p></div><button class="plain" data-do="reset">Erase</button></div>`;
+    const L = level(), B = { story: () => `${questCard()}${S.quest ? QUESTS.slice(0, S.quest).reverse().map(q => `<div class="card"><small>${q.ch}</small><h3>${q.t}</h3><p>${q.end}</p>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}</div>`).join('') : ''}`,
+      cards: () => `<h2>Postcards, ${S.cards.length} of ${POSTCARDS.length}</h2>${S.cards.length ? `<div class="cards">${S.cards.map(i => `<div><canvas data-card="${i}" class="px" width="60" height="40"></canvas>${POSTCARDS[i].t}</div>`).join('')}</div>` : '<p>They turn up along the road. Longer routes have more.</p>'}<h3>Travel log</h3>${S.log.length ? S.log.map(l => `<div class="card"><b>To ${TOWNS[l.to].name}</b><p>${l.story}</p></div>`).join('') : '<p>Nothing yet. Go somewhere.</p>'}`,
+      people: () => `<h2>Friends</h2>${Object.keys(PEOPLE).filter(k => S.friends[k]).map(k => `<div class="card flex">${face(PEOPLE[k].look)}<div><b>${PEOPLE[k].name}</b> ${heartRow(hearts(k))}<p>${hearts(k) ? PEOPLE[k].tells[hearts(k) - 1] : `Lives in ${TOWNS[PEOPLE[k].town].name}`}</p></div></div>`).join('') || '<p>Talk to people in town and they will appear here.</p>'}<h3>Travelers</h3>${Object.keys(RIDERS).map(k => { const r = RIDERS[k]; return `<div class="card flex">${S.met[k] && !r.raccoon ? face(r.look) : ico(r.stat, 40)}<div><b>${S.met[k] ? `${r.name}, ${r.job}` : 'Someone new'}</b><p>${S.met[k] == 2 ? 'Reached their stop' : S.met[k] ? 'On board now' : `Will ask for a ride when ${STATS[r.stat].name} is ${r.need}`}</p></div></div>`; }).join('')}`,
+      settings: () => { const row = (t, p, b) => `<div class="card flex"><div><b>${t}</b><p>${p}</p></div>${b}</div>`, sw = (k, on) => `<button class="${on ? '' : 'plain'}" data-do="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button>`; return `${row('Music', 'Original tunes, one for each place', sw('music', S.music))}${row('Sounds', 'Taps, coins and the horn', sw('sfx', S.sfx))}${row('Speed up trips', 'For testing. 30 minutes takes 30 seconds', sw('fast', S.fast))}${row('Backup', 'Copy your save, or paste one in', '<button class="plain" data-do="backup">Open</button>')}${row('Start over', 'Erases everything on this phone', '<button class="plain" data-do="reset">Erase</button>')}`; } };
+    return `<div class="level"><b>Road level ${L.n}</b><span>${L.x} of ${L.of}</span></div>${meter(L.x, L.of)}${segs([['story', 'Story'], ['people', 'People'], ['cards', 'Cards'], ['settings', 'Settings']], seg, 'seg')}${B[seg]()}`;
   },
 };
-function postcard(c) { const g = c.getContext('2d'), i = +c.dataset.card, q = POSTCARDS[i].c, f = (k, ...r) => { g.fillStyle = k; g.fillRect(...r); }; f(q[0], 0, 0, 48, 32); f('#fff6d6', 6 + hash(i) * 32, 5, 5, 5);
-  for (let x = 0; x < 48; x++) { const h = 9 + Math.sin(x / (4 + i) + i * 2) * 4; f(q[2], x, 32 - h, 1, h); }
-  if (i == 0) { f(q[1], 23, 10, 3, 18); f(q[1], 20, 4, 9, 9); } else if (i == 2) for (let x = 0; x < 48; x += 5) { f(q[1], x, 17, 2, 9); f(q[1], x, 19, 5, 1); } else if (i == 3) { f(q[2], 10, 14, 26, 12); f(q[1], 19, 8, 9, 4); f(q[1], 27, 5, 4, 4); f(q[1], 20, 12, 1, 2); f(q[1], 26, 12, 1, 2); } else if (i == 5) { f(q[1], 14, 14, 20, 11); f('#ffe08a', 21, 18, 4, 7); } else if (i == 7) { f(q[2], 10, 13, 28, 13); f(q[1], 10, 10, 28, 4); f('#fff', 20, 17, 8, 9); } else for (let y = 0; y < 3; y++) f(q[1], 0, 17 + y * 3, 48, 1 + y % 2); }
+function postcard(c) { paintOn(c, () => { const i = +c.dataset.card, q = POSTCARDS[i].c; ctx.putImageData(dither([q[0], mix(q[0], '#fff1c4', .6)], 60, 40), 0, 0); disc('#fff6d6', 10 + hash(i) * 38, 9, 4);
+  for (let x = 0; x < 60; x++) { const h = 17 + Math.sin(x / 9 + i) * 4; R(mix(q[2], q[0], .45), x, 40 - h, 1, h); } for (let x = 0; x < 60; x++) { const h = 10 + Math.sin(x / (6 + i) + i * 2) * 4; R(q[2], x, 40 - h, 1, h); R(mix(q[2], '#ffffff', .3), x, 40 - h, 1, 1); }
+  blit(sprite('pc' + i, 60, 40, () => { if (i == 0) { rbox(q[1], 28, 14, 5, 23, 1); rbox(q[1], 24, 4, 13, 14, 4); } else if (i == 2) for (let x = 1; x < 58; x += 7) { rbox(q[1], x, 20, 4, 14, 1); R(q[1], x + 3, 24, 5, 2); } else if (i == 3) { box(q[2], 12, 20, 34, 16); rbox(q[1], 22, 11, 12, 7, 1); rbox(q[1], 31, 7, 7, 7, 1); R(INK, 24, 17, 2, 4); R(INK, 31, 17, 2, 4); } else if (i == 5) { box(q[1], 16, 17, 28, 17); box('#ffe08a', 26, 23, 7, 11); R(q[1], 14, 13, 32, 4); } else if (i == 7) { box(q[2], 12, 18, 36, 18); rbox(q[1], 10, 12, 40, 7, 1); box('#fff', 25, 24, 10, 12); } else if (i == 6) foliage(30, 24, 9, 6, 'orange', 3); }), 0, 0);
+  if ([1, 4, 8].includes(i)) for (let y = 0; y < 5; y++) R(q[1], 4 + y * 3, 26 + y * 3, 46 - y * 2, 1); }); }
+function drawRoute() { const c = $('#route'); if (!c || !S.trip) return; const [p] = tripNow(), Y = x => 21 + Math.sin(x / 176 * 9.4) * 7; paintOn(c, () => { ctx.clearRect(0, 0, 176, 38); R('#cfe0b8', 0, 0, 176, 38); for (let i = 0; i < 24; i++) R('#b9cf9f', hash(i) * 172, hash(i + 5) * 36, 4, 2); for (let x = 14; x < 162; x++) { R('#6a6478', x, Y(x) - 2, 1, 5); if (x % 6 < 3) R(x / 176 < p ? '#f2b632' : '#d9d4e0', x, Y(x)); } [[8, S.trip.from], [160, S.trip.to]].forEach(([x], i) => blit(sprite('pin' + i, 13, 17, () => { rbox(i ? '#cf5743' : '#1d6349', 0, 0, 12, 12, 3); R(INK, 4, 11, 4, 3); R(INK, 5, 14, 2, 2); R('#fff', 4, 4, 4, 4); }), x - 4, Y(x + 4) - 15)); const x = 16 + Math.min(1, Math.max(0, p)) * 136, m = PAINTS[S.paint]; blit(sprite('mini' + S.paint, 21, 14, () => { rbox(m[1], 0, 1, 15, 10, 1); rbox(m[1], 11, 4, 9, 7, 1); R(m[1], 12, 5, 3, 5); R('#84b5c6', 3, 3, 3, 3); R('#84b5c6', 8, 3, 3, 3); R('#84b5c6', 15, 5, 3, 2); R(m[2], 1, 8, 18, 1); disc(INK, 5, 11, 2); disc(INK, 15, 11, 2); }), x - 9, Y(x) - 11 - T % 20 / 14); }); }
 function draw() {
-  $('#place').textContent = S.trip ? `${TOWNS[S.trip.from].name} to ${TOWNS[S.trip.to].name}` : TOWNS[S.at].name; $('#purse').textContent = `${S.coins} coins`;
+  const tr = S.trip; $('#place').textContent = tr ? `To ${TOWNS[tr.to].name}` : TOWNS[S.at].name; $('#when').textContent = `${PHASE_NAME[phase()]}, level ${level().n}`; $('#coins').textContent = S.coins; $('#mute').innerHTML = ico(S.music || S.sfx ? 'sound' : 'mute', 32);
   const m = $('#panel'), y = m.scrollTop, x = $('.tray')?.scrollLeft || 0; m.innerHTML = VIEW[tab](); m.scrollTop = y; if ($('.tray')) $('.tray').scrollLeft = x;
-  $('#tabs').innerHTML = [['drive', 'Drive'], ['home', 'Home'], ['town', S.offer && !S.trip ? 'Town !' : 'Town'], ['journal', 'Journal']].map(([k, n]) => `<button data-tab="${k}" ${k == tab ? 'aria-current="page"' : ''}>${n}</button>`).join('');
+  $('#tabs').innerHTML = [['drive', 'Drive', questReady()], ['home', 'Home', false], ['town', 'Town', S.offer && !tr], ['journal', 'Journal', false]].map(([k, n, dot]) => `<button data-tab="${k}" ${k == tab ? 'aria-current="page"' : ''}>${ico(k, 32)}<span>${n}</span>${dot ? '<i class="dot"></i>' : ''}</button>`).join('');
   document.querySelectorAll('[data-card]').forEach(postcard); progress();
 }
-function progress() { if (S.trip && $('#bar')) { $('#bar').style.width = Math.max(0, Math.min(100, (Date.now() - S.trip.start) / (S.trip.end - S.trip.start) * 100)) + '%'; $('#left').textContent = left(); } }
+function progress() { if (S.trip && $('#left')) { $('#left').textContent = left(); drawRoute(); } }
 const sheet = h => { $('#card').innerHTML = h; $('#sheet').hidden = false; }, closeSheet = () => { $('#sheet').hidden = true; if (S.report) { S.report = null; save(); } draw(); };
-let tt; const toast = m => { $('#toast').textContent = m; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 2200); };
-const recolor = (key, own, i) => { if (!S[own].includes(i)) { if (S.coins < LOOK_PRICE) return toast(`That costs ${LOOK_PRICE} coins.`); S.coins -= LOOK_PRICE; S[own].push(i); } S[key] = i; };
+let tt; const toast = m => { $('#toast').textContent = m; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 2400); };
+const recolor = (key, own, i) => { if (!S[own].includes(i)) { if (S.coins < LOOK_PRICE) return no(`That costs ${LOOK_PRICE} coins.`); S.coins -= LOOK_PRICE; S[own].push(i); } S[key] = i; Sound.fx('place'); };
+const top0 = () => setTimeout(() => { $('#panel').scrollTop = 0; });
 const DO = {
-  route: v => { routeId = v; }, go: v => { sel = -1; depart(v); }, place: v => place(+v), stow, unsel: () => { sel = -1; },
+  route: v => { routeId = v; }, seg: v => { seg = v; top0(); }, go: v => { if (S.open.includes(v) && !S.trip) { sel = -1; depart(v); top0(); } }, place: v => place2(+v), stow, unsel: () => { sel = -1; }, visit: v => { place = v; top0(); }, leave: () => { place = null; talk = null; top0(); },
   paint: v => recolor('paint', 'paints', +v), wall: v => recolor('wall', 'walls', +v),
-  buy: g => { if (S.coins >= GOODS[g].buy && load() < cap()) { S.coins -= GOODS[g].buy; add(g, 1); } },
-  sell: g => { if (S.goods[g] > 0) { S.goods[g]--; S.coins += GOODS[g].at[S.at]; } },
-  decor: k => { if (S.coins >= DECOR[k].price) { S.coins -= DECOR[k].price; S.bag.push(k); toast(`${DECOR[k].name} is in your decor box.`); } },
-  favor: () => { const f = FAVORS[S.at][S.hearts[S.at]]; if (f && S.goods[f.good] >= f.n) { S.goods[f.good] -= f.n; S.coins += f.pay; S.hearts[S.at]++; sheet(`<h2>${TOWNS[S.at].local.name} is delighted</h2><p>${f.thanks}</p><p>${f.pay} coins earned, and there is new decor in the shop.</p><button data-do="close">Lovely</button>`); } },
-  ride: () => { const k = S.offer; if (k) { S.rider = { id: k, left: RIDERS[k].trips }; S.met[k] = 1; S.offer = null; toast(`${RIDERS[k].name} is on board.`); } },
-  fast: () => { S.fast = !S.fast; },
+  buy: g => { if (S.coins >= GOODS[g].buy && load() < cap()) { S.coins -= GOODS[g].buy; add(g, 1); Sound.fx('coin'); } }, sell: g => { if (S.goods[g] > 0) { S.goods[g]--; S.coins += GOODS[g].at[S.at]; Sound.fx('coin'); } },
+  decor: k => { if (S.coins >= DECOR[k].price) { S.coins -= DECOR[k].price; S.bag.push(k); Sound.fx('coin'); toast(`${DECOR[k].name} is in your decor box.`); } },
+  upgrade: k => { const u = UPGRADES[k], n = S.up[k]; if (n >= u.cost.length || S.coins < u.cost[n] || level().n < u.level[n]) return; S.coins -= u.cost[n]; S.up[k]++; if (k == 'loft') S.placed.forEach(p => { p.y += 5; }); Sound.fx('happy'); toast(k == 'loft' ? 'Your van has an upstairs now.' : `${u.name} is now level ${S.up[k]}.`); },
+  adopt: k => { const p = PETS[k]; if (S.pets.includes(k) || S.pets.length >= petCap() || stats().cozy < p.cozy) return; S.pets.push(k); gain(20); Sound.fx('happy'); sheet(`<div class="center">${petFace(k, 156)}</div><h2>${p.name} is coming with you</h2><p>${p.about}</p><p>Find ${p.name} in your van and tap to say hello.</p><button data-do="close">Welcome home</button>`); },
+  chat: k => { if (S.talked[k] !== S.trips) { startTalk(k); top0(); } }, choose, say: sayIt, next: nextLine, job: () => { S.job = { to: parcelTo(), pay: parcelPay() }; S.jobAt = S.trips; Sound.fx('place'); },
+  favor: () => { const f = FAVORS[S.at][S.hearts[S.at]], l = PEOPLE[localOf(S.at)]; if (f && S.goods[f.good] >= f.n) { S.goods[f.good] -= f.n; S.coins += f.pay; S.hearts[S.at]++; gain(25); Sound.fx('happy'); sheet(`<div class="flex">${face(l.look, 72)}<h2>${l.name} is delighted</h2></div><div class="speech">${f.thanks}</div><p>${f.pay} coins earned, and new things in the home shop.</p><button data-do="close">Lovely</button>`); } },
+  quest: () => { if (!questReady()) return; const q = QUESTS[S.quest]; S.quest++; S.coins += q.coins; if (q.opens && !S.open.includes(q.opens)) S.open.push(q.opens); if (q.gift) S.bag.push(q.gift); gain(30); Sound.fx('happy'); const n = QUESTS[S.quest]; sheet(`<small>${q.ch}</small><h2>${q.t}</h2>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}<p>${q.end}</p><p class="where">${q.coins} coins${q.gift ? `, and ${DECOR[q.gift].name}` : ''}${q.opens ? `, and the road to ${TOWNS[q.opens].name}` : ''}</p>${n ? `<div class="card"><small>Next</small><h3>${n.t}</h3><p>${n.why}</p></div>` : ''}<button data-do="close">${n ? 'Onwards' : 'The end, roughly'}</button>`); top0(); },
+  ride: () => { const k = S.offer; if (k) { S.rider = { id: k, left: RIDERS[k].trips }; S.met[k] = 1; S.offer = null; Sound.fx('happy'); toast(`${RIDERS[k].name} is on board.`); } },
+  fast: () => { S.fast = !S.fast; }, music: () => { S.music = !S.music; audio(); }, sfx: () => { S.sfx = !S.sfx; audio(); }, mute: () => { const on = !(S.music || S.sfx); S.music = S.sfx = on; audio(); },
   backup: () => sheet(`<h2>Backup</h2><p>Copy this text somewhere safe. To restore, replace it with a saved one.</p><textarea id="dump" aria-label="Save data">${btoa(JSON.stringify(S))}</textarea><button data-do="restore">Restore from this text</button><button class="plain" data-do="close">Close</button>`),
-  restore: () => { try { const s = JSON.parse(atob($('#dump').value.trim())); if (!valid(s)) throw 0; S = Object.assign(fresh(), s); sel = -1; closeSheet(); toast('Save restored.'); } catch { toast('That text is not a complete save.'); } },
-  reset: () => sheet('<h2>Erase this game?</h2><p>Your RV, decor and postcards will be gone for good.</p><button data-do="wipe">Erase and start over</button><button class="plain" data-do="close">Keep playing</button>'),
-  wipe: () => { S = fresh(); sel = -1; tab = 'drive'; closeSheet(); }, close: closeSheet, closeReport: () => { tab = 'town'; closeSheet(); $('#panel').scrollTop = 0; },
+  restore: () => { let s; try { s = JSON.parse(atob($('#dump').value.trim())); } catch {} if (!valid(s)) return no('That text is not a complete save.'); S = migrate(s); sel = -1; place = talk = null; closeSheet(); audio(); toast('Save restored.'); },
+  reset: () => sheet('<h2>Erase this game?</h2><p>Your van, pets, friends and letters will be gone for good.</p><button data-do="wipe">Erase and start over</button><button class="plain" data-do="close">Keep playing</button>'),
+  wipe: () => { S = fresh(); sel = -1; place = talk = null; tab = 'drive'; closeSheet(); audio(); }, close: closeSheet, closeReport: () => { tab = questReady() ? 'drive' : 'town'; place = null; closeSheet(); top0(); },
 };
+const audio = () => { Sound.music = S.music; Sound.sfx = S.sfx; };
 document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.tab) { tab = b.dataset.tab; sel = -1; draw(); $('#panel').scrollTop = 0; } else if (b.dataset.do) { DO[b.dataset.do](b.dataset.v); save(); draw(); }
+  Sound.resume(); const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.tab) { Sound.fx('tap'); if (tab == 'town' && b.dataset.tab == 'town') { place = talk = null; } tab = b.dataset.tab; sel = -1; draw(); $('#panel').scrollTop = 0; } else if (b.dataset.do) { if (['route', 'seg', 'visit', 'leave', 'choose', 'next', 'chat', 'close', 'closeReport', 'unsel'].includes(b.dataset.do)) Sound.fx('tap'); DO[b.dataset.do](b.dataset.v); save(); draw(); }
 });
-window.onBack = () => { if (!$('#sheet').hidden) { closeSheet(); return true; } if (tab != 'drive') { tab = 'drive'; sel = -1; draw(); return true; } return false; }; // called by the Android back button
+window.onBack = () => { if (!$('#sheet').hidden) { closeSheet(); return true; } if (tab == 'town' && place) { place = talk = null; draw(); return true; } if (tab != 'drive') { tab = 'drive'; sel = -1; draw(); return true; } return false; }; // called by the Android back button
+window.onHide = () => Sound.pause(); window.onShow = () => { Sound.resume(); draw(); }; // called by the Android app
+document.addEventListener('visibilitychange', () => document.hidden ? Sound.pause() : Sound.ac && Sound.resume());
+
+// Pixel frames for buttons and cards, drawn once and used as border images.
+function frame9(name, edge, face, hi, lo) { const c = paintOn(canvas(9, 9), () => { R(edge, 1, 0, 7, 9); R(edge, 0, 1, 9, 7); R(face, 1, 1, 7, 7); R(hi, 1, 1, 7, 1); R(lo, 1, 7, 7, 1); R(edge, 1, 1); R(edge, 7, 1); R(edge, 1, 7); R(edge, 7, 7); }); document.documentElement.style.setProperty('--f-' + name, `url(${c.toDataURL()})`); }
+frame9('btn', '#12382b', '#23755a', '#5fb58f', '#175240'); frame9('press', '#12382b', '#175240', '#12382b', '#23755a'); frame9('off', '#a7b096', '#c6cdb2', '#d6dcc4', '#b4bca0'); frame9('plain', '#1d6349', '#fbfcf3', '#ffffff', '#d3dabd'); frame9('card', '#b3bd98', '#fbfcf3', '#ffffff', '#e2e7cd'); frame9('quest', '#8a5a2a', '#ffe9ae', '#fff8dc', '#eec46c'); frame9('speech', '#2b2233', '#ffffff', '#ffffff', '#e4e0ea'); frame9('on', '#8a5a2a', '#f2b632', '#ffe08a', '#c98a24');
 
 let last = 0, sec = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (now - last < 32) return; last = now; T++;
   if (S.trip && Date.now() >= S.trip.end) { arrive(); drag = null; draw(); }
   if (S.report && $('#sheet').hidden) report();
-  tab == 'home' ? inside() : outside();
-  if (now - sec > 500) { sec = now; progress(); }
+  Sound.want = tab == 'home' ? 'home' : S.trip ? 'road' : S.at;
+  if (tab == 'home') inside(); else if (tab == 'town' && !S.trip && place) place == 'talk' ? talkScene() : shopScene(place, S.at, W, H, T); else outside();
+  if (talk?.phase == 'time' && $('#beat')) { const k = (now - talk.t0) * PACE() % 200; talk.pos = k > 100 ? 200 - k : k; $('#beat').style.left = talk.pos + '%'; }
+  if (now - sec > 250) { sec = now; progress(); }
 }
-addEventListener('resize', () => { resize(); });
-resize(); draw(); requestAnimationFrame(frame);
+addEventListener('resize', resize);
+audio(); $('#coinpic').src = url('icoin', () => sprite('icocoin', 17, 17, ICON.coin)); resize(); draw(); requestAnimationFrame(frame);

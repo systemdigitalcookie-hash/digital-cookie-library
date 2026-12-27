@@ -1,21 +1,24 @@
 // All game content lives here: towns, goods, decor, riders, postcards, stories.
 const TOWNS = {
-  pickle: { name: 'Pickle Bay', blurb: 'A foggy fishing village that will brine anything once.', goods: ['pickles', 'rope'],
-    local: { name: 'Marn', job: 'jar seller', look: { hair: '#d8d3c4', shirt: '#3f7f8c', hat: '#e2b53c' } } },
-  dust: { name: 'Dustwell', blurb: 'One gas pump, eleven neon signs, no explanation.', goods: ['salt', 'bulbs'],
-    local: { name: 'Odell', job: 'sign fixer', look: { hair: '#3a2620', shirt: '#c9563c', hat: '#a9825a' } } },
-  maple: { name: 'Mapleknock', blurb: 'It has been autumn here for about forty years.', goods: ['syrup', 'quilts'],
-    local: { name: 'Fenna', job: 'quilter', look: { hair: '#a8482a', shirt: '#58763f', hat: null } } },
+  pickle: { name: 'Pickle Bay', blurb: 'A foggy fishing village that will brine anything once.', goods: ['pickles', 'rope'] },
+  dust: { name: 'Dustwell', blurb: 'One gas pump, eleven neon signs, no explanation.', goods: ['salt', 'bulbs'] },
+  maple: { name: 'Mapleknock', blurb: 'It has been autumn here for about forty years.', goods: ['syrup', 'quilts'] },
+  fizz: { name: 'Upper Fizz', blurb: 'Hot springs, cold air, soda straight from the rock.', goods: ['soda', 'towels'] },
+  far: { name: 'Farlight', blurb: 'The last town on the map, and the first to see stars.', goods: ['lavender', 'lenses'] },
 };
 // `at` = what each town pays. A good is only sold in its home town, at `buy`.
 const GOODS = {
-  pickles: { name: 'Pickles', color: '#7fa33a', buy: 6, at: { pickle: 4, dust: 11, maple: 9 } },
-  rope: { name: 'Rope', color: '#c9a468', buy: 9, at: { pickle: 6, dust: 13, maple: 16 } },
-  salt: { name: 'Desert salt', color: '#e8d5cf', buy: 5, at: { pickle: 10, dust: 3, maple: 8 } },
-  bulbs: { name: 'Neon bulbs', color: '#ef5f8e', buy: 12, at: { pickle: 18, dust: 8, maple: 21 } },
-  syrup: { name: 'Maple syrup', color: '#b5622a', buy: 8, at: { pickle: 12, dust: 15, maple: 5 } },
-  quilts: { name: 'Quilts', color: '#6d78b8', buy: 16, at: { pickle: 28, dust: 23, maple: 11 } },
-  herbs: { name: 'Road herbs', color: '#4f9a5b', buy: 0, at: { pickle: 5, dust: 7, maple: 4 } },
+  pickles: { name: 'Pickles', color: '#7fa33a', buy: 6, at: { pickle: 4, dust: 11, maple: 9, fizz: 10, far: 12 } },
+  rope: { name: 'Rope', color: '#c9a468', buy: 9, at: { pickle: 6, dust: 13, maple: 16, fizz: 17, far: 13 } },
+  salt: { name: 'Desert salt', color: '#e8d5cf', buy: 5, at: { pickle: 10, dust: 3, maple: 8, fizz: 9, far: 11 } },
+  bulbs: { name: 'Neon bulbs', color: '#ef5f8e', buy: 12, at: { pickle: 18, dust: 8, maple: 21, fizz: 17, far: 24 } },
+  syrup: { name: 'Maple syrup', color: '#b5622a', buy: 8, at: { pickle: 12, dust: 15, maple: 5, fizz: 16, far: 14 } },
+  quilts: { name: 'Quilts', color: '#6d78b8', buy: 16, at: { pickle: 28, dust: 23, maple: 11, fizz: 34, far: 27 } },
+  soda: { name: 'Spring soda', color: '#5fc4c8', buy: 10, at: { pickle: 15, dust: 22, maple: 17, fizz: 7, far: 19 } },
+  towels: { name: 'Warm towels', color: '#f0e4d2', buy: 14, at: { pickle: 26, dust: 20, maple: 22, fizz: 9, far: 25 } },
+  lavender: { name: 'Lavender', color: '#a58be0', buy: 12, at: { pickle: 20, dust: 24, maple: 19, fizz: 23, far: 8 } },
+  lenses: { name: 'Star lenses', color: '#8fd0f0', buy: 22, at: { pickle: 40, dust: 34, maple: 33, fizz: 37, far: 15 } },
+  herbs: { name: 'Road herbs', color: '#4f9a5b', buy: 0, at: { pickle: 5, dust: 7, maple: 4, fizz: 8, far: 9 } },
 };
 const ROUTES = [
   { id: 'highway', name: 'Highway', min: 5, finds: 1, coins: 6, blurb: 'Fast and dull' },
@@ -52,6 +55,14 @@ const DECOR = {
   record: { name: 'Record player', w: 3, h: 3, layer: 'floor', music: 2, town: 'maple', price: 58, need: 2 },
   stove: { name: 'Pot-bellied stove', w: 3, h: 4, layer: 'floor', cozy: 3, town: 'maple', price: 70, need: 3 },
   bunk: { name: 'Quilted bunk', w: 6, h: 3, layer: 'floor', cozy: 4, town: 'maple', price: 90, need: 3 },
+  petbed: { name: 'Pet bed', w: 3, h: 1, layer: 'floor', cozy: 1, town: 'pickle', price: 18, need: 0 },
+  snowglobe: { name: 'Snow globe', w: 2, h: 2, layer: 'floor', odd: 1, view: 1, town: 'fizz', price: 34, need: 0 },
+  cooler: { name: 'Soda fridge', w: 2, h: 4, layer: 'floor', store: 3, odd: 1, town: 'fizz', price: 65, need: 1 },
+  tub: { name: 'Barrel hot tub', w: 4, h: 3, layer: 'floor', cozy: 4, odd: 1, town: 'fizz', price: 120, need: 2 },
+  lavpot: { name: 'Lavender pot', w: 2, h: 3, layer: 'floor', plant: 2, cozy: 1, town: 'far', price: 48, need: 0 },
+  starlamp: { name: 'Star lamp', w: 2, h: 2, layer: 'ceil', view: 1, cozy: 2, town: 'far', price: 60, need: 0 },
+  globe: { name: 'Star globe', w: 3, h: 3, layer: 'floor', view: 3, town: 'far', price: 110, need: 1 },
+  sorter: { name: "Tam's letter rack", w: 4, h: 3, layer: 'wall', store: 3, cozy: 2, keep: 1 },
   moonflower: { name: 'Moonflower', w: 2, h: 3, layer: 'floor', plant: 2, view: 1, keep: 1 },
   banjo: { name: "Pim's spare banjo", w: 2, h: 3, layer: 'wall', music: 2, keep: 1 },
   telescope: { name: 'Brass telescope', w: 3, h: 3, layer: 'floor', view: 3, keep: 1 },
@@ -66,11 +77,11 @@ const STATS = {
   store: { name: 'Storage', color: '#5d5a6b', does: 'Carries more goods' },
 };
 const RIDERS = {
-  ivo: { name: 'Ivo', job: 'botanist', stat: 'plant', need: 3, trips: 3, gift: 'moonflower', look: { hair: '#2d2233', shirt: '#4f9a5b', hat: '#d9c27a' },
+  ivo: { name: 'Ivo', job: 'botanist', stat: 'plant', need: 3, trips: 3, gift: 'moonflower', look: { hair: '#2d2233', shirt: '#4f9a5b', hat: '#d9c27a', glasses: 1 },
     ask: 'Is that greenery? In a vehicle? I will sit very quietly beside it.', perk: 'Grows 2 extra herbs a trip', bye: 'It only opens at night. So do I, honestly.' },
-  pim: { name: 'Pim', job: 'touring banjoist', stat: 'music', need: 3, trips: 3, gift: 'banjo', look: { hair: '#e0913a', shirt: '#8a4fa3', hat: null },
+  pim: { name: 'Pim', job: 'touring banjoist', stat: 'music', need: 3, trips: 3, gift: 'banjo', look: { hair: '#e0913a', shirt: '#8a4fa3', hat: null, long: 1 },
     ask: 'I heard your place from two streets away. Got room for one more noise?', perk: 'Busks for 10 coins a trip', bye: 'I have four more of these. Please, take it.' },
-  sol: { name: 'Sol', job: 'retired stargazer', stat: 'view', need: 4, trips: 3, gift: 'telescope', look: { hair: '#e9e6ee', shirt: '#33508f', hat: null },
+  sol: { name: 'Sol', job: 'retired stargazer', stat: 'view', need: 4, trips: 3, gift: 'telescope', look: { hair: '#e9e6ee', shirt: '#33508f', hat: null, skin: '#8f5a3f', glasses: 1, scarf: '#e9c46a' },
     ask: 'You have good windows. Most people waste them on curtains.', perk: 'Spots 1 extra find a trip', bye: 'Point it up. You will work out the rest.' },
   bin: { name: 'Bin', job: 'raccoon', stat: 'odd', need: 3, trips: 5, gift: 'binlid', raccoon: true,
     ask: '(It is already inside. It has chosen a corner.)', perk: 'Drags in 1 extra find, eats 2 coins', bye: '(It leaves at dawn. The lid is spotless.)' },
@@ -89,6 +100,14 @@ const FAVORS = {
     { good: 'rope', n: 2, pay: 40, ask: 'The leaves keep leaving. I would like to tie a few down.', thanks: 'Got eleven of them. A good day.' },
     { good: 'salt', n: 4, pay: 55, ask: 'Salted syrup is the future. Four sacks and we are in it.', thanks: 'The future is sticky.' },
     { good: 'bulbs', n: 3, pay: 100, ask: 'I am quilting by candle and the quilts are getting strange.', thanks: 'Now I can see them. They are still strange.' }],
+  fizz: [
+    { good: 'quilts', n: 2, pay: 85, ask: 'Guests keep leaving the baths warm and arriving home cold.', thanks: 'Wrapped up like dumplings, the pair of them.' },
+    { good: 'pickles', n: 5, pay: 95, ask: 'I am working on a pickle soda. Do not look at me like that.', thanks: 'Batch one is illegal in the valley. Batch two is delicious.' },
+    { good: 'bulbs', n: 4, pay: 150, ask: 'Steam, but pink. Picture it. Four bulbs.', thanks: 'People are calling it romantic. I am calling it plumbing.' }],
+  far: [
+    { good: 'towels', n: 3, pay: 120, ask: 'Dew on the big lens every morning. Something soft, please.', thanks: 'Clear as a bell. I can see your van from here.' },
+    { good: 'syrup', n: 5, pay: 130, ask: 'Long nights need pancakes. Long nights need syrup.', thanks: 'Stay up with me one night. There is batter.' },
+    { good: 'soda', n: 5, pay: 170, ask: 'Meteor night is coming and we have nothing to toast with.', thanks: 'To things that fall and are lovely about it.' }],
 };
 const POSTCARDS = [
   { t: 'The Second Biggest Spoon', c: ['#8fc3d6', '#d9d4c8', '#7fa35a'] }, { t: 'Fog, Looking North', c: ['#b9c4c9', '#93a4ac', '#5f7780'] },
