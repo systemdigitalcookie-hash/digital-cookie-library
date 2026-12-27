@@ -1,1 +1,1 @@
-// sg: being written
+Object.assign(SCENES, {});

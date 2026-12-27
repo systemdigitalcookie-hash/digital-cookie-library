@@ -1,6 +1,6 @@
 # Home, Roughly
 
-A pixel art life story about leaving a job, buying an old motorhome, and what happens on the road: work, friends, night creatures, love and children. Android, portrait, fully offline.
+A pixel art life story about leaving a job, buying an old motorhome, and what happens on the road: work, friends, night creatures, love, children, a small photo channel that grows, and seven countries to drive around. Android, fully offline.
 
 - `app/src/main/assets/www/` is the game. Open `index.html` in a browser to play it without Android.
   - `data.js`: towns, goods, decor, passengers, postcards and text
@@ -17,6 +17,11 @@ A pixel art life story about leaving a job, buying an old motorhome, and what ha
   - `cozy.js`: seasons, weather, the garden, foraging, fishing, gifts and festivals
   - `book.js`: the people book, the overnight stall, the morning ledger and tool upgrades
   - `audio.js`: the soundtrack and sound effects, original and synthesised live, with no samples
+  - `lands.js`: the format for a country, and how it joins the game
+  - `land_xx.js`, `talk_xx.js`: one pair per country (`us`, `jp`, `hk`, `vn`, `my`, `sg`, `id`): towns, art, people, mysteries, quests, music and conversations
+  - `scenes.js`: conversations told like a visual novel, and the mysteries
+  - `phone.js`: the phone: photo channel, people, story, mysteries, glossary, trophies, music and settings
+  - `sea.js`: the world map, ferries and the bridge
   - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
 - `app/src/main/java/` is a small wrapper that shows the game on Android.
