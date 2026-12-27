@@ -7,7 +7,7 @@ const favorHere = () => FAVORS[S.at][S.hearts[S.at]], favorReady = () => { const
 const madeIn = g => Object.keys(TOWNS).find(t => TOWNS[t].goods.includes(g));
 const favorTag = k => k == localOf(S.at) && favorHere() && (S.tut >= 9 || favorReady()) ? ' ' + ico(favorHere().good, 17) + (favorReady() ? '!' : '') : '';
 const favorLine = () => { const f = favorHere(); return `${Math.min(f.n, S.goods[f.good] || 0)} of ${f.n} ${GOODS[f.good].name.toLowerCase()}, sold in ${TOWNS[madeIn(f.good)].name}. Pays ${f.pay} coins.`; };
-function askFavor(k) { const f = favorHere(), p = PEOPLE[k], ready = favorReady(), chat = S.talked[k] !== VT(); sheet(`<div class="flex">${face(p.look, 72)}<div class="speech">${f.ask}</div></div><p>${favorLine()}</p>${ready ? '<button data-do="favor">Hand them over</button>' : ''}${chat ? `<button class="plain" data-do="chatNow" data-v="${k}">Just talk</button>` : ''}<button class="plain" data-do="close">${ready ? 'Not yet' : 'I will bring some'}</button>`); }
+function askFavor(k) { const f = favorHere(), p = PEOPLE[k], ready = favorReady(), chat = S.talked[k] !== VT(); sheet(`<div class="flex">${face(p.look, 72)}<div class="speech">${f.ask}</div></div><p>${favorLine()}</p>${ready ? '<button data-do="favor">Hand them over</button>' : ''}${chat ? `<button class="plain" data-do="chatNow" data-v="${k}">Just talk</button>` : ''}${giftButton(k)}<button class="plain" data-do="close">${ready ? 'Not yet' : 'I will bring some'}</button>`); }
 const favorAside = () => S.tut >= 9 && talk.id == localOf(S.at) && favorHere() ? `<div class="card flex">${ico(favorHere().good, 40)}<div><b>One more thing</b><p>${favorHere().ask}</p><p class="where">${favorLine()}</p></div></div>` : '';
 const riderCard = () => { const r = S.rider && RIDERS[S.rider.id]; return r ? `<div class="card flex">${r.raccoon ? ico('odd', 40) : face(r.look, 48)}<div><b>Riding with ${r.name}</b><p>${r.perk}. ${S.rider.left} ${S.rider.left == 1 ? 'trip' : 'trips'} left.</p></div></div>` : ''; };
 const parcelCard = () => S.job ? `<div class="card flex">${ico('parcel', 40)}<div><b>Parcel for ${TOWNS[S.job.to].name}</b><p>Pays ${S.job.pay} coins on arrival</p></div></div>` : '';
@@ -18,8 +18,8 @@ function boardSheet() {
 }
 function chatWith(k) {
   const l = k == localOf(S.at) && favorHere() && S.tut >= 9, busy = S.talked[k] === VT(), give = k == localOf(S.at) && favorReady();
-  if (busy && !l && !give) return toast(`${PEOPLE[k].name} has things to do. Try again tomorrow.`);
-  const n = locals()[townsfolk().indexOf(k)]; n.wait = 500; n.go = false; n.to = n.x; n.flip = you.x < n.x; walkTo(n.x + (you.x < n.x ? -17 : 17), GY() + 19, reach(() => give || busy ? askFavor(k) : startTalk(k)));
+  if (busy && !l && !give && !canGift(k)) return toast(`${PEOPLE[k].name} has things to do. Try again tomorrow.`);
+  const n = locals()[townsfolk().indexOf(k)]; n.wait = 500; n.go = false; n.to = n.x; n.flip = you.x < n.x; walkTo(n.x + (you.x < n.x ? -17 : 17), GY() + 19, reach(() => give || busy && l ? askFavor(k) : busy ? giftSheet(k) : startTalk(k)));
 }
 const STREET_DO = {
   story: () => walkTo(MAILX + 24, Math.min(mailY(GY()) + 1, H - 5), reach(() => { you.flip = true; questReady() ? DO.quest() : storySheet(); })),
@@ -48,4 +48,4 @@ const NEAR_ART = {
   pump() { rbox('#e0813a', 2, 7, 18, 11, 4); R('#b85a28', 7, 8, 1, 9); R('#b85a28', 14, 8, 1, 9); R('#f2b35a', 4, 9, 2, 5); R('#4f7a3a', 10, 3, 2, 5); }, logs() { [[2, 11], [9, 11], [5, 5]].forEach(([x, y]) => { rbox('#8a5a36', x, y, 9, 7, 2); R('#e0b57e', x + 2, y + 2, 5, 3); }); },
   mound() { rbox('#f4f8fb', 1, 9, 20, 9, 5); R('#ffffff', 5, 9, 9, 2); R('#c4d6e6', 4, 16, 15, 1); }, firlet() { pine(11, 18, 17); }, sled() { R('#cf5743', 2, 9, 17, 3); R('#8a3f38', 4, 12, 2, 4); R('#8a3f38', 14, 12, 2, 4); R('#8d95a8', 1, 16, 19, 1); R('#8d95a8', 19, 12, 1, 4); }, lav() { spikes(2, 18, 18, 5); }, stone() { rbox('#b9b4c8', 3, 9, 16, 9, 4); R('#d9d4e4', 6, 10, 7, 2); },
 };
-const nearSide = (c, gy) => FG ? Array.from({ length: Math.ceil(streetW() / 74) + 1 }, (_, i) => { const x = 20 + i * 74 + hash(i * 3) * 24 - c, y = gy + 47 + Math.floor(hash(i + 5) * (FG - 6)), k = NEAR[S.at][i % 4]; return [y, () => { if (x < -30 || x > W || (x + c > 24 && x + c < 128)) return; R('rgba(28,18,48,.2)', x + 1, y - 1, 21, 2); blit(sprite('near' + S.at + k, 23, 20, NEAR_ART[k]), x, y - 18); }]; }) : [];
+const nearSide = (c, gy) => FG ? Array.from({ length: Math.ceil(streetW() / 74) + 1 }, (_, i) => { const x = 20 + i * 74 + hash(i * 3) * 24 - c, y = gy + 47 + Math.floor(hash(i + 5) * (FG - 6)), k = NEAR[S.at][i % 4]; return [y, () => { if (x < -30 || x > W || (x + c > 24 && x + c < 262) || (x + c > 262 && x + c < 348)) return; R('rgba(28,18,48,.2)', x + 1, y - 1, 21, 2); blit(sprite('near' + S.at + k, 23, 20, NEAR_ART[k]), x, y - 18); }]; }) : [];

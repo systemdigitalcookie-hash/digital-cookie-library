@@ -42,7 +42,7 @@ function street() {
     const vy = FEET(), vx = 14 - c, top = vy - 80, items = [];
     items.push([vy, () => { R('rgba(24,16,44,.35)', vx + 3, vy - 2, 102, 4); blit(rvSprite(PAINTS[S.paint], stats(), S.rider && RIDERS[S.rider.id], false, S.up), vx, top); [21, 85].forEach(a => wheel(vx + a, vy - 7, 0, 7)); }]);
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
-    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...familyOut(c));
+    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...cozyStreet(c, gy), ...familyOut(c));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
     strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
@@ -56,7 +56,7 @@ function streetSpots() {
   const gy = GY(), y = FEET(), top = S.up.loft ? 66 : 50; let h = shopsHere().map((k, i) => spotAt(SHOPX + i * SHOPW + 5, gy - SIGNY[k], 46, SIGNY[k] + 6, 'enter', k, SHOPS[k], 'shopfront')).join('');
   h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
   h += spotAt(FIREX - 4, fireY(gy) - 16, 26, 22, 'fire', '', S.tut >= 9 ? 'Fire' : '', '', 'aria-label="Campfire"');
-  h += signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
+  h += cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
   h += surSpot(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
@@ -105,7 +105,7 @@ function useItem(i) {
   innWalk(u[0] == 'cook' || u[0] == 'tv' ? x - d.w * 4 - 5 : x, deckOf(p), reach(() => {
     inn.flip = false; if (u[0] == 'cook') { cook = { phase: 'menu' }; Sound.fx('lift'); } else if (u[0] == 'tv') { tv = { ch: Math.floor(Math.random() * SHOWS.length) }; feed('fun', 25); did('tv'); Sound.fx('tap'); }
     else if (u[0] == 'music') { const l = Object.keys(TUNES), n = l.indexOf(tune || 'home'); tune = l[(n + 1) % l.length]; feed('fun', 12); did('music'); say(`Now playing: ${TUNES[tune]}`, inn); }
-    else if (u[0] == 'sleep') { doing = { kind: 'sleep', p, until: T + 130, end: () => { did('sleep'); const go = !S.trip; if (go) toMorning(); S.rest = VT(); feed('rest', 100); save(); draw(); sheet(`<h2>${go ? `Day ${today()}` : 'A nap on the move'}</h2><div class="speech">${pick(DREAMS)}</div><p>You are rested, so talking and cooking are easier today.${go && S.bill ? ` Food and upkeep: ${S.bill.c} coins.` : ''}</p><button data-do="close">Up you get</button>`); } }; Sound.fx('go2'); }
+    else if (u[0] == 'sleep') { doing = { kind: 'sleep', p, until: T + 130, end: () => { did('sleep'); const go = !S.trip; if (go) toMorning(); S.rest = VT(); feed('rest', 100); S.queue = S.queue.filter(q => q != 'ledger'); save(); draw(); sheet(`<h2>${go ? dateName() : 'A nap on the move'}</h2>${go ? `<p>${weatherLine()}</p>` : ''}<div class="speech">${pick(DREAMS)}</div><p>You are rested, so talking and cooking are easier today.</p>${go ? ledgerHtml() : ''}<button data-do="close">Up you get</button>`); } }; Sound.fx('go2'); }
     else if (u[0] == 'wash') { inn.x = inn.tx = x; doing = { kind: 'wash', p, until: T + 120, end: () => { feed('wash', 100); did('wash'); save(); draw(); say(pick(['New person. Same van.', 'The water was warm the whole time. A miracle.', 'I sang both parts.']), inn); } }; Sound.fx('lift'); }
     else { doing = { kind: 'rest', p, until: T + 100 }; say(pick(u[2]), inn); feed('rest', 6); feed('fun', 6); Sound.fx('tap'); }
   }));
@@ -114,9 +114,9 @@ const homeSpots = () => { const o = room(); return S.placed.map((p, i) => { cons
 const TUNES = { home: 'Kettle On', road: 'Open Windows', pickle: 'Harbour Waltz', dust: 'Eleven Signs', maple: 'Slow Syrup', fizz: 'Bubbles Up', far: 'Last Light' };
 
 /* ---------- cooking ---------- */
-const canCook = m => Object.entries(m.need).every(([g, n]) => (S.goods[g] || 0) >= n);
+const canCook = m => Object.entries(m.need).every(([g, n]) => haveOf(g) >= n);
 const beatZone = w => ({ w, a: 10 + Math.random() * (80 - w), pos: 0, t0: performance.now() });
-function startCook(id) { const m = MEALS[id]; if (!canCook(m)) return; for (const g in m.need) S.goods[g] -= m.need[g]; cook = { phase: 'time', id, n: 0, pts: 0, ...beatZone(30) }; }
+function startCook(id) { const m = MEALS[id]; if (!canCook(m)) return; for (const g in m.need) useUp(g, m.need[g]); cook = { phase: 'time', id, n: 0, pts: 0, ...beatZone(30) }; }
 function cookTap() {
   const off = Math.abs(cook.pos - cook.a - cook.w / 2) / (cook.w / 2), got = off <= .4 ? 2 : off <= 1 ? 1 : 0; cook.pts += got; cook.last = ['A bit rushed.', 'Nice.', 'Perfect!'][got]; Sound.fx(got ? 'coin' : 'no');
   if (++cook.n < 3) { Object.assign(cook, beatZone(30 - cook.n * 4)); return; } cook.phase = 'done'; S.meal = { id: cook.id, left: cook.pts >= 5 ? 2 : 1 }; gain(4); feed('food', 50); did('cook'); Sound.fx('happy');
@@ -126,7 +126,7 @@ const plate = (id, s = 48) => `<img class="px" alt="" width="${s}" height="${s}"
 function cookPanel() {
   if (cook.phase == 'time') return `<div class="head">${plate(cook.id)}<h2>${MEALS[cook.id].name}</h2><span class="pips">${STEPS.map((_, i) => `<i class="${i < cook.n ? 'on' : ''}"></i>`).join('')}</span></div>${beatBar(cook)}<p>${cook.last || 'Tap when the marker is in the green. Three steps.'}</p><button class="wide" data-do="cookTap">${STEPS[cook.n]}</button>`;
   if (cook.phase == 'done') return `<div class="center">${plate(cook.id, 112)}</div><h2>${MEALS[cook.id].name}, ${cook.pts >= 5 ? 'beautifully done' : cook.pts > 2 ? 'nicely done' : 'eaten bravely'}</h2><p>${MEALS[cook.id].does}. ${S.meal.left > 1 ? 'There are leftovers, so it lasts two trips.' : 'Lasts until your next arrival.'}</p><div class="pair"><button data-do="cookEnd">Wash up</button></div>`;
-  return `<p>${S.meal ? `You are full of ${MEALS[S.meal.id].name.toLowerCase()}. A new meal replaces it.` : 'A good meal helps until your next arrival.'}</p>${Object.entries(MEALS).map(([k, m]) => `<div class="card flex">${plate(k)}<div><b>${m.name}</b><p>${m.does}</p><p class="where">${Object.entries(m.need).map(([g, n]) => `${Math.min(n, S.goods[g] || 0)} of ${n} ${GOODS[g].name.toLowerCase()}`).join(', ')}</p></div><button data-do="cookStart" data-v="${k}" ${canCook(m) ? '' : 'disabled'}>Cook</button></div>`).join('')}`;
+  return `<p>${S.meal ? `You are full of ${MEALS[S.meal.id].name.toLowerCase()}. A new meal replaces it.` : 'A good meal helps until your next arrival.'}</p>${Object.entries(MEALS).sort((a, b) => canCook(b[1]) - canCook(a[1])).map(([k, m]) => `<div class="card flex">${plate(k)}<div><b>${m.name}</b><p>${m.does}</p><p class="where">${Object.entries(m.need).map(([g, n]) => `${Math.min(n, haveOf(g))} of ${n} ${nameOf(g).toLowerCase()}`).join(', ')}</p></div><button data-do="cookStart" data-v="${k}" ${canCook(m) ? '' : 'disabled'}>Cook</button></div>`).join('')}`;
 }
 
 /* ---------- television ---------- */

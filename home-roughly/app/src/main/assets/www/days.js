@@ -4,13 +4,11 @@ const VT = () => S.trips + Math.floor(S.clock / 4); // changes with every day an
 const today = () => Math.floor(S.clock / 4) + 1, part = () => S.clock % 4;
 const clockHour = () => PART_HOUR[typeof S == 'undefined' ? 1 : S.office != null ? 1 : S.trip?.route == 'long' && tripNow()[0] > .3 ? 3 : part()];
 const familySize = () => (S.partner ? 1 : 0) + S.kids.filter(k => !k.grown).length, living = () => 12 + level().n * 2 + familySize() * 6;
-const DRAIN = { food: 6, rest: 5, wash: 4, fun: 4, social: 3 };
-function advance(n) { while (n-- > 0) { const next = part() == 3; S.clock++; for (const k in DRAIN) feed(k, -DRAIN[k]); if (next) newDay(); } }
+function advance(n) { while (n-- > 0) { const next = part() == 3; S.clock++; if (next) newDay(); } }
 function newDay() { // bills, a fresh town, and whatever life has ready
-  const c = living(), earn = S.partner ? 9 : 0; S.coins += earn; S.bill = { c, earn };
+  shut(); const c = living(), earn = S.partner ? 9 : 0; S.coins += earn; S.bill = { c, earn };
   if (S.coins < c) { S.coins = 0; S.queue.push(S.broke++ ? 'soup' : 'broke'); } else S.coins -= c;
-  newSurprise(); findRider(); newWants(); const d = today() - S.left; if (LIFE['call' + d]) S.queue.push('call' + d);
-  toast(`Day ${today()}. ${c} coins for food and upkeep.`);
+  openBook(); cozyDay(); newSurprise(); findRider(); newWants(); const d = today() - S.left; if (LIFE['call' + d]) S.queue.push('call' + d);
   S.kids.forEach((k, i) => { if (k.again === today()) S.queue.push('kid26:' + i); const e = `kid${today() - k.born}`; if (LIFE[e]) S.queue.push(`${e}:${i}`); });
 }
 function toMorning() { do advance(1); while (part()); }
@@ -42,7 +40,7 @@ const LIFE = {
   road7: () => ({ title: 'A bride at the bus shelter', say: '"I have not run away," she says. "I have only gone for a walk. It has become quite a long walk."', opts: [['Offer her a lift back', 'She thinks about it for three miles. "Stop here," she says at the church. And then: "No. Slower. Go past once, slowly." You go past eleven times. Then she goes in, smiling.', { coins: 15, feed: { social: 30 } }], ['Offer her a lift onwards', 'She gets out at the station, takes off her shoes, and buys a ticket to the sea. A postcard comes later. It just says "Thank you" and "Cold!"', { coins: 15, feed: { social: 30 }, life: 'Drove a bride to the station. She sent a postcard.' }]] }),
 };
 const lifeEvent = id => { const [k, i] = id.split(':'); const f = LIFE[k]; return f ? f(+i) : null; };
-function showLife() { const id = S.queue[0], e = lifeEvent(id); if (!e) { S.queue.shift(); return; } sheet(`<div class="flex">${e.who ? face(e.who, 72) : e.kid ? kidFace(e.kid) : ico('letter', 48)}<h2>${e.title}</h2></div><div class="speech">${e.say}</div>${e.opts.map((o, i) => `<button class="${i ? 'plain' : ''}" data-do="lifePick" data-v="${i}">${o[0]}</button>`).join('')}`); }
+function showLife() { const id = S.queue[0]; if (id == 'ledger') { S.queue.shift(); return S.ledger && morningSheet(); } const e = lifeEvent(id); if (!e) { S.queue.shift(); return; } sheet(`<div class="flex">${e.who ? face(e.who, 72) : e.kid ? kidFace(e.kid) : ico('letter', 48)}<h2>${e.title}</h2></div><div class="speech">${e.say}</div>${e.opts.map((o, i) => `<button class="${i ? 'plain' : ''}" data-do="lifePick" data-v="${i}">${o[0]}</button>`).join('')}`); }
 function applyFx(f) { S.coins = Math.max(0, S.coins + (f.coins || 0)); for (const k in f.feed || {}) feed(k, f.feed[k]); if (f.flag) S.flags[f.flag] = 1; if (f.life) remember(f.life); }
 const lifeReady = () => S.queue.length && S.office == null && S.tut >= 9 && !S.report && $('#sheet').hidden && !S.report && !place && tab != 'journal' && !cook && !tv && !edit && !drag && !doing && !you.then && !inn.then && (!S.trip || S.trip.hold);
 function roadEvent() { // half way along the slower roads, something is there
@@ -54,5 +52,5 @@ const DAY_DO = {
   fire: () => walkTo(FIREX + 22, fireY(GY()) + 1, reach(() => { you.flip = true; sheet(part() == 3 ? `<h2>The fire is low</h2><p>It is late, and everything is quiet. ${epHere() ? 'Something is moving down the street.' : 'Sleep in the van to start a new day.'}</p><button data-do="close">Watch the embers</button>` : `<h2>Sit by the fire?</h2><p>Stay here until ${PARTS[part() + 1].toLowerCase()} comes. ${part() == 2 ? 'Some things only come out at night.' : ''}</p><button data-do="wait">Sit a while</button><button class="plain" data-do="close">Not now</button>`); })),
   wait: () => { closeSheet(); advance(1); feed('fun', 10); feed('rest', 8); { const k = epHere(); toast(k && EP[k].when ? EP[k].love ? `${PEOPLE[EP[k].love].name} is waiting down the street.` : "Night. Something is moving down the street." : `${PARTS[part()]}. The fire was good company.`); }; Sound.fx('go2'); },
 };
-const FIREX = 52, fireY = gy => Math.min(gy + 56, H - 4);
+const FIREX = 40, fireY = gy => Math.min(gy + 56, H - 4);
 const campfire = (c, gy) => [fireY(gy), () => { const x = FIREX - c, y = fireY(gy); [[-2, 0], [3, 2], [9, 2], [14, 0]].forEach(([a, b]) => rbox('#8d8a98', x + a, y - 3 + b, 5, 4, 1)); R('#5a3c30', x + 2, y - 2, 12, 2); const f = Math.floor(T / 4) % 3; ['#e2503a', '#f2a03a', '#ffe08a'].forEach((q, i) => { const h = [10, 7, 4][i] + (f + i) % 3; for (let j = 0; j < h; j++) { const w = (h - j) * [.9, .8, .7][i]; R(q, x + 8 - w / 2 + Math.sin(T / 5 + j) * .8, y - 3 - j, w, 1); } }); for (let i = 0; i < 3; i++) { const q = (T + i * 11) % 34; ctx.globalAlpha = 1 - q / 34; R('#ffb84a', x + 7 + Math.sin(q / 4 + i) * 4, y - 12 - q * .7); ctx.globalAlpha = 1; } if (part() >= 2) LIGHTS.push([x + 5, y - 9, 5, 5, '#ffa84a']); }];

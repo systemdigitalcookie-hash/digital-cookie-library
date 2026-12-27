@@ -51,7 +51,7 @@ function shopSpots(k) {
 let gig = null; const NUTS = 8;
 const petList = () => Object.keys(PETS);
 function startShift(k) {
-  if (!free(k)) return; S.shift[k] = VT(); bubble = null; gig = { k, title: JOBS[k].title, phase: 'ready', t: 0, pts: 0, max: 12, msg: JOBS[k].how }; place = 'gig';
+  if (!free(k) || tired(20)) return; S.shift[k] = VT(); bubble = null; gig = { k, title: JOBS[k].title, phase: 'ready', t: 0, pts: 0, max: 12, msg: JOBS[k].how }; place = 'gig';
   if (k == 'market') Object.assign(gig, { x: 50, tx: 50, items: [], made: 0, max: 14, len: 700 });
   if (k == 'decor') { const l = Object.keys(DECOR).filter(d => DECOR[d].town == S.at), m = Object.keys(DECOR).filter(d => DECOR[d].town && DECOR[d].town != S.at); Object.assign(gig, { stock: [...l, ...m].slice(0, 6), round: 0, max: 4 }); }
   if (k == 'garage') Object.assign(gig, { nut: -1, hot: false, seen: 0, done: Array(NUTS).fill(0), spin: 0 });
@@ -61,7 +61,7 @@ const ease = () => rested() ? 1.3 : 1;
 function newOrder() { gig.order = Array.from({ length: [2, 3, 3, 4][gig.round] }, () => pick(gig.stock)); gig.got = 0; gig.show = Math.round((gig.order.length * 26 + 20) * ease()); gig.msg = 'Remember this order.'; }
 function nextNut() { let n; do n = Math.floor(Math.random() * NUTS); while (n == gig.nut); gig.nut = n; gig.hot = gig.seen > 2 && Math.random() < .25; if (!gig.hot) gig.seen++; gig.left = Math.round(Math.max(22, 46 - gig.seen * 2) * ease()); }
 function endShift() {
-  const k = gig.k, q = Math.max(0, gig.pts) / gig.max, was = rank(k); gig.phase = 'done'; gig.pay = Math.round(topPay(k) * (.3 + q * .7)); gig.q = q; S.coins += gig.pay; S.shifts[k] = shifts(k) + 1; gig.up = rank(k) > was; gain(4 + Math.round(q * 4)); feed('rest', -8); feed('wash', -6); feed('social', 6); did('shift'); advance(1); Sound.fx('happy'); save(); draw(); top0();
+  const k = gig.k, q = Math.max(0, gig.pts) / gig.max, was = rank(k); gig.phase = 'done'; gig.pay = Math.round(topPay(k) * (.3 + q * .7)); gig.q = q; S.coins += gig.pay; S.book.work += gig.pay; S.shifts[k] = shifts(k) + 1; gig.up = rank(k) > was; gain(4 + Math.round(q * 4)); tire(20); did('shift'); advance(1); Sound.fx('happy'); save(); draw(); top0();
 }
 const nutAt = i => { const a = i / NUTS * 6.283 + gig.spin; return [W * .36 + Math.cos(a) * 25, H * .5 + Math.sin(a) * 25]; };
 function gigScene(fl) { // one step and one picture of whatever is being played

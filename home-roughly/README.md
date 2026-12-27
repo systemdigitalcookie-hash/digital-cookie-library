@@ -14,6 +14,8 @@ A pixel art life story about leaving a job, buying an old motorhome, and what ha
   - `street.js`: the mailbox (story), road sign, noticeboard and favors in the street
   - `days.js`: the game's calendar, living costs, phone calls and roadside events
   - `heart.js`: the office opening, night creatures, romance, marriage and children
+  - `cozy.js`: seasons, weather, the garden, foraging, fishing, gifts and festivals
+  - `book.js`: the people book, the overnight stall, the morning ledger and tool upgrades
   - `audio.js`: the soundtrack and sound effects, original and synthesised live, with no samples
   - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
