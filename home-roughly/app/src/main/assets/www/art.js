@@ -13,7 +13,7 @@ const canvas = (w, h) => { const c = document.createElement('canvas'); c.width =
 const paintOn = (c, fn) => { const old = ctx; ctx = c.getContext('2d'); fn(); ctx = old; return c; };
 
 /* ---------- sprite cache and shading ---------- */
-// Light comes from the top left: lit edges warm up, far edges cool down, and outlines take the colour they surround.
+// Light comes from the top left: lit edges warm up, far edges cool down, and outlines take the color they surround.
 function shade(c) {
   const g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), s = new Uint8ClampedArray(im.data), d = im.data;
   const kind = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return 0; const i = (y * w + x) * 4; return s[i + 3] < 40 ? 0 : s[i] == 43 && s[i + 1] == 34 && s[i + 2] == 51 ? 1 : 2; };
@@ -50,7 +50,7 @@ const SKY = {
 };
 const CLOUD = { night: ['#454b80', '#353b6c', '#2a2f5b'], dawn: ['#fff1e2', '#f3cfca', '#cfb0c6'], day: ['#ffffff', '#e3eff6', '#b9d5e8'], dusk: ['#ffd9b0', '#f09d8c', '#b56592'] };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function dither(cols, w, h) { // smooth vertical gradient from a handful of colours
+function dither(cols, w, h) { // smooth vertical gradient from a handful of colors
   const im = ctx.createImageData(w, h), p = cols.map(rgb), n = cols.length - 1;
   for (let y = 0; y < h; y++) { const v = y / Math.max(1, h - 1) * n, i = Math.min(n - 1, Math.floor(v)), f = Math.max(0, Math.min(1, (v - i - .5) * 1.7 + .5)); for (let x = 0; x < w; x++) { const c = p[f > (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16 ? i + 1 : i], k = (y * w + x) * 4; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255; } }
   return im;

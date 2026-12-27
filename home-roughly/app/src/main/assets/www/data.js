@@ -93,7 +93,7 @@ const RIDERS = {
 const FAVORS = {
   pickle: [
     { good: 'salt', n: 3, pay: 40, ask: 'Brine is mostly salt, and I am mostly out. Three sacks?', thanks: 'The cucumbers thank you. Quietly.' },
-    { good: 'syrup', n: 3, pay: 60, ask: 'I want to try a sweet pickle. Do not tell the harbour.', thanks: 'It is awful. I have sold nine.' },
+    { good: 'syrup', n: 3, pay: 60, ask: 'I want to try a sweet pickle. Do not tell the harbor.', thanks: 'It is awful. I have sold nine.' },
     { good: 'bulbs', n: 4, pay: 110, ask: 'The lighthouse is dim. Pink would be fine. Pink would be great.', thanks: 'Ships are arriving just to look at it.' }],
   dust: [
     { good: 'pickles', n: 3, pay: 45, ask: 'Nothing here crunches except the road. Bring me three jars.', thanks: 'That is the loudest lunch I have had in years.' },
@@ -124,7 +124,7 @@ const STORIES = [
   'Stopped to let forty ducks cross. Then the forty-first.', 'Ate a sandwich at a lookout with nothing to look at. Lovely.',
   'A drawer opened by itself on a bend and has seemed proud since.', 'Followed a sign for "World Famous". It did not say what.',
   'Swapped directions with a cyclist. Neither of us was lost.', 'The kettle boiled just as the sun came round the hill.',
-  'Slept in a lay-by that turned out to be somebody\'s favourite.', 'Found a map of here, drawn by someone who had not been.',
+  'Slept in a lay-by that turned out to be somebody\'s favorite.', 'Found a map of here, drawn by someone who had not been.',
 ];
 const PAINTS = [['Butter', '#f0d48a', '#c9563c'], ['Sea glass', '#9fd0c0', '#2f6f7a'], ['Brick', '#c96a4f', '#f0dcb0'], ['Plum', '#8d6b9e', '#f2b632']];
 const WALLS = [['Pine', '#c89a68', '#b98a59'], ['Mint', '#a9cbb4', '#9bbfa7'], ['Rose', '#d9a5a0', '#cd9792'], ['Midnight', '#4c5480', '#434b75']];

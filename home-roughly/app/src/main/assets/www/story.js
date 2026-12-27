@@ -6,9 +6,9 @@ const PEOPLE = {
     ['joke', 'I dropped a jar on my foot. The jar is fine. The jar is always fine.', 'Ha! I will tell the jar you asked.'], ['listen', 'It gets quiet when the boats go out. I used to like that more.', 'Thanks. Most people start talking about boats.'],
     ['ask', 'That van of yours. I have seen it before. Anyway! Pickles.', 'You noticed that, did you. Fine. It used to stop here every Thursday.'], ['share', 'What does a person even eat, living on wheels?', 'Soup from a mug! At a red light! Remarkable.']],
     tells: ['Your van was the post van. Tam drove it. Best parker I ever saw.', 'I knew about the letters. I hoped somebody would find them. I did not hope loudly enough.', 'I kept a jar for Tam on the shelf for nine years. You may as well open it with us.'] },
-  tilly: { name: 'Tilly', town: 'pickle', job: 'harbour painter', runs: 'decor', look: { hair: '#cf6a3c', shirt: '#e9e3d2', hat: null, long: 1, scarf: '#cf5743' }, talks: [
-    ['share', 'Is the sea the same colour in the places you have been?', 'Green at the edges. Yes. I can use that.'], ['joke', 'A gull bought a painting. Well. Took a painting.', 'I am putting that in the brochure.'],
-    ['listen', 'I have painted this harbour ninety times and it has not once been right.', 'Maybe ninety-one is just for me, then.'], ['ask', 'There is one canvas I keep facing the wall.', 'All right. It is a portrait. The nose got away from me.']],
+  tilly: { name: 'Tilly', town: 'pickle', job: 'harbor painter', runs: 'decor', look: { hair: '#cf6a3c', shirt: '#e9e3d2', hat: null, long: 1, scarf: '#cf5743' }, talks: [
+    ['share', 'Is the sea the same color in the places you have been?', 'Green at the edges. Yes. I can use that.'], ['joke', 'A gull bought a painting. Well. Took a painting.', 'I am putting that in the brochure.'],
+    ['listen', 'I have painted this harbor ninety times and it has not once been right.', 'Maybe ninety-one is just for me, then.'], ['ask', 'There is one canvas I keep facing the wall.', 'All right. It is a portrait. The nose got away from me.']],
     tells: ['I mix fog from three whites and one bad mood.', 'I applied to a gallery in the city. I have not opened the reply.', 'I opened it! They want six. I am painting your van for one of them.'] },
   odell: { name: 'Odell', town: 'dust', job: 'sign fixer', runs: 'market', look: { hair: '#3a2620', shirt: '#c9563c', hat: '#a9825a', skin: '#b97a56' }, talks: [
     ['joke', 'Fixed the OPEN sign. Now the shop feels it has to be.', 'See, you understand signs.'], ['listen', 'My sister moved to the coast. She took the good radio.', 'It was never about the radio, was it.'],
@@ -31,7 +31,7 @@ const PEOPLE = {
     ['listen', 'You hear a lot, up here. People only say true things in warm water.', 'And nobody asks the bath keeper. Until you. Thank you.'], ['share', 'How is it, sleeping somewhere new each night?', 'Same pillow, different birds. I am going to say that to guests.']],
     tells: ['I have pruned fingers. Professionally.', 'Tam sat in bath four the last night and said nothing at all. I should have asked.', 'I have opened bath four. There is a sign. It says Reserved for Vans.'] },
   pia: { name: 'Pia', town: 'fizz', job: 'soda inventor', runs: 'decor', look: { hair: '#5fc4c8', shirt: '#ef7fa3', hat: null, long: 1, glasses: 1 }, talks: [
-    ['share', 'Quick! A flavour from your childhood! Do not think!', 'Orange peel and car seats. That is horrible. I am making it.'], ['joke', 'Batch nine escaped. If you see it, act flat.', 'You are banned. You are my favourite.'],
+    ['share', 'Quick! A flavour from your childhood! Do not think!', 'Orange peel and car seats. That is horrible. I am making it.'], ['joke', 'Batch nine escaped. If you see it, act flat.', 'You are banned. You are my favorite.'],
     ['listen', 'My parents wanted a dentist. I make the opposite of a dentist.', 'I think I needed someone to just hear that one.'], ['ask', 'There is a bottle on the top shelf with no label.', 'It tastes like snow. I made it for the opening day of a shop I never opened.']],
     tells: ['Bubbles are just air with ambition.', 'I looked at a shopfront in Dustwell. I looked at it for an hour.', 'I signed the lease! The first bottle has your van on the label.'] },
   tam: { name: 'Tam', town: 'far', job: 'star keeper', runs: 'market', look: { hair: '#b9b4c8', shirt: '#4c5480', hat: '#6d5a9e', scarf: '#e9c46a' }, talks: [
@@ -46,7 +46,7 @@ const PEOPLE = {
 const FRIEND_AT = [12, 30, 56], FRIEND_GIFT = [15, 40, 90];
 
 const PETS = {
-  mochi: { name: 'Biscuit', kind: 'cat', town: 'pickle', coat: ['#e39a4f', '#f6d3a0'], cozy: 5, about: 'Harbour cat. Has opinions about fish and shares them at dawn.' },
+  mochi: { name: 'Biscuit', kind: 'cat', town: 'pickle', coat: ['#e39a4f', '#f6d3a0'], cozy: 5, about: 'Harbor cat. Has opinions about fish and shares them at dawn.' },
   soot: { name: 'Soot', kind: 'cat', town: 'maple', coat: ['#4a4658', '#8b86a0'], cozy: 9, about: 'Found in a chimney. Prefers to be thought of as furniture.' },
   pepper: { name: 'Marble', kind: 'cat', town: 'far', coat: ['#cfcbd8', '#8f8ba3'], cozy: 14, about: 'Observatory cat. Has knocked over three planets.' },
   dune: { name: 'Dune', kind: 'dog', town: 'dust', coat: ['#d9a566', '#f3dcb0'], cozy: 7, about: 'Chases tumbleweeds. Has caught one. Was not ready for that.' },
@@ -62,7 +62,7 @@ const UPGRADES = {
 // Main story. `goal` is checked against the save; `end` is what you read when you finish it.
 const QUESTS = [
   { ch: 'The glovebox', t: 'Make it yours', goal: ['placed', 6], coins: 20, why: 'The old motorhome came cheap and smells of stamps. Put the armchair somewhere nice.', at: 'In the van, decor box', end: 'Pushing the armchair in, you knock the glovebox. It drops open. Inside: five sealed letters, one for each town on a hand-drawn map. None of them were ever delivered.' },
-  { ch: 'The glovebox', t: 'Ask around the harbour', goal: ['friend', 'marn', 1], coins: 25, why: 'Somebody in Pickle Bay must know whose van this was. Get talking to Marn.', at: 'Pickle Bay, talk to Marn', end: '"Tam\'s van," says Marn. "Carried the post for twenty years. One autumn the van was for sale and Tam was gone." Marn looks at the letters for a while. "Well. You have wheels."' },
+  { ch: 'The glovebox', t: 'Ask around the harbor', goal: ['friend', 'marn', 1], coins: 25, why: 'Somebody in Pickle Bay must know whose van this was. Get talking to Marn.', at: 'Pickle Bay, talk to Marn', end: '"Tam\'s van," says Marn. "Carried the post for twenty years. One autumn the van was for sale and Tam was gone." Marn looks at the letters for a while. "Well. You have wheels."' },
   { ch: 'Letter one', t: 'The road to Dustwell', goal: ['visit', 'dust'], coins: 20, why: 'The first envelope says Odell, Dustwell, by the big sign.', at: 'Drive to Dustwell', end: 'There is no big sign. There are eleven small ones, and a person up a ladder who sees the van and nearly comes off it.' },
   { ch: 'Letter one', t: 'Odell does not open post', goal: ['favors', 'dust', 1], coins: 30, why: 'Odell will not take the letter. Doing Odell a favor might help.', at: 'Dustwell, favor for Odell', end: 'Odell eats a pickle and looks at the envelope. "Leave it on the bench," says Odell. "I am not promising anything."' },
   { ch: 'Letter one', t: 'By the big sign', goal: ['friend', 'odell', 1], coins: 40, why: 'Give it time. Talk to Odell when you pass through.', at: 'Dustwell, talk to Odell', letter: 'Odell. I said I would be back to help with the second word. I drove past twice and saw your light on and kept going. That was not about you. Keep the ladder steady. Tam.', end: 'Odell reads it twice, then climbs the ladder and turns on every sign in town.' },

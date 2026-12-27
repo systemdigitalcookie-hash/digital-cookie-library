@@ -3,7 +3,7 @@
 const EP = {
   gull: { town: 'pickle', title: 'The honourable gull', who: { name: 'Wim', job: 'town clerk', look: { hair: '#6a6478', shirt: '#33446a', hat: null, scarf: '#e9e3d2' } }, nodes: {
     start: { say: 'Thank goodness, an outsider. A gull landed on the ballot box and now, legally, it is ahead by nine votes.', opts: [['Has the gull made any promises?', 'promise'], ['Count them again', 'count'], { t: 'Offer the gull a pickle', to: 'bribe', cost: { pickles: 1 } }] },
-    promise: { say: 'It screamed at the harbour tax for an hour. Honestly, it polled very well after that.', opts: [['Then let it serve', 'mayor'], ['Count the votes again', 'count']] },
+    promise: { say: 'It screamed at the harbor tax for an hour. Honestly, it polled very well after that.', opts: [['Then let it serve', 'mayor'], ['Count the votes again', 'count']] },
     count: { say: 'Fine. You count, I will hold the lid. It bites when it is losing.', opts: [{ t: 'Count quickly', to: 'recount', fail: 'mayor' }] },
     mayor: { say: 'So be it. All rise for Mayor Gull. No, do not rise with chips in your hand. Too late.', end: { news: 'GULL SWORN IN. First act: chips now a public right.', gossip: 'You are the one who got the gull elected. I voted gull.', coins: 20, friend: 'marn' } },
     recount: { say: 'Nine votes, all of them feathers. The old mayor stays. He is hiding, but he stays.', end: { news: 'RECOUNT SHOCK: nine ballots were feathers.', gossip: 'You counted those votes in one go. The gull holds grudges, mind.', coins: 30 } },
@@ -31,7 +31,7 @@ const EP = {
     plug: { say: 'You did it. It is dark. And yet, very faintly, look: RUDE.', end: { news: 'SIGN UNPLUGGED, REMAINS SARCASTIC.', gossip: 'It still flickers when you walk past. I would apologise.', coins: 28 } },
     zap: { say: 'Your hair! It suits you. The sign says HA. Then it says SORRY. Then it says HA.', end: { news: 'VISITOR BRIEFLY VERY WELL LIT.', gossip: 'You were glowing for an hour. We read by you.', coins: 18 } } } },
   duel: { town: 'dust', title: 'Duel at half past noon', who: { name: 'Dorrit', job: 'duelist', look: { hair: '#a8482a', shirt: '#4a3a52', hat: '#33264f' } }, nodes: {
-    start: { say: 'You. Van person. I am duelling my neighbour and I need a second. The weapon is compliments. First to blush loses.', opts: [['I am ready', 'round'], ['Could you just talk?', 'talk'], { t: 'Wave a white towel', to: 'towel', cost: { towels: 1 } }] },
+    start: { say: 'You. Van person. I am dueling my neighbor and I need a second. The weapon is compliments. First to blush loses.', opts: [['I am ready', 'round'], ['Could you just talk?', 'talk'], { t: 'Wave a white towel', to: 'towel', cost: { towels: 1 } }] },
     round: { say: 'He opened with "you have always kept a tidy fence". It hit me right here. Quick, what do I say back?', opts: [{ t: 'Your laugh fixes the whole street', to: 'win', fail: 'draw' }, { t: 'Your chilli once made me cry, warmly', to: 'win', fail: 'draw' }] },
     talk: { say: 'Talk. As in, words, without winning? ...I do not know how that one starts.', opts: [['Start with his name', 'talked']] },
     talked: { say: 'I said "Gus". He said "Dorrit". Then we stood there like two gates. It was wonderful. We are having soup.', end: { news: 'DUEL CANCELLED DUE TO SOUP.', gossip: 'Those two have not stopped talking since. We miss the quiet a little.', coins: 22, friend: 'rue' } },
