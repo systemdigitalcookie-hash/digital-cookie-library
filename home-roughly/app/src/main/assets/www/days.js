@@ -2,7 +2,7 @@
 const PARTS = ['Morning', 'Afternoon', 'Evening', 'Night'], PART_HOUR = [7.2, 13, 18.6, 22];
 const VT = () => S.trips + Math.floor(S.clock / 4); // changes with every day and every trip: "once per visit" things check it
 const today = () => Math.floor(S.clock / 4) + 1, part = () => S.clock % 4;
-const clockHour = () => PART_HOUR[typeof S == 'undefined' ? 1 : S.office != null ? 1 : S.trip?.route == 'long' && tripNow()[0] > .3 ? 3 : part()];
+const clockHour = () => typeof S != 'undefined' && S.trip?.sea ? Math.min(23, 18.6 + (Date.now() - (S.trip.sea.t0 ||= Date.now())) / 25000) : PART_HOUR[typeof S == 'undefined' ? 1 : S.office != null ? 1 : S.trip?.route == 'long' && tripNow()[0] > .3 ? 3 : part()];
 const familySize = () => (S.partner ? 1 : 0) + S.kids.filter(k => !k.grown).length, living = () => 12 + level().n * 2 + familySize() * 6;
 function advance(n) { while (n-- > 0) { const next = part() == 3; S.clock++; if (next) newDay(); } }
 function newDay() { // bills, a fresh town, and whatever life has ready

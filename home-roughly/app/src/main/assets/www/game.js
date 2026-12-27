@@ -87,7 +87,7 @@ const no = m => { Sound.fx('no'); toast(m); };
 /* ---------- canvas ---------- */
 const cv = $('#scene'); let W = 200, H = 150, SC = 2, world;
 const decorIcon = (id, max = 60) => { const d = DECOR[id], s = Math.min(2, max / (d.w * C), max / (d.h * C)); return `<img class="px" alt="" src="${url('d' + id, () => { const c = decorSprite(id, 30, '#8fc3d6')[0]; return paintOn(canvas(d.w * C + 2, d.h * C + 1), () => ctx.drawImage(c, -2, -3)); })}" width="${Math.round((d.w * C + 2) * s)}" height="${Math.round((d.h * C + 1) * s)}">`; };
-let FG = 0, big = null; const roomy = () => tab == 'town' && !place && !S.trip && S.office == null;
+let FG = 0, big = null; const roomy = () => tab == 'town' && !place && (!S.trip || !!S.trip.sea) && S.office == null;
 function resize() { // three layouts: phone, wide (unfolded or tablet) and side (wide, turned sideways)
   const dpr = window.devicePixelRatio || 1, B = document.body, wide = Math.min(innerWidth, innerHeight) >= 540, side = wide && innerWidth > innerHeight * 1.05; big = roomy(); FG = 0;
   B.classList.toggle('wide', wide); B.classList.toggle('side', side && !big); B.classList.toggle('full', wide && big);
@@ -122,7 +122,7 @@ function smoke(reg, tx, gy) { const s = SMOKE[reg]; if (s) for (let i = 0; i < 5
 const townsfolk = () => Object.keys(PEOPLE).filter((k, i) => PEOPLE[k].town == S.at && k !== S.partner && !(PEOPLE[k].love && EP[epHere()]?.love == k) && (S.tut >= 9 || !PEOPLE[k].love));
 function spots() { // tappable things in the scene, as real buttons over the canvas
   if (S.office != null) return tab == 'town' ? officeSpots() : '';
-  if (tab == 'drive') return abroad ? worldSpots() : mapSpots(); if (tab == 'home') return edit || cook || tv ? '' : homeSpots(); if (tab == 'town' && SHOPS[place]) return shopSpots(place); if (place || tab == 'journal') return ''; if (!S.trip) return streetSpots(); const x = Math.floor(W / 2) - (S.trip ? 54 : 48), y = FEET(), top = S.up.loft ? 66 : 50;
+  if (tab == 'drive') return abroad ? worldSpots() : mapSpots(); if (tab == 'home') return edit || cook || tv ? '' : homeSpots(); if (tab == 'town' && SHOPS[place]) return shopSpots(place); if (place || tab == 'journal') return ''; if (!S.trip) return streetSpots(); if (atSea()) return ferrySpots(); const x = Math.floor(W / 2) - (S.trip ? 54 : 48), y = FEET(), top = S.up.loft ? 66 : 50;
   const at = (a, b, w, h, act, v, tag, cls = '') => `<button class="spot ${cls}" data-do="${act}" data-v="${v}" style="left:${a / W * 100}%;top:${b / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%"><span>${tag}</span></button>`;
   let h = at(x, y - top, 106, top, 'home', '', S.trip ? 'Go inside' : 'Home', 'van'); return h;
 }
@@ -172,7 +172,7 @@ cv.onpointerdown = e => { if (tab == 'town' && STAGE[place]) { if (STAGE[place].
   if (S.office != null) return;
   if (place == 'fish') return; if (place == 'talk' || place == 'ep') { DO.vnNext(); return draw(); } if (place == 'camera') return camDown(e);
   if (tab == 'town' && place) { const [x, y] = canvasAt(e); return place == 'gig' ? gigTap(x, y) : shopWalk(x - 6); }
-  if (tab == 'town' && !place && !S.trip) { const b = cv.getBoundingClientRect(); return walkTo((e.clientX - b.left) / b.width * W + cam - 6, (e.clientY - b.top) / b.height * H); }
+  if (tab == 'town' && !place && atSea()) return seaWalk(canvasAt(e)[0] + seaYou().cam - 6); if (tab == 'town' && !place && !S.trip) { const b = cv.getBoundingClientRect(); return walkTo((e.clientX - b.left) / b.width * W + cam - 6, (e.clientY - b.top) / b.height * H); }
   if (tab != 'home' || cook || tv) return; const [x, y] = cell(e); let hit = -1;
   const pt = sel < 0 && S.pets.find(k => { const a = petWalk[k]; return a && x * C > a.x - 3 && x * C < a.x + 23 && y * C > a.y - 21 && y * C < a.y + 3; });
   if (pt) { petWalk[pt].hop = 40; petWalk[pt].wait = 120; Sound.fx('happy'); if (S.petted[pt] !== VT()) { S.petted[pt] = VT(); S.bond[pt] = (S.bond[pt] || 0) + 1; toast(S.bond[pt] == 5 ? `${PETS[pt].name} has decided you are family.` : `${PETS[pt].name} leans into it.`); save(); } return draw(); }
@@ -234,7 +234,7 @@ const VIEW = {
   },
   town() {
     if (S.office != null) return officePanel(); if (place) return STAGE[place] ? STAGE[place].panel() : (SHOPS[place] ? jobCard(place) : '') + PLACE[place]();
-    if (S.trip) return `<canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b></p>${riderCard()}${parcelCard()}`;
+    if (atSea()) return ferryPanel(); if (S.trip) return `<canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b></p>${riderCard()}${parcelCard()}`;
     return `${wantsCard()}`;
   },
   journal: () => phoneView(),
@@ -246,9 +246,9 @@ function postcard(c) { paintOn(c, () => { const i = +c.dataset.card, q = POSTCAR
 function drawRoute() { const c = $('#route'); if (!c || !S.trip) return; const [p] = tripNow(), Y = x => 21 + Math.sin(x / 176 * 9.4) * 7; paintOn(c, () => { ctx.clearRect(0, 0, 176, 38); const wet1 = S.trip.route == 'ferry'; R(wet1 ? '#6fb0c8' : '#cfe0b8', 0, 0, 176, 38); for (let i = 0; i < 24; i++) R(wet1 ? '#8fc6d8' : '#b9cf9f', hash(i) * 172, hash(i + 5) * 36, 4, 2); for (let x = 14; x < 162; x++) { if (!wet1) R('#6a6478', x, Y(x) - 2, 1, 5); if (x % 6 < 3) R(x / 176 < p ? '#f2b632' : '#d9d4e0', x, Y(x)); } [[8, S.trip.from], [160, S.trip.to]].forEach(([x], i) => blit(sprite('pin' + i, 13, 17, () => { rbox(i ? '#cf5743' : '#1d6349', 0, 0, 12, 12, 3); R(INK, 4, 11, 4, 3); R(INK, 5, 14, 2, 2); R('#fff', 4, 4, 4, 4); }), x - 4, Y(x + 4) - 15)); const x = 16 + Math.min(1, Math.max(0, p)) * 136, m = PAINTS[S.paint]; blit(wet1 ? boat() : sprite('mini' + S.paint, 21, 14, () => miniVan(m)), x - 9, Y(x) - 11 - T % 20 / 14); }); }
 function draw() {
   { const on = tab == 'journal', was = document.body.classList.contains('onphone'); document.body.classList.toggle('onphone', on); if (big !== roomy() || was && !on) resize(); }
-  if (S.tut >= 9 && roomy() && questReady() && S.told !== here() + lineAt()) { S.told = here() + lineAt(); toast('Something has arrived in the mailbox by your van.'); }
+  if (S.tut >= 9 && roomy() && !S.trip && questReady() && S.told !== here() + lineAt()) { S.told = here() + lineAt(); toast('Something has arrived in the mailbox by your van.'); }
   const tr = S.trip, sub = tab != 'town' || place; $('#place').textContent = tab == 'home' ? cook ? 'Kitchen' : tv ? 'Television' : edit ? 'Decorate' : 'Your van' : tab == 'journal' ? seg == 'home' ? 'Your phone' : APPS.find(a => a[0] == seg)[1] : place == 'camera' ? 'Camera' : S.office != null ? 'The office' : tab == 'drive' ? 'Where to?' : place == 'talk' ? PEOPLE[talk.id].name : place == 'gig' ? gig.title : place == 'fish' ? 'Fishing' : place == 'ep' ? EP[ep.id].who.name : place ? STAGE[place]?.title() || SHOPS[place] : tr ? `To ${TOWNS[tr.to].name}` : TOWNS[S.at].name;
-  $('#when').textContent = S.office != null ? 'Day 2,190 of the job' : sub ? dateName() : `${dateName()}, ${PARTS[part()].toLowerCase()}`; $('#coins').textContent = S.coins; $('#book').innerHTML = ico('phone', 34); $('#book').style.visibility = tab == 'journal' || S.office != null || place == 'camera' ? 'hidden' : ''; $('#back').hidden = !sub; $('#spots').innerHTML = spots();
+  $('#when').textContent = S.office != null ? 'Day 2,190 of the job' : sub ? dateName() : atSea() ? `${dateName()}, on the water` : `${dateName()}, ${PARTS[part()].toLowerCase()}`; $('#coins').textContent = S.coins; $('#book').innerHTML = ico('phone', 34); $('#book').style.visibility = tab == 'journal' || S.office != null || place == 'camera' ? 'hidden' : ''; $('#back').hidden = !sub; $('#spots').innerHTML = spots();
   const m = $('#panel'), y = m.scrollTop, x = $('.tray')?.scrollLeft || 0; m.innerHTML = VIEW[tab](); m.scrollTop = y; if ($('.tray')) $('.tray').scrollLeft = x;
   document.querySelectorAll('[data-card]').forEach(postcard); progress(); if (window.guideReady) coach();
 }
@@ -258,7 +258,7 @@ let tt; const toast = m => { $('#toast').textContent = m; $('#toast').classList.
 const recolor = (key, own, i) => { if (!S[own].includes(i)) { if (S.coins < LOOK_PRICE) return no(`That costs ${LOOK_PRICE} coins.`); S.coins -= LOOK_PRICE; S[own].push(i); } S[key] = i; Sound.fx('place'); };
 const top0 = () => setTimeout(() => { $('#panel').scrollTop = 0; });
 const DO = {
-  ...GIG_DO, ...EP_DO, ...STREET_DO, ...DAY_DO, ...HEART_DO, ...COZY_DO, ...BOOK_DO, ...SCENE_DO, ...PHONE_DO, ...SEA_DO, ...CARD_DO, ...PC_DO, ...HATCH_DO,
+  ...GIG_DO, ...EP_DO, ...STREET_DO, ...DAY_DO, ...HEART_DO, ...COZY_DO, ...BOOK_DO, ...SCENE_DO, ...PHONE_DO, ...SEA_DO, ...CARD_DO, ...PC_DO, ...HATCH_DO, ...FERRY_DO,
   route: v => { routeId = v; }, seg: v => { seg = v; who = null; top0(); }, go: v => { const [t, q] = v.split(':'); if (S.open.includes(t) && t != S.at && !S.trip) { sel = -1; routeId = q; tab = 'town'; depart(t); top0(); } }, pick: t => { if (t == S.at) return toast('You are parked here.'); if (!S.open.includes(t)) return no('Follow the letters to open this road.'); dest = t; Sound.fx('lift'); top0(); }, home: () => { const f = () => { tab = 'home'; edit = false; cook = tv = doing = null; inn.x = inn.tx = 98; inn.deck = inn.td = inn.climb = 0; inn.then = null; sel = -1; }; S.trip ? (f(), top0()) : walkTo(70, FEET() + 5, reach(f)); },
   enter: k => { const i = shopsHere().indexOf(k); walkTo(SHOPX + i * SHOPW + { market: 38, decor: 39, garage: 38, shelter: 29 }[k] - 4, GY() + 14, reach(() => { place = k; inShop.x = -10; inShop.tx = 22; inShop.then = null; })); }, hello: i => { const f = strangers()[i], has = collector(i); walkTo(f.x + (you.x < f.x ? -16 : 16), GY() + 18 + f.i * 9, () => { you.flip = you.x > f.x; f.flip = you.x < f.x; { const g = gossip(); say(g.length && Math.random() < .45 ? pick(g) : pick(CHAT[S.at]), f); } if (has) { bubble = null; meetCards(i); Sound.fx('tap'); return; } f.met !== VT() && feed('social', 8); f.met = VT(); did('hello'); Sound.fx('tap'); }); },
   use: i => useItem(+i), decorate: () => { edit = true; doing = null; bubble = null; top0(); }, cookStart: k => { startCook(k); top0(); }, cookTap, cookEnd: () => { cook = null; top0(); }, channel: () => { tv = { ch: (tv.ch + 1) % SHOWS.length, fuzz: T + 9 }; feed('fun', 8); }, tvOff: () => { tv = null; }, journal: () => { tab = 'journal'; seg = 'home'; who = null; shot = null; place = talk = null; sel = -1; top0(); }, back: () => { onBack(); top0(); }, place: v => { edit = true; place2(+v); }, stow, unsel: () => { sel = -1; }, leave: () => { ep = null; place = null; talk = null; top0(); },

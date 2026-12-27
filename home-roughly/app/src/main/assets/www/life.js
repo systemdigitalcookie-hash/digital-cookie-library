@@ -44,7 +44,7 @@ function street() {
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
     locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
-    strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'pim' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
+    strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'zeb' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
     if (S.sur) items.push(surpriseItem(gy, c));
     items.push([you.y, () => person(you.x - c, you.y, YOU, T + 20, you.moving, you.flip)]); items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); passersby(c, gy); chatterBubble(c);
@@ -60,7 +60,7 @@ function streetSpots() {
   h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
-  const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
+  const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); if (tab != 'town' || place || !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
   if (onStreet) strangers().forEach(q => { const e = box.querySelector(`[data-folk="${q.i}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; }); if (onStreet) locals().forEach(q => { const e = box.querySelector(`[data-npc="${q.k}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; });
   const b = $('#say'); if (bubble && T > bubble.until) bubble = null; const at = bubble && (bubble.who?.sx != null ? SHOPS[place] ? [bubble.who.sx, bubble.who.sy] : null : onStreet && bubble.who !== inn ? [(bubble.who.x ?? you.x) + 6 - cam, GY() - 18] : tab == 'home' && !edit && !cook && !tv && bubble.who === inn ? [room().x + inn.x + 6, inn.sy - 30] : null);
   b.hidden = !at; if (at) { const w = cv.getBoundingClientRect().width; b.style.left = Math.max(100, Math.min(w - 100, at[0] * s)) + 'px'; b.style.top = Math.max(56, at[1] * s) + 'px'; }
