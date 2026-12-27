@@ -84,9 +84,14 @@ const no = m => { Sound.fx('no'); toast(m); };
 const cv = $('#scene'); let W = 200, H = 150, SC = 2, world;
 const decorIcon = (id, max = 60) => { const d = DECOR[id], s = Math.min(2, max / (d.w * C), max / (d.h * C)); return `<img class="px" alt="" src="${url('d' + id, () => { const c = decorSprite(id, 30, '#8fc3d6')[0]; return paintOn(canvas(d.w * C + 2, d.h * C + 1), () => ctx.drawImage(c, -2, -3)); })}" width="${Math.round((d.w * C + 2) * s)}" height="${Math.round((d.h * C + 1) * s)}">`; };
 let FG = 0, big = null; const roomy = () => tab == 'town' && !place && !S.trip && S.office == null;
-function resize() {
-  const w = document.body.clientWidth, dpr = window.devicePixelRatio || 1; SC = Math.max(1, Math.floor(w * dpr / 184)); W = Math.ceil(w * dpr / SC);
-  H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); const spare = roomy() ? Math.max(0, Math.min(100, Math.floor(innerHeight * dpr * .6 / SC) - H)) : 0; FG = Math.floor(Math.min(44, spare * .5)); H += spare; big = roomy(); cv.width = W; cv.height = H; cv.style.width = W * SC / dpr + 'px'; cv.style.height = H * SC / dpr + 'px'; ctx = cv.getContext('2d'); world = canvas(W, H);
+function resize() { // three layouts: phone, wide (unfolded or tablet) and side (wide, turned sideways)
+  const dpr = window.devicePixelRatio || 1, B = document.body, wide = Math.min(innerWidth, innerHeight) >= 540, side = wide && innerWidth > innerHeight * 1.05; big = roomy(); FG = 0;
+  B.classList.toggle('wide', wide); B.classList.toggle('side', side && !big); B.classList.toggle('full', wide && big);
+  const st = $('#stage'), w = wide ? st.clientWidth : B.clientWidth; SC = Math.max(1, Math.floor(w * dpr / (wide && !(side && !big) ? 222 : 184))); W = Math.ceil(w * dpr / SC);
+  if (wide && big) { H = Math.max(128, Math.ceil(st.clientHeight * dpr / SC)); FG = Math.max(0, Math.min(44, Math.floor((H - 128) * .5))); }
+  else if (side) { H = Math.max(128, Math.ceil((innerHeight - st.offsetTop) * dpr / SC)); FG = Math.max(0, Math.min(60, Math.floor((H - 150) * .5))); }
+  else { H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); const spare = big ? Math.max(0, Math.min(100, Math.floor(innerHeight * dpr * .6 / SC) - H)) : 0; FG = Math.floor(Math.min(44, spare * .5)); H += spare; }
+  cv.width = W; cv.height = H; [cv, $('#spots')].forEach(e => { e.style.width = W * SC / dpr + 'px'; e.style.height = H * SC / dpr + 'px'; }); ctx = cv.getContext('2d'); world = canvas(W, H);
 }
 const GY = () => H - 44 - FG, FEET = () => H - 14 - FG;
 const room = () => { const rh = rows() * C; return { x: Math.floor((W - 182) / 2) + 4, y: Math.max(8, GY() - rh + 3), rh }; };

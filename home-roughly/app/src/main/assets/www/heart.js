@@ -13,7 +13,7 @@ const OFFICE = [
 ];
 let form = -1;
 function officeScene() {
-  const fl = H - 40; ctx.drawImage(cached(`office${W}${H}`, W, H, () => {
+  const fl = H - 40 - FG; ctx.drawImage(cached(`office${W}${H}`, W, H, () => {
     R('#8a93a3', 0, 0, W, fl); for (let x = 0; x < W; x += 24) R('#828b9c', x, 0, 1, fl); R('#a7aebb', 0, 0, W, 9); for (let x = 12; x < W; x += 58) { R('#e9eef2', x, 3, 34, 3); } R('#6b7386', 0, fl - 3, W, 3); R('#767f92', 0, fl, W, H - fl); for (let i = 0; i < 90; i++) R(i % 2 ? '#6e778a' : '#7f889a', hash(i) * W, fl + hash(i + 3) * 40, 3, 1);
     box('#dfe4e8', 12, 22, 50, 40); R('#5a6a80', 15, 25, 44, 34); for (let i = 0; i < 5; i++) R('#4c5a70', 17 + i * 9, 40 + hash(i) * 8, 7, 20); R('#dfe4e8', 36, 24, 2, 36); R('#c4cad2', 9, 62, 56, 3); rbox('#f3efe2', 40, 58, 15, 5, 1); R('#8d8a98', 42, 60, 10, 1);
     rbox('#e9eef2', 88, 17, 15, 15, 5); box('#6a5648', W - 44, 28, 32, fl - 28); R('#7d6757', W - 41, 32, 26, 20); R('#f3e8cf', W - 38, 38, 20, 6); R('#6a5648', W - 35, 40, 14, 1); R('#f2b632', W - 17, fl - 24, 3, 3);
@@ -24,7 +24,7 @@ function officeScene() {
   person(80, fl + 6, DANA, T + 30, false, false); desk(76, fl + 13, 2); const gone = S.office == 3; person(gone ? W - 62 : 34, fl + 14, CLERK, T, false, false); desk(28, fl + 26, S.office == 0 ? 3 - Math.max(0, form) : 0);
   if (S.office == 3) person(W - 34, fl + 2, BOSS, T, false, true); R('rgba(40,48,72,.16)', 0, 0, W, H);
 }
-const officeSpots = () => { const fl = H - 40, a = OFFICE[S.office].at, h = k => a == k && form < 0 ? 'hint' : ''; return spotAt(26, fl - 16, 46, 44, 'work', 'desk', a == 'desk' && form < 0 ? 'Your desk' : '', h('desk')) + spotAt(76, fl - 28, 42, 40, 'work', 'dana', a == 'dana' ? 'Dana' : '', h('dana')) + spotAt(10, 20, 54, 46, 'work', 'window', a == 'window' ? 'Window' : '', h('window') + ' low') + spotAt(W - 46, 28, 36, fl - 22, 'work', 'boss', a == 'boss' ? 'Mr Crane' : '', h('boss') + ' low'); };
+const officeSpots = () => { const fl = H - 40 - FG, a = OFFICE[S.office].at, h = k => a == k && form < 0 ? 'hint' : ''; return spotAt(26, fl - 16, 46, 44, 'work', 'desk', a == 'desk' && form < 0 ? 'Your desk' : '', h('desk')) + spotAt(76, fl - 28, 42, 40, 'work', 'dana', a == 'dana' ? 'Dana' : '', h('dana')) + spotAt(10, 20, 54, 46, 'work', 'window', a == 'window' ? 'Window' : '', h('window') + ' low') + spotAt(W - 46, 28, 36, fl - 22, 'work', 'boss', a == 'boss' ? 'Mr Crane' : '', h('boss') + ' low'); };
 const officePanel = () => { const o = OFFICE[S.office]; return form >= 0 ? `<div class="paper"><small>${FORMS[form][0]}, ${form + 1} of 3</small><b>${FORMS[form][1]}</b></div><button class="wide" data-do="stamp">Stamp it</button>` : `<h2>${o.t()}</h2><p class="tale">${o.p}</p><button class="plain sm" data-do="skipOffice">Skip to the road</button>`; };
 function quitJob() { S.office = null; place = null; S.left = today() - 1; remember('Left the job. Bought a motorhome with the savings.'); save(); draw(); }
 const nameSheet = () => sheet(`<h2>Home, Roughly</h2><p>A story about leaving a job, buying an old motorhome, and everything that happens after that.</p><p><label for="nm">What do people call you?</label></p><input id="nm" maxlength="12" value="Theo" autocomplete="off"><button data-do="begin">Begin</button>`);

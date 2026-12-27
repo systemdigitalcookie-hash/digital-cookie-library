@@ -94,3 +94,16 @@ header small{white-space:nowrap}
 #energy{position:absolute;right:6px;bottom:8px;pointer-events:none;z-index:1;width:18px;display:flex;flex-direction:column;align-items:center;background:#fff6e0;border:2px solid var(--ink);padding:0 2px 2px}#energy[hidden]{display:none}#energy b{font-size:16px;line-height:1;color:var(--ink)}#energy span{position:relative;display:block;width:100%;height:50px;background:#6a5648}#energy i{position:absolute;left:0;right:0;bottom:0;background:#6fbf4a;border-top:2px solid #b5e88a}#energy.low i{background:#e2503a;border-color:#ff9a7a}.bar.big{height:26px;margin:14px 0}.bar.big i{height:100%}
 .who{display:flex;width:100%;gap:12px;align-items:center;text-align:left;margin-top:6px;justify-content:flex-start}.who span{flex:1}.who small{display:block;line-height:1}.who .ticks{flex:none;display:flex;gap:4px}.ticks .off{opacity:.22;filter:grayscale(1)}.who .face{flex:none}.unmet{pointer-events:none;opacity:.75}.unmet .face{filter:brightness(0);opacity:.35}.legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.page{margin-top:10px;gap:14px}.notes.two{grid-template-columns:repeat(2,1fr)}
 .ledger{border:2px solid var(--ink);background:#f6efd9;padding:6px 12px;margin:10px 0}.row{display:flex;justify-content:space-between;line-height:1.25;border-bottom:1px dashed #c9b98f}.row b{color:var(--sign)}.row .neg{color:#b5402f}.row.total{border:0;font-size:24px;padding-top:3px}.soldrow{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px}.soldrow span{display:flex;align-items:center}
+
+/* unfolded phones and tablets */
+body.wide{max-width:none}
+.wide #spots{right:auto;bottom:auto}
+.full #stage{flex:1;min-height:0}
+.full #panel{flex:none;height:60px;padding:0 16px;overflow:hidden;display:flex;align-items:center;gap:22px}.full #panel h3{display:none}.full .wants{display:flex;gap:8px 28px;flex-wrap:nowrap;width:100%;justify-content:space-around;margin:0}.full .wants>div{margin:0;padding:0;white-space:nowrap}
+.wide:not(.full):not(.side) #panel{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;grid-auto-rows:max-content;align-content:start;padding:16px 20px 24px}
+.wide:not(.full):not(.side) #panel>*{grid-column:1/-1;min-width:0}.wide:not(.full):not(.side) #panel>.card:not(.quest):not(.job):not(.dest),.wide:not(.full):not(.side) #panel>.who{grid-column:auto}
+.wide #panel>button:not(.wide):not(.who):not(.road):not(.choice){justify-self:start}
+.wide #sheet{align-items:center}.wide #card{border:4px solid var(--ink);max-width:600px}
+.wide .notes:not(.two){grid-template-columns:repeat(6,1fr)}
+body.side{display:grid;grid-template-columns:60% 40%;grid-template-rows:auto minmax(0,1fr)}.side header{grid-column:1/-1}.side #stage{align-self:stretch;background:#20234a}.side #panel{border-top:0;border-left:4px solid var(--ink);min-height:0}
+.side #coach{right:40%;width:calc(60% - 16px)}.side #toast{right:calc(40% + 16px)}.side .notes:not(.two){grid-template-columns:repeat(3,1fr)}

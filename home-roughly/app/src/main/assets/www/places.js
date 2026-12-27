@@ -39,7 +39,7 @@ function pet(id, x, y, t, pose, flip) { R('rgba(28,18,48,.25)', x, y - 1, 20, 2)
 
 const SHOP_LOOK = { pickle: ['#8fbcbc', '#6f9da4'], dust: ['#e6b88a', '#cf9a70'], maple: ['#d3a673', '#bb8a5c'], fizz: ['#e8c9d0', '#d3a9b8'], far: ['#a9a3cc', '#8d86b8'] };
 function shopScene(kind, town, W, H, t) {
-  const fl = H - 34, [a, b] = kind == 'garage' ? ['#9aa0b4', '#80869c'] : SHOP_LOOK[town];
+  const fl = H - 34 - FG, [a, b] = kind == 'garage' ? ['#9aa0b4', '#80869c'] : SHOP_LOOK[town];
   ctx.drawImage(cached(`shop${kind}${town}${W}${H}${isNight()}`, W, H, () => {
     R(a, 0, 0, W, fl); for (let x = 0; x < W; x += 12) R(b, x, 0, 6, fl); for (let x = 3; x < W; x += 12) for (let y = 8; y < fl - 30; y += 14) R('rgba(255,255,255,.28)', x + (y % 28 ? 6 : 0), y, 1, 1);
     R('#7a4f38', 0, fl - 24, W, 24); R('#9c6a48', 0, fl - 24, W, 2); for (let x = 0; x < W; x += 14) { R('#63402f', x, fl - 21, 1, 21); R('#8f5e42', x + 1, fl - 21, 1, 21); } R('#4a2f2c', 0, fl - 2, W, 2);

@@ -19,7 +19,7 @@ function jobCard(k) {
 }
 
 /* ---------- being in a shop ---------- */
-const inShop = { x: 8, tx: 8, then: null, flip: false }, SFL = () => H - 34;
+const inShop = { x: 8, tx: 8, then: null, flip: false }, SFL = () => H - 34 - FG;
 const KEEPER_SAYS = {
   market: ['Everything is fresh. Apart from the pickles, which is the point.', 'Buy it here, sell it far away. That is the whole trick.', 'Do not lean on that shelf. It leans back.'],
   decor: ['If it fits through the door, it fits in a van.', 'That one? It has been watching you too.', 'Everybody buys a lamp eventually.'],

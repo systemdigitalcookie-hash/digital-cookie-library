@@ -1,6 +1,8 @@
 package com.homeroughly.app;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.webkit.WebView;
 
@@ -10,6 +12,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        turn(getResources().getConfiguration());
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -19,6 +22,11 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("file:///android_asset/www/index.html");
     }
+    /** Upright on a phone or a closed foldable; any way round on an unfolded one or a tablet. */
+    private void turn(Configuration c) {
+        setRequestedOrientation(c.smallestScreenWidthDp >= 540 ? ActivityInfo.SCREEN_ORIENTATION_FULL_USER : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+    }
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); turn(c); }
     @Override protected void onPause() { web.evaluateJavascript("window.onHide && onHide()", null); web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.onShow && onShow()", null); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
