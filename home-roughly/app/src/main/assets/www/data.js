@@ -29,6 +29,9 @@ const ROUTES = [
 // need = friendship hearts with that town's local before the shop stocks it.
 const DECOR = {
   cot: { name: 'Old camp cot', w: 5, h: 2, layer: 'floor', cozy: 1 },
+  hob: { name: 'Camp kitchen', w: 2, h: 3, layer: 'floor', cozy: 1 },
+  shower: { name: 'Tiny shower', w: 2, h: 4, layer: 'floor', cozy: 1 },
+  tv: { name: 'Little TV', w: 3, h: 2, layer: 'wall', cozy: 1 },
   lantern: { name: 'Storm lantern', w: 1, h: 2, layer: 'ceil', cozy: 1, town: 'pickle', price: 15, need: 0 },
   crate: { name: 'Fish crate', w: 2, h: 2, layer: 'floor', store: 2, town: 'pickle', price: 20, need: 0 },
   roperug: { name: 'Rope rug', w: 5, h: 1, layer: 'rug', cozy: 1, town: 'pickle', price: 18, need: 0 },

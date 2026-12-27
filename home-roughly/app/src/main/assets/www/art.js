@@ -30,7 +30,7 @@ const sprite = (key, w, h, fn) => cached(key, w, h, fn, true);
 const silhouette = (key, c) => cached('sh' + key, c.width, c.height, () => { ctx.drawImage(c, 0, 0); ctx.globalCompositeOperation = 'source-in'; R('#1c1230', 0, 0, c.width, c.height); });
 const blit = (c, x, y, flip) => { x = Math.round(x); y = Math.round(y); if (flip) { ctx.save(); ctx.translate(x + c.width, y); ctx.scale(-1, 1); ctx.drawImage(c, 0, 0); ctx.restore(); } else ctx.drawImage(c, x, y); };
 const tile = (c, off, y, W) => { off = Math.round(off) % c.width; for (let x = -off; x < W; x += c.width) ctx.drawImage(c, x, Math.round(y)); };
-const MOVES = new Set(['lantern', 'kelp', 'gull', 'radio', 'fan', 'neon', 'jukebox', 'record', 'stove', 'clock', 'moonflower', 'snowglobe', 'tub', 'starlamp', 'globe']);
+const MOVES = new Set(['hob', 'tv', 'lantern', 'kelp', 'gull', 'radio', 'fan', 'neon', 'jukebox', 'record', 'stove', 'clock', 'moonflower', 'snowglobe', 'tub', 'starlamp', 'globe']);
 function decorSprite(id, t, sk) { const d = DECOR[id], f = MOVES.has(id) ? Math.floor(t / 3) * 3 % 240 : 30, key = `${id}|${f}|${id == 'porthole' || id == 'skylight' ? sk : ''}|${id == 'moonflower' && isNight()}`; return [sprite(key, d.w * C + 6, d.h * C + 6, () => DRAW[id](3, 3, f, sk)), key]; }
 function drawDecor(id, x, y, t, sk) {
   const d = DECOR[id], [c, key] = decorSprite(id, t, sk), dy = d.layer == 'rug' ? 4 : 0;

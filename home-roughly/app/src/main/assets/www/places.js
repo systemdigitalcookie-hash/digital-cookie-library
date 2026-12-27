@@ -51,11 +51,11 @@ function shopScene(kind, town, W, H, t) {
     if (kind == 'garage') { box('#5b6078', 8, 18, 62, 34); for (let i = 0; i < 6; i++) { R(i % 2 ? '#d9dce6' : '#f2b632', 14 + i * 9, 23, 2, 14); R(i % 2 ? '#d9dce6' : '#cf5743', 12 + i * 9, 23 + (i % 3) * 5, 6, 3); } R('#cf5743', 8, fl - 32, 40, 34); [0, 1, 2, 3].forEach(i => { R('#a83f36', 9, fl - 31 + i * 8, 38, 1); R('#f3e8cf', 24, fl - 28 + i * 8, 8, 2); }); [0, 1, 2].forEach(i => { disc(INK, 62, fl - 3 - i * 9, 9); disc('#4d4a5c', 62, fl - 4 - i * 9, 7); R('#7f7c92', 57, fl - 9 - i * 9, 10, 1); }); }
     if (kind == 'shelter') { box('#f3e8cf', 10, 22, 74, 22); for (let i = 0; i < 3; i++) { const x = 26 + i * 21; disc('#cf5743', x, 36, 3); [[-4, -3], [0, -5], [4, -3]].forEach(([p, q]) => disc('#cf5743', x + p, 36 + q, 1)); } R('#6f9f6a', 4, fl + 3, W * .56, 22); R('#a9cf8f', 5, fl + 4, W * .56 - 2, 1); }
   }), 0, 0);
-  if (kind == 'shelter') { const l = Object.keys(PETS).filter(k => PETS[k].town == town && !S.pets.includes(k)); l.forEach((k, i) => pet(k, 14 + i * 34 + Math.sin(t / 50 + i) * 5, fl + 14 + i % 2 * 5, t + i * 9, i % 2 ? 'sit' : 'walk', Math.cos(t / 50 + i) < 0)); }
+  if (kind == 'shelter' && place != 'gig') { const l = Object.keys(PETS).filter(k => PETS[k].town == town && !S.pets.includes(k)); l.forEach((k, i) => pet(k, 14 + i * 34 + Math.sin(t / 50 + i) * 5, fl + 14 + i % 2 * 5, t + i * 9, i % 2 ? 'sit' : 'walk', Math.cos(t / 50 + i) < 0)); }
   const kp = keeper(kind, town); person(W - 52, fl + 6, kp, t, false, true); // shopkeeper behind the counter
   ctx.drawImage(cached('counter' + W, 74, 26, () => { rbox('#9c6a48', 2, 4, 72, 22, 1); for (let x = 8; x < 72; x += 12) box('#b07a50', x, 9, 10, 13); rbox('#d9a872', 0, 0, 74, 6, 1); }, true), W - 72, fl + 1);
   blit(sprite('till', 18, 14, () => { rbox('#4d93a0', 0, 4, 17, 10, 1); rbox('#fff3dc', 3, 0, 10, 5, 1); R('#f2b632', 3, 8, 8, 2); }), W - 26, fl - 11);
-  person(W - 98, fl + 24, YOU, t + 20); if (isNight()) R('rgba(30,18,60,.22)', 0, 0, W, H); glow(W / 2 - 10, 14, 34, '#ffd97a', .07); R(INK, W / 2 - 10, 5, 1, 8); rbox('#cf5743', W / 2 - 16, 12, 13, 5, 1); R('#ffe9a8', W / 2 - 13, 17, 7, 2);
+  shopFolk(kind); if (isNight()) R('rgba(30,18,60,.22)', 0, 0, W, H); glow(W / 2 - 10, 14, 34, '#ffd97a', .07); R(INK, W / 2 - 10, 5, 1, 8); rbox('#cf5743', W / 2 - 16, 12, 13, 5, 1); R('#ffe9a8', W / 2 - 13, 17, 7, 2);
 }
 const YOU = { hair: '#5b3a2a', shirt: '#f2b632', hat: null };
 const GROOM = { hair: '#7a5236', shirt: '#6f9f6a', hat: null, long: 1, scarf: '#fff3dc' };
