@@ -129,3 +129,4 @@ body.side{display:grid;grid-template-columns:60% 40%;grid-template-rows:auto min
 
 .wide .app i{width:67px;height:67px}
 .wide .phone{grid-column:1/-1}.wide:not(.side) .phone{height:calc(100vh - 124px)}.wide:not(.side) .apps{gap:34px 4px;margin-top:20px}.wide:not(.side) .app i{width:100px;height:100px}.wide:not(.side) .app i img{width:85px;height:85px}.wide:not(.side) .app{font-size:23px}.side .apps{grid-template-columns:repeat(3,minmax(0,1fr))}.wide .post,.wide .profile,.wide .apps{max-width:560px;width:100%;margin-left:auto;margin-right:auto}.wide .song,.wide .vn,.wide .choice{grid-column:1/-1}.wide .shoot{max-width:480px;width:100%;margin:0 auto}
+.spot.town.tag span{top:50%;transform:translate(-50%,-50%)}.spot.town.zoom{border:2px dashed #fffaf0c0;border-radius:4px}.spot.town.zoom span{top:auto;bottom:-6px}.spot.town.east span{left:auto;right:2px;top:auto;bottom:4px;transform:none}
