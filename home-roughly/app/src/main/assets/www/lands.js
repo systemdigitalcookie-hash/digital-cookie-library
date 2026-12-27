@@ -25,7 +25,8 @@ function settleLands() { // after every pack: fill in what each town pays for go
 
 /* ---------- the story you are following belongs to the country you are in ---------- */
 const lineAt = () => here() == 'us' ? S.quest : S.lines[here()] || 0, lineHere = () => LANDS[here()].line, questNow = () => lineHere()[lineAt()];
-const stepLine = () => { here() == 'us' ? S.quest++ : S.lines[here()] = lineAt() + 1; };
+// a quest that wants a photo only counts pictures taken after it was given
+const stepLine = () => { LANDS[here()].towns.forEach(t => S.shot0[t] = S.shots[t] || 0); here() == 'us' ? S.quest++ : S.lines[here()] = lineAt() + 1; };
 const garageTown = () => LANDS[here()].towns.find(t => TOWNS[t].garage && S.open.includes(t));
 
 /* ---------- conversations: SCENES[person] = { story: [4 scenes, one per heart level], small: [short daily ones] } ---------- */
