@@ -21,7 +21,13 @@ A pixel art life story about leaving a job, buying an old motorhome, and what ha
   - `land_xx.js`, `talk_xx.js`: one pair per country (`us`, `jp`, `hk`, `vn`, `my`, `sg`, `id`): towns, art, people, mysteries, quests, music and conversations
   - `scenes.js`: conversations told like a visual novel, and the mysteries
   - `phone.js`: the phone: photo channel, people, story, mysteries, glossary, trophies, music and settings
-  - `sea.js`: the world map, ferries and the bridge
+  - `sea.js`, `ferry.js`: the world map, crossings, and the ferry you can walk around
+  - `atlas.js`, `cmaps.js`: real coastlines for the world map and each country
+  - `cards.js`: Postmarks, the trading cards: packs, binder, prices and the match game
+  - `laptop.js`, `vanshop.js`: remote work and games on the laptop, and selling from the van
+  - `city.js`: the engine for one-of-a-kind shops, sights and the Guidebook
+  - `city_my.js`, `city_sg.js`, `talk_kl.js`: the rebuilt cities of Malaysia and Singapore
+  - `play1.js`, `play2.js`, `play3.js`: their mini games, one idea each
   - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
 - `app/src/main/java/` is a small wrapper that shows the game on Android.
