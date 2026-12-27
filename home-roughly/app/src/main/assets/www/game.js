@@ -1,9 +1,12 @@
 const $ = s => document.querySelector(s), KEY = 'home-roughly-1';
-const fresh = () => ({ v: 1, coins: 60, at: 'pickle', trip: null, trips: 0, goods: { herbs: 2 }, bag: ['armchair'], placed: [{ id: 'cot', x: 0, y: 6 }, { id: 'lantern', x: 8, y: 0 }, { id: 'hob', x: 14, y: 5 }, { id: 'tv', x: 11, y: 1 }, { id: 'shower', x: 18, y: 4 }], kit: true, kit2: true, needs: { food: 70, rest: 75, fun: 60, social: 50, wash: 75 }, needAt: Date.now(), wants: null, saga: {}, epAt: -1, shift: {}, shifts: {}, sur: null, deal: -1, peek: -1, meal: null, rest: -1,
+const fresh = () => ({ v: 1, coins: 120, at: 'pickle', trip: null, trips: 0, goods: { herbs: 2 }, bag: ['armchair'], placed: [{ id: 'cot', x: 0, y: 6 }, { id: 'lantern', x: 8, y: 0 }, { id: 'hob', x: 14, y: 5 }, { id: 'tv', x: 11, y: 1 }, { id: 'shower', x: 18, y: 4 }], kit: true, kit2: true, needs: { food: 70, rest: 75, fun: 60, social: 50, wash: 75 }, needAt: Date.now(), wants: null, saga: {}, epAt: -1, shift: {}, shifts: {}, sur: null, deal: -1, peek: -1, meal: null, rest: -1,
   hearts: { pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, rider: null, met: {}, offer: null, cards: [], log: [], paint: 0, wall: 0, paints: [0], walls: [0], fast: false, report: null,
-  seen: ['pickle'], open: ['pickle', 'dust', 'maple'], friends: {}, talked: {}, quest: 0, xp: 0, pets: [], bond: {}, petted: {}, up: { engine: 0, rack: 0, solar: 0, loft: 0 }, job: null, jobAt: -1, jobs: 0, rides: 0, music: true, sfx: true, tut: 0, tutSeen: false, tips: [] });
+  seen: ['pickle'], open: ['pickle', 'dust', 'maple'], friends: {}, talked: {}, quest: 0, xp: 0, pets: [], bond: {}, petted: {}, up: { engine: 0, rack: 0, solar: 0, loft: 0 }, job: null, jobAt: -1, jobs: 0, rides: 0, music: true, sfx: true, tut: 0, tutSeen: false, tips: [],
+  clock: 1, office: 0, officeYears: 0, name: '', left: 0, queue: [], broke: 0, flags: {}, roads: [], life: [], bill: null, nightAt: -1, partner: null, since: 0, wed: 0, kissed: -1, kids: [], kidWay: null });
 const valid = s => s && s.v === 1 && typeof s.coins === 'number' && TOWNS[s.at] && Array.isArray(s.placed) && Array.isArray(s.bag) && s.placed.every(p => DECOR[p.id]) && s.bag.every(i => DECOR[i]);
-function migrate(s) { if (!s.seen) { s.seen = [...new Set(['pickle', s.at, ...(s.log || []).map(l => l.to)])]; s.rides = Object.values(s.met || {}).filter(v => v == 2).length; } const o = Object.assign(fresh(), s); if (!s.kit2) o.bag.push('shower'); if (!s.kit) { o.bag.push('hob', 'tv'); if (o.quest == 0) o.goods.herbs = (o.goods.herbs || 0) + 2; } if (s.tut === undefined && (o.trips || o.quest || o.trip)) o.tut = 9; o.hearts = Object.assign({ pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, s.hearts); o.up = Object.assign(fresh().up, s.up); return o; }
+function migrate(s) { if (!s.seen) { s.seen = [...new Set(['pickle', s.at, ...(s.log || []).map(l => l.to)])]; s.rides = Object.values(s.met || {}).filter(v => v == 2).length; } const o = Object.assign(fresh(), s); if (!s.kit2) o.bag.push('shower'); if (!s.kit) { o.bag.push('hob', 'tv'); if (o.quest == 0) o.goods.herbs = (o.goods.herbs || 0) + 2; } if (s.tut === undefined && (o.trips || o.quest || o.trip)) o.tut = 9; o.hearts = Object.assign({ pickle: 0, dust: 0, maple: 0, fizz: 0, far: 0 }, s.hearts); o.up = Object.assign(fresh().up, s.up);
+  if (s.clock === undefined) { const d = o.trips || 0; Object.assign(o, { clock: d * 4 + 1, left: d, office: null, name: 'Theo', life: [{ day: d + 1, t: 'Looked in the mirror and thought: I really did leave that job.' }], talked: {}, petted: {}, wants: null, epAt: -1, rest: -1, deal: -1, jobAt: -1 }); if (o.trip) { o.trip.start = Date.now(); o.trip.end = Date.now() + 8000; } if (s.tut === undefined || o.tut >= 9) o.tut = 9; }
+  o.name = clean(o.name, ''); o.kids.forEach(k => { k.name = clean(k.name, 'Robin'); }); return o; }
 let S; try { const s = JSON.parse(localStorage.getItem(KEY)); S = valid(s) ? migrate(s) : fresh(); } catch { S = fresh(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
@@ -18,16 +21,15 @@ const goal = q => GOAL[q.goal[0]](...q.goal.slice(1)), questReady = () => S.ques
 const cap = () => 8 + stats().store + S.up.rack * 4, load = () => Object.values(S.goods).reduce((a, b) => a + b, 0);
 const add = (g, n) => { n = Math.min(n, cap() - load()); if (n > 0) S.goods[g] = (S.goods[g] || 0) + n; return Math.max(n, 0); };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const dur = m => m >= 60 ? `${m / 60} hours` : `${m} min`;
 
 /* ---------- travel ---------- */
 function depart(to) {
-  const r = ROUTES.find(r => r.id == routeId), ms = r.min * 60000 * (1 - S.up.engine * .12) / (S.fast ? 60 : 1), first = S.tut < 9 && !S.trips, brisk = mealFx('quick') ? .85 : 1;
-  S.trip = { from: S.at, to, route: r.id, start: Date.now(), end: Date.now() + (first ? 20000 : ms * brisk) }; S.offer = null; place = null; talk = null; Sound.fx('go'); save(); draw();
+  const r = ROUTES.find(r => r.id == routeId); S.coins -= Math.min(S.coins, S.tut < 9 ? 0 : fuel(r));
+  S.trip = { from: S.at, to, route: r.id, start: Date.now(), end: Date.now() + r.secs * 1000 }; S.offer = null; place = null; talk = null; Sound.fx('go'); save(); draw();
 }
 function arrive() {
   const r = ROUTES.find(r => r.id == S.trip.route), st = stats(), rd = S.rider && RIDERS[S.rider.id], out = [];
-  S.at = S.trip.to; S.trip = null; S.trips++; if (!S.seen.includes(S.at)) S.seen.push(S.at);
+  S.at = S.trip.to; S.trip = null; S.trips++; if (!S.seen.includes(S.at)) S.seen.push(S.at); r.parts ? advance(r.parts) : toMorning(); trail.length = 0;
   const scale = r.id == 'long' ? 3 : r.id == 'scenic' ? 1.5 : .5;
   const coins = Math.round((r.coins + (st.cozy + st.music * 2) * scale) * (1 + S.up.solar * .2) * (mealFx('coins') ? 1.25 : 1)) + (S.rider?.id == 'pim' ? 10 : 0) - (S.rider?.id == 'bin' ? 2 : 0);
   S.coins += coins; out.push(`${coins} coins from odd jobs and tips`);
@@ -44,7 +46,7 @@ function arrive() {
   const story = pick(STORIES); S.log.unshift({ to: S.at, story }); S.log.length = Math.min(S.log.length, 20);
   let bye = null;
   if (rd && --S.rider.left <= 0) { S.bag.push(rd.gift); S.met[S.rider.id] = 2; S.rides++; bye = S.rider.id; S.rider = null; }
-  S.report = { out, story, bye }; if (S.meal && --S.meal.left <= 0) S.meal = null; you.x = you.tx = 134; you.then = null; cam = 0; findRider(); newSurprise(); Object.entries({ food: 14, rest: 10, wash: 8, fun: 8, social: 6 }).forEach(([k, n]) => feed(k, -n)); newWants(); save();
+  S.report = { out, story, bye }; if (S.meal && --S.meal.left <= 0) S.meal = null; you.x = you.tx = 134; you.then = null; cam = 0; findRider(); newSurprise(); newWants(); save();
 }
 function findRider() {
   const st = stats(); S.offer = null; if (S.rider || S.trip) return;
@@ -77,7 +79,7 @@ const no = m => { Sound.fx('no'); toast(m); };
 /* ---------- canvas ---------- */
 const cv = $('#scene'); let W = 200, H = 150, SC = 2, world;
 const decorIcon = (id, max = 60) => { const d = DECOR[id], s = Math.min(2, max / (d.w * C), max / (d.h * C)); return `<img class="px" alt="" src="${url('d' + id, () => { const c = decorSprite(id, 30, '#8fc3d6')[0]; return paintOn(canvas(d.w * C + 2, d.h * C + 1), () => ctx.drawImage(c, -2, -3)); })}" width="${Math.round((d.w * C + 2) * s)}" height="${Math.round((d.h * C + 1) * s)}">`; };
-let FG = 0, big = null; const roomy = () => tab == 'town' && !place && !S.trip;
+let FG = 0, big = null; const roomy = () => tab == 'town' && !place && !S.trip && S.office == null;
 function resize() {
   const w = document.body.clientWidth, dpr = window.devicePixelRatio || 1; SC = Math.max(1, Math.floor(w * dpr / 184)); W = Math.ceil(w * dpr / SC);
   H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); const spare = roomy() ? Math.max(0, Math.min(100, Math.floor(innerHeight * dpr * .6 / SC) - H)) : 0; FG = Math.floor(Math.min(44, spare * .5)); H += spare; big = roomy(); cv.width = W; cv.height = H; cv.style.width = W * SC / dpr + 'px'; cv.style.height = H * SC / dpr + 'px'; ctx = cv.getContext('2d'); world = canvas(W, H);
@@ -86,7 +88,7 @@ const GY = () => H - 44 - FG, FEET = () => H - 14 - FG;
 const room = () => { const rh = rows() * C; return { x: Math.floor((W - 182) / 2) + 4, y: Math.max(8, GY() - rh + 3), rh }; };
 const walker = x => ({ x, to: x, wait: 40 + x % 60 }), guest = walker(110), petWalk = {};
 const stroll = (a, w, v = .5) => { if (a.wait-- > 0) return false; if (Math.abs(a.x - a.to) < 1) { a.to = 6 + Math.random() * (COLS * C - w - 12); a.wait = 90 + Math.random() * 260; return false; } a.x += Math.sign(a.to - a.x) * v; return true; };
-const tripNow = () => { const p = (Date.now() - S.trip.start) / (S.trip.end - S.trip.start); return [p, p < .5 ? S.trip.from : S.trip.to]; };
+const tripNow = () => { const p = ((S.trip.hold || Date.now()) - S.trip.start) / (S.trip.end - S.trip.start); return [p, p < .5 ? S.trip.from : S.trip.to]; };
 const MID = { pickle: ['#6fb0c2', '#4c93b0', '#37789c', '#58a3b0'], dust: ['#ecbd86', '#dca468'], maple: ['#c08a45', '#cfa552'], fizz: ['#c9d9ea', '#eef4f9'], far: ['#8f7fc4', '#8a9a72'] };
 const TINT = { night: 'rgba(24,22,84,.5)', dawn: 'rgba(250,160,150,.13)', dusk: 'rgba(214,84,84,.17)', day: 'rgba(0,0,0,0)' };
 function landscape(reg, sc, town, front) { // everything outdoors; `front` draws what stands on the road
@@ -104,8 +106,9 @@ function landscape(reg, sc, town, front) { // everything outdoors; `front` draws
 }
 const SMOKE = { pickle: [78, 42], maple: [69, 42], fizz: [71, 46], far: [61, 52] };
 function smoke(reg, tx, gy) { const s = SMOKE[reg]; if (s) for (let i = 0; i < 5; i++) { const f = (T * .22 + i * 6) % 30; ctx.globalAlpha = .5 * (1 - f / 30); disc('#f3f0f4', tx + s[0] + Math.sin(f / 5) * 2 + f * .3, gy - 96 + s[1] - f, 1 + Math.floor(f / 11)); ctx.globalAlpha = 1; } if (reg == 'fizz') for (let i = 0; i < 6; i++) { const f = (T * .3 + i * 7) % 26; ctx.globalAlpha = .55 * (1 - f / 26); disc('#ffffff', tx + 94 + i * 6, gy - 10 - f, 2); ctx.globalAlpha = 1; } }
-const townsfolk = () => Object.keys(PEOPLE).filter(k => PEOPLE[k].town == S.at);
+const townsfolk = () => Object.keys(PEOPLE).filter((k, i) => PEOPLE[k].town == S.at && k !== S.partner && !(PEOPLE[k].love && EP[epHere()]?.love == k) && (S.tut >= 9 || !PEOPLE[k].love));
 function spots() { // tappable things in the scene, as real buttons over the canvas
+  if (S.office != null) return tab == 'town' ? officeSpots() : '';
   if (tab == 'drive') return mapSpots(); if (tab == 'home') return edit || cook || tv ? '' : homeSpots(); if (tab == 'town' && SHOPS[place]) return shopSpots(place); if (place || tab == 'journal') return ''; if (!S.trip) return streetSpots(); const x = Math.floor(W / 2) - (S.trip ? 54 : 48), y = FEET(), top = S.up.loft ? 66 : 50;
   const at = (a, b, w, h, act, v, tag, cls = '') => `<button class="spot ${cls}" data-do="${act}" data-v="${v}" style="left:${a / W * 100}%;top:${b / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%"><span>${tag}</span></button>`;
   let h = at(x, y - top, 106, top, 'home', '', S.trip ? 'Go inside' : 'Home', 'van'); return h;
@@ -138,7 +141,7 @@ function inside() {
   const fy = o.y + rh + 2;
   if (S.rider) { const w2 = stroll(guest, 18), r = RIDERS[S.rider.id]; r.raccoon ? raccoon(o.x + guest.x, fy, T, w2, guest.to < guest.x) : person(o.x + guest.x, fy, r.look, T + 50, w2, guest.to < guest.x); }
   S.pets.forEach((k, i) => { const a = petWalk[k] ||= { ...walker(20 + i * 34), hop: 0 }, w = stroll(a, 24, .7), up = S.up.loft && i % 2, y = (up ? o.y + 41 : fy) - (a.hop > 0 ? Math.abs(Math.sin(a.hop / 4)) * 5 : 0); a.y = y - o.y; pet(k, o.x + a.x, y, T + i * 20, w ? 'walk' : isNight() || a.wait > 200 ? 'sleep' : 'sit', a.to < a.x); if (a.hop-- > 0) { ctx.globalAlpha = Math.min(1, a.hop / 12); R('#ff6f7f', o.x + a.x + 8, y - 26 + a.hop / 4, 2, 2); R('#ff6f7f', o.x + a.x + 11, y - 26 + a.hop / 4, 2, 2); R('#ff6f7f', o.x + a.x + 8, y - 24 + a.hop / 4, 5, 2); R('#ff6f7f', o.x + a.x + 10, y - 22 + a.hop / 4, 1, 1); ctx.globalAlpha = 1; } });
-  drawYou(o); if (doing?.kind == 'sleep') R(`rgba(20,16,60,${Math.min(.45, (T - doing.until + 130) / 60)})`, 0, 0, W, H);
+  familyIn(o); drawYou(o); if (doing?.kind == 'sleep') R(`rgba(20,16,60,${Math.min(.45, (T - doing.until + 130) / 60)})`, 0, 0, W, H);
   if (isNight()) { R('rgba(30,18,72,.3)', o.x, o.y, rw, rh + 4); S.placed.forEach(p => { const c = { lantern: '#ffc860', neon: '#ff6fa0', stove: '#ff9a4a', jukebox: '#ffb060', starlamp: '#ffe08a', moonflower: '#b9c0ff' }[p.id], d = DECOR[p.id]; if (c) glow(o.x + (p.x + d.w / 2) * C, o.y + (p.y + d.h / 2) * C, 26, c, .085); }); }
   const q = drag || S.placed[sel]; if (q && tab == 'home') {
     const d = DECOR[q.id], X = o.x + q.x * C, Y = o.y + q.y * C, ok = !drag || fits(q.id, q.x, q.y, drag.i); if (drag) drawDecor(q.id, X, Y, T, sk[1]);
@@ -147,17 +150,18 @@ function inside() {
 }
 function talkScene() { // two people, close up
   const p = ep ? EP[ep.id].who : PEOPLE[talk.id], fy = H + 26, st = ep ? { phase: 'said', got: EP[ep.id].nodes[ep.node].end ? 2 : 0 } : talk; landscape(S.at, 40, false, () => {}); R('rgba(40,24,64,.28)', 0, 0, W, H);
-  const big = (look, x, flip, bob) => { const c = flip && p.art ? snowman() : personSprite(look, 0, (T + (flip ? 40 : 0)) % 120 < 5); ctx.save(); ctx.translate(x + (flip ? 72 : 0), fy - 120 + bob); ctx.scale(flip ? -4 : 4, 4); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0); ctx.restore(); };
+  const big = (look, x, flip, bob) => { if (flip && p.art) { const c = beast(p.art), k = c.width > 20 ? 3 : 4; ctx.save(); ctx.translate(W - 2, H - c.height * k + 8 + bob); ctx.scale(-k, k); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0); ctx.restore(); return; } const c = personSprite(look, 0, (T + (flip ? 40 : 0)) % 120 < 5); ctx.save(); ctx.translate(x + (flip ? 72 : 0), fy - 120 + bob); ctx.scale(flip ? -4 : 4, 4); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0); ctx.restore(); };
   big(YOU, 6, false, Math.floor(T / 30) % 2); big(p.look, W - 78, true, Math.floor(T / 26) % 2);
   const m = st.phase == 'said' || st.phase == 'done' ? st.got > 1 ? 'heart' : st.got ? 'joke' : 'ask' : null, y = 10 + Math.sin(T / 10) * 2; if (m) { ctx.drawImage(cached('bub', 30, 28, () => { rbox('#fffaf0', 0, 0, 30, 24, 4); R(INK, 19, 23, 5, 3); R('#fffaf0', 20, 22, 3, 3); }), W - 98, y); ctx.drawImage(sprite('ico' + m, 17, 17, ICON[m]), W - 91, y + 4); }
 }
 const cell = e => { const r = cv.getBoundingClientRect(), o = room(); return [((e.clientX - r.left) / r.width * W - o.x) / C, ((e.clientY - r.top) / r.height * H - o.y) / C]; };
 cv.onpointerdown = e => {
+  if (S.office != null) return;
   if (tab == 'town' && place && place != 'talk' && place != 'ep') { const [x, y] = canvasAt(e); return place == 'gig' ? gigTap(x, y) : shopWalk(x - 6); }
   if (tab == 'town' && !place && !S.trip) { const b = cv.getBoundingClientRect(); return walkTo((e.clientX - b.left) / b.width * W + cam - 6, (e.clientY - b.top) / b.height * H); }
   if (tab != 'home' || cook || tv) return; const [x, y] = cell(e); let hit = -1;
   const pt = sel < 0 && S.pets.find(k => { const a = petWalk[k]; return a && x * C > a.x - 3 && x * C < a.x + 23 && y * C > a.y - 21 && y * C < a.y + 3; });
-  if (pt) { petWalk[pt].hop = 40; petWalk[pt].wait = 120; Sound.fx('happy'); if (S.petted[pt] !== S.trips) { S.petted[pt] = S.trips; S.bond[pt] = (S.bond[pt] || 0) + 1; toast(S.bond[pt] == 5 ? `${PETS[pt].name} has decided you are family.` : `${PETS[pt].name} leans into it.`); save(); } return draw(); }
+  if (pt) { petWalk[pt].hop = 40; petWalk[pt].wait = 120; Sound.fx('happy'); if (S.petted[pt] !== VT()) { S.petted[pt] = VT(); S.bond[pt] = (S.bond[pt] || 0) + 1; toast(S.bond[pt] == 5 ? `${PETS[pt].name} has decided you are family.` : `${PETS[pt].name} leans into it.`); save(); } return draw(); }
   if (!edit) return innWalk(x * C - 6, S.up.loft && y < 5 ? 1 : 0);
   S.placed.forEach((p, i) => { const d = DECOR[p.id]; if (x >= p.x && x < p.x + d.w && y >= p.y && y < p.y + d.h + (d.layer == 'rug' ? .7 : 0) && (hit < 0 || d.layer != 'rug')) hit = i; });
   if (hit >= 0 && hit != sel) Sound.fx('lift'); sel = hit; if (hit >= 0) { const p = S.placed[hit]; drag = { i: hit, id: p.id, x: p.x, y: p.y, dx: x - p.x, dy: y - p.y }; try { cv.setPointerCapture(e.pointerId); } catch {} } draw();
@@ -175,14 +179,14 @@ function sayIt() {
   talk.reply = talk.got > 1 && talk.right ? PEOPLE[talk.id].talks[talk.order[talk.round]][2] : talk.got > 1 ? 'Not what I expected you to say. I like it, though.' : talk.got ? 'Hm? Oh. Yes. I think I know what you meant.' : 'Right. Well. Moving on.';
 }
 function nextLine() {
-  if (++talk.round < 3) { talk.phase = 'pick'; return; } const id = talk.id, b = hearts(id); if (mealFx('friend')) talk.pts += 2; S.friends[id] = (S.friends[id] || 0) + talk.pts; S.talked[id] = S.trips; feed('social', 30); did('talk'); const a = hearts(id); talk.phase = 'done'; talk.gift = 0; talk.tells = PEOPLE[id].tells.slice(b, a);
+  if (++talk.round < 3) { talk.phase = 'pick'; return; } const id = talk.id, b = hearts(id); if (mealFx('friend')) talk.pts += 2; S.friends[id] = (S.friends[id] || 0) + talk.pts; S.talked[id] = VT(); feed('social', 30); did('talk'); const a = hearts(id); talk.phase = 'done'; talk.gift = 0; talk.tells = PEOPLE[id].tells.slice(b, a);
   for (let i = b; i < a; i++) talk.gift += FRIEND_GIFT[i]; S.coins += talk.gift; gain(talk.pts + (a - b) * 15); Sound.fx(a > b ? 'happy' : 'arrive');
 }
 const PACE = () => (talk ? .055 + Math.min(.03, hearts(talk.id) * .01) : .06) * tempo();
 
 /* ---------- panels ---------- */
 const stat = (k, n) => `<span class="stat">${ico(k, 17)}${n}</span>`, chips = d => Object.keys(STATS).filter(k => d[k]).map(k => stat(k, '+' + d[k])).join('');
-const left = () => { const s = Math.max(0, Math.ceil((S.trip.end - Date.now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
+const left = () => S.trip.hold ? 'Pulled over' : tripNow()[0] < .5 ? `Leaving ${TOWNS[S.trip.from].name} behind` : `${TOWNS[S.trip.to].name} is over the next hill`;
 const heartRow = n => `<span class="hearts">${[0, 1, 2].map(i => ico(i < n ? 'heart' : 'heartoff', 17)).join('')}</span>`;
 const price = n => `${ico('coin', 17)}${n}`, meter = (a, b) => `<div class="bar"><i style="width:${Math.min(100, a / b * 100)}%"></i></div>`;
 const thumb = t => `<img class="px thumb" alt="" src="${url('t' + t + phase(), () => paintOn(canvas(74, 56), () => { ctx.drawImage(gradient('sky' + phase(), SKY[phase()], 74, 42), 0, 0); ctx.drawImage(farLayer(t), -30, -16); ctx.drawImage(gradient('mid' + t, MID[t], 74, 30), 0, 38); ctx.drawImage(townSprite(t), { pickle: -16, dust: -146, maple: -126, fizz: -140, far: -106 }[t], -46); ctx.drawImage(bank(t), 0, 50); }))}">`;
@@ -190,7 +194,7 @@ function questCard() {
   if (S.quest >= QUESTS.length) return ''; const q = QUESTS[S.quest], [a, b] = goal(q), ok = a >= b;
   return `<section class="card quest">${ico('letter', 34)}<div><small>${q.ch}</small><h3>${q.t}</h3>${ok ? '' : `<p>${q.why}</p>${b > 1 ? meter(a, b) : ''}<p class="where">${q.at}${b > 1 ? `, ${Math.min(a, b)} of ${b}` : ''}</p>`}${ok ? '<button data-do="quest">Continue the story</button>' : S.trip || S.tut < 9 ? '' : `<button class="${showMe ? '' : 'plain'} sm" data-do="showMe" aria-pressed="${showMe}">${showMe ? 'Stop showing me' : 'Show me'}</button>`}</div></section>`;
 }
-const parcelTo = () => { const o = S.open.filter(t => t != S.at && (t != 'fizz' && t != 'far' || S.seen.includes(t))); return o[Math.floor(hash(S.trips * 7 + 3) * o.length)]; }, parcelPay = () => 14 + level().n * 4 + Math.floor(hash(S.trips) * 8);
+const parcelTo = () => { const o = S.open.filter(t => t != S.at && (t != 'fizz' && t != 'far' || S.seen.includes(t))); return o[Math.floor(hash(VT() * 7 + 3) * o.length)]; }, parcelPay = () => 14 + level().n * 4 + Math.floor(hash(VT()) * 8);
 const SHOPS = { market: 'Market', decor: 'Decor', garage: 'Garage', shelter: 'Pets' };
 const back = () => '';
 const PLACE = {
@@ -198,7 +202,7 @@ const PLACE = {
   market() {
     const t = TOWNS[S.at], own = Object.keys(S.goods).filter(g => S.goods[g] > 0); return `${back('Market')}<p>You are carrying ${load()} of ${cap()}.</p>${meter(load(), cap())}
     <h3>Made in ${t.name}</h3>${t.goods.map(g => `<div class="card flex">${ico(g, 40)}<div><b>${GOODS[g].name}</b><p>Sells for more elsewhere</p></div><button data-do="buy" data-v="${g}" ${S.coins < GOODS[g].buy || load() >= cap() ? 'disabled' : ''}>${price(GOODS[g].buy)}</button></div>`).join('')}
-    <h3>Sell from your van</h3>${own.length ? own.map(g => `<div class="card flex">${ico(g, 40)}<div><b>${GOODS[g].name}</b><p>You have ${S.goods[g]}</p></div><button class="plain" data-do="sell" data-v="${g}">${price(GOODS[g].at[S.at])}</button></div>`).join('') : '<p>Nothing to sell yet.</p>'}`;
+    <h3>Sell from your van</h3><p>The more of one thing you sell in a day, the less it fetches.</p>${own.length ? own.map(g => `<div class="card flex">${ico(g, 40)}<div><b>${GOODS[g].name}</b><p>You have ${S.goods[g]}</p></div><button class="plain" data-do="sell" data-v="${g}">${price(pays(g))}</button></div>`).join('') : '<p>Nothing to sell yet.</p>'}`;
   },
   decor() {
     const h = S.hearts[S.at], stock = Object.keys(DECOR).filter(k => DECOR[k].town == S.at), l = PEOPLE[localOf(S.at)].name; return `${back('Home shop')}<div class="grid">${stock.map(k => { const d = DECOR[k], ok = d.need <= h; return `<div class="card item ${ok ? '' : 'locked'}"><span class="pic">${decorIcon(k)}</span><b>${d.name}</b><div>${chips(d)}</div>${ok ? `<button data-do="decor" data-v="${k}" ${S.coins < d.price ? 'disabled' : ''}>${price(d.price)}</button>` : `<p>${d.need} ${d.need == 1 ? 'favor' : 'favors'} for ${l}</p>`}</div>`; }).join('')}</div>`;
@@ -218,13 +222,13 @@ const PLACE = {
     return `${head}<div class="speech">${q[1]}</div><div class="replies">${Object.keys(REPLIES).map(k => `<button class="plain" data-do="choose" data-v="${k}">${ico(k, 32)}<span><b>${REPLIES[k].name}</b><small>${REPLIES[k].hint}</small></span></button>`).join('')}</div>`;
   },
 };
-const petCards = () => `${S.pets.length ? `<h3>Pets</h3>${S.pets.map(k => `<div class="card flex">${petFace(k, 62)}<div><b>${PETS[k].name}</b>${bonded(k) ? ' <small>Family</small>' : meter(S.bond[k] || 0, 5)}<p>${S.petted[k] === S.trips ? 'Happy for now' : 'Tap them in the van to say hello'}</p></div></div>`).join('')}` : ''}`;
+const petCards = () => `${S.pets.length ? `<h3>Pets</h3>${S.pets.map(k => `<div class="card flex">${petFace(k, 62)}<div><b>${PETS[k].name}</b>${bonded(k) ? ' <small>Family</small>' : meter(S.bond[k] || 0, 5)}<p>${S.petted[k] === VT() ? 'Happy for now' : 'Tap them in the van to say hello'}</p></div></div>`).join('')}` : ''}`;
 const segs = (list, cur, act) => `<div class="segs">${list.map(([k, n]) => `<button data-do="${act}" data-v="${k}" aria-pressed="${k == cur}">${n}</button>`).join('')}</div>`;
 const VIEW = {
   drive: () => routePick(),
   home() {
     if (cook) return cookPanel(); if (tv) return tvPanel();
-    if (!edit) return `<button class="wide go" data-do="decorate">${ico('decor', 32)}Decorate</button><p>Tap the floor to walk. Tap the stove, bed or TV to use them.</p>${needsCard()}${wantsCard()}${riderCard()}${parcelCard()}${vanStatus()}${petCards()}`;
+    if (!edit) return `<button class="wide go" data-do="decorate">${ico('decor', 32)}Decorate</button><p>Tap the floor to walk. Tap the stove, bed or TV to use them.</p>${needsCard()}${wantsCard()}<p>Living costs ${living()} coins a day${S.partner ? `, and ${inLove().name} brings in 9` : ''}.</p>${riderCard()}${parcelCard()}${vanStatus()}${petCards()}`;
     const st = stats(), p = S.placed[sel], d = p && DECOR[p.id];
     return `${d ? `<div class="card flex">${decorIcon(p.id, 48)}<div><b>${d.name}</b><div>${chips(d)}</div></div><button data-do="stow">Box it</button><button class="plain" data-do="unsel">Done</button></div>` : ''}
     <h2>Decor box</h2>${S.bag.length ? `<div class="tray">${S.bag.map((id, i) => `<button class="tile" data-do="place" data-v="${i}"><span class="pic">${decorIcon(id, 52)}</span><span>${DECOR[id].name}</span></button>`).join('')}</div>` : '<p>Empty. Each town has a home shop with its own things.</p>'}
@@ -233,15 +237,15 @@ const VIEW = {
     <h3>Wallpaper</h3><div class="pair">${WALLS.map((q, i) => `<button class="swatch" data-do="wall" data-v="${i}" aria-label="${q[0]} wallpaper" aria-pressed="${i == S.wall}" style="background:repeating-linear-gradient(90deg,${q[1]} 0 8px,${q[2]} 8px 16px)"></button>`).join('')}</div><p>A new color costs ${LOOK_PRICE} coins once.</p>`;
   },
   town() {
-    if (place) return (SHOPS[place] ? jobCard(place) : '') + PLACE[place]();
-    if (S.trip) return `<canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b> to go. You can close the app and the van keeps driving. Tap the van to decorate while you wait.</p>${riderCard()}${parcelCard()}`;
-    return wantsCard();
+    if (S.office != null) return officePanel(); if (place) return (SHOPS[place] ? jobCard(place) : '') + PLACE[place]();
+    if (S.trip) return `<canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b></p>${riderCard()}${parcelCard()}`;
+    return `${wantsCard()}`;
   },
   journal() {
-    const L = level(), B = { story: () => `${questCard()}${newsCards()}${S.quest ? '<h3>Letters</h3>' : ''}${S.quest ? QUESTS.slice(0, S.quest).reverse().map(q => `<div class="card"><small>${q.ch}</small><h3>${q.t}</h3><p>${q.end}</p>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}</div>`).join('') : ''}`,
+    const L = level(), B = { story: () => `${questCard()}${lifeCards()}${newsCards()}${S.quest ? '<h3>Letters</h3>' : ''}${S.quest ? QUESTS.slice(0, S.quest).reverse().map(q => `<div class="card"><small>${q.ch}</small><h3>${q.t}</h3><p>${q.end}</p>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}</div>`).join('') : ''}`,
       cards: () => `<h3>Postcards, ${S.cards.length} of ${POSTCARDS.length}</h3>${S.cards.length ? `<div class="cards">${S.cards.map(i => `<div><canvas data-card="${i}" class="px" width="60" height="40"></canvas>${POSTCARDS[i].t}</div>`).join('')}</div>` : '<p>They turn up along the road. Longer routes have more.</p>'}<h3>Travel log</h3>${S.log.length ? S.log.map(l => `<div class="card"><b>To ${TOWNS[l.to].name}</b><p>${l.story}</p></div>`).join('') : '<p>Nothing yet. Go somewhere.</p>'}`,
       people: () => `<h2>Friends</h2>${Object.keys(PEOPLE).filter(k => S.friends[k]).map(k => `<div class="card flex">${face(PEOPLE[k].look)}<div><b>${PEOPLE[k].name}</b> ${heartRow(hearts(k))}<p>${hearts(k) ? PEOPLE[k].tells[hearts(k) - 1] : `Lives in ${TOWNS[PEOPLE[k].town].name}`}</p></div></div>`).join('') || '<p>Talk to people in town and they will appear here.</p>'}<h3>Travelers</h3>${Object.keys(RIDERS).map(k => { const r = RIDERS[k]; return `<div class="card flex">${S.met[k] && !r.raccoon ? face(r.look) : ico(r.stat, 40)}<div><b>${S.met[k] ? `${r.name}, ${r.job}` : 'Someone new'}</b><p>${S.met[k] == 2 ? 'Reached their stop' : S.met[k] ? 'On board now' : `Will ask for a ride when ${STATS[r.stat].name} is ${r.need}`}</p></div></div>`; }).join('')}`,
-      settings: () => { const row = (t, p, b) => `<div class="card flex"><div><b>${t}</b><p>${p}</p></div>${b}</div>`, sw = (k, on) => `<button class="${on ? '' : 'plain'}" data-do="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button>`; return `${row('How to play', 'A short guide to everything', '<button class="plain" data-do="help">Open</button>')}${row('Music', 'Original tunes, one for each place', sw('music', S.music))}${row('Sounds', 'Taps, coins and the horn', sw('sfx', S.sfx))}${row('Speed up trips', 'For testing. 30 minutes takes 30 seconds', sw('fast', S.fast))}${row('Backup', 'Copy your save, or paste one in', '<button class="plain" data-do="backup">Open</button>')}${row('Start over', 'Erases everything on this phone', '<button class="plain" data-do="reset">Erase</button>')}`; } };
+      settings: () => { const row = (t, p, b) => `<div class="card flex"><div><b>${t}</b><p>${p}</p></div>${b}</div>`, sw = (k, on) => `<button class="${on ? '' : 'plain'}" data-do="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button>`; return `${row('How to play', 'A short guide to everything', '<button class="plain" data-do="help">Open</button>')}${row('Music', 'Original tunes, one for each place', sw('music', S.music))}${row('Sounds', 'Taps, coins and the horn', sw('sfx', S.sfx))}${row('Backup', 'Copy your save, or paste one in', '<button class="plain" data-do="backup">Open</button>')}${row('Start over', 'Erases everything on this phone', '<button class="plain" data-do="reset">Erase</button>')}`; } };
     return `<div class="level"><b>Road level ${L.n}</b><span>${L.x} of ${L.of}</span></div>${meter(L.x, L.of)}${segs([['story', 'Story'], ['people', 'People'], ['cards', 'Cards'], ['settings', 'Settings']], seg, 'seg')}${B[seg]()}`;
   },
 };
@@ -253,8 +257,8 @@ function drawRoute() { const c = $('#route'); if (!c || !S.trip) return; const [
 function draw() {
   if (big !== roomy()) resize();
   if (S.tut >= 9 && roomy() && questReady() && S.told !== S.quest) { S.told = S.quest; toast('Something has arrived in the mailbox by your van.'); }
-  const tr = S.trip, sub = tab != 'town' || place; $('#place').textContent = tab == 'home' ? cook ? 'Kitchen' : tv ? 'Television' : edit ? 'Decorate' : 'Your van' : tab == 'journal' ? 'Journal' : tab == 'drive' ? 'Where to next?' : place == 'talk' ? PEOPLE[talk.id].name : place == 'gig' ? gig.title : place == 'ep' ? EP[ep.id].who.name : place ? SHOPS[place] : tr ? `To ${TOWNS[tr.to].name}` : TOWNS[S.at].name;
-  $('#when').textContent = sub ? moodName()[0].toUpperCase() + moodName().slice(1) : `Level ${level().n}, ${moodName()}`; $('#coins').textContent = S.coins; $('#book').innerHTML = ico('journal', 32); $('#book').style.visibility = tab == 'journal' ? 'hidden' : ''; $('#back').hidden = !sub; $('#spots').innerHTML = spots();
+  const tr = S.trip, sub = tab != 'town' || place; $('#place').textContent = tab == 'home' ? cook ? 'Kitchen' : tv ? 'Television' : edit ? 'Decorate' : 'Your van' : tab == 'journal' ? 'Journal' : S.office != null ? 'The office' : tab == 'drive' ? 'Where to?' : place == 'talk' ? PEOPLE[talk.id].name : place == 'gig' ? gig.title : place == 'ep' ? EP[ep.id].who.name : place ? SHOPS[place] : tr ? `To ${TOWNS[tr.to].name}` : TOWNS[S.at].name;
+  $('#when').textContent = S.office != null ? 'Day 2,190 of the job' : `Day ${today()}, ${PARTS[part()].toLowerCase()}`; $('#coins').textContent = S.coins; $('#book').innerHTML = ico('journal', 32); $('#book').style.visibility = tab == 'journal' || S.office != null ? 'hidden' : ''; $('#back').hidden = !sub; $('#spots').innerHTML = spots();
   const m = $('#panel'), y = m.scrollTop, x = $('.tray')?.scrollLeft || 0; m.innerHTML = VIEW[tab](); m.scrollTop = y; if ($('.tray')) $('.tray').scrollLeft = x;
   document.querySelectorAll('[data-card]').forEach(postcard); progress(); if (window.guideReady) coach();
 }
@@ -264,12 +268,12 @@ let tt; const toast = m => { $('#toast').textContent = m; $('#toast').classList.
 const recolor = (key, own, i) => { if (!S[own].includes(i)) { if (S.coins < LOOK_PRICE) return no(`That costs ${LOOK_PRICE} coins.`); S.coins -= LOOK_PRICE; S[own].push(i); } S[key] = i; Sound.fx('place'); };
 const top0 = () => setTimeout(() => { $('#panel').scrollTop = 0; });
 const DO = {
-  ...GIG_DO, ...EP_DO, ...STREET_DO,
+  ...GIG_DO, ...EP_DO, ...STREET_DO, ...DAY_DO, ...HEART_DO,
   route: v => { routeId = v; }, seg: v => { seg = v; top0(); }, go: v => { const [t, q] = v.split(':'); if (S.open.includes(t) && t != S.at && !S.trip) { sel = -1; routeId = q; tab = 'town'; depart(t); top0(); } }, pick: t => { if (t == S.at) return toast('You are parked here.'); if (!S.open.includes(t)) return no('Follow the letters to open this road.'); dest = t; Sound.fx('lift'); top0(); }, home: () => { const f = () => { tab = 'home'; edit = false; cook = tv = doing = null; inn.x = inn.tx = 98; inn.deck = inn.td = inn.climb = 0; inn.then = null; sel = -1; }; S.trip ? (f(), top0()) : walkTo(70, FEET() + 5, reach(f)); },
-  enter: k => { const i = shopsHere().indexOf(k); walkTo(SHOPX + i * SHOPW + { market: 38, decor: 39, garage: 38, shelter: 29 }[k] - 4, GY() + 14, reach(() => { place = k; inShop.x = -10; inShop.tx = 22; inShop.then = null; })); }, hello: i => { const f = strangers()[i]; walkTo(f.x + (you.x < f.x ? -16 : 16), GY() + 18 + f.i * 9, () => { you.flip = you.x > f.x; f.flip = you.x < f.x; { const g = gossip(); say(g.length && Math.random() < .45 ? pick(g) : pick(CHAT[S.at]), f); } f.met !== S.trips && feed('social', 8); f.met = S.trips; did('hello'); Sound.fx('tap'); }); },
+  enter: k => { const i = shopsHere().indexOf(k); walkTo(SHOPX + i * SHOPW + { market: 38, decor: 39, garage: 38, shelter: 29 }[k] - 4, GY() + 14, reach(() => { place = k; inShop.x = -10; inShop.tx = 22; inShop.then = null; })); }, hello: i => { const f = strangers()[i]; walkTo(f.x + (you.x < f.x ? -16 : 16), GY() + 18 + f.i * 9, () => { you.flip = you.x > f.x; f.flip = you.x < f.x; { const g = gossip(); say(g.length && Math.random() < .45 ? pick(g) : pick(CHAT[S.at]), f); } f.met !== VT() && feed('social', 8); f.met = VT(); did('hello'); Sound.fx('tap'); }); },
   use: i => useItem(+i), decorate: () => { edit = true; doing = null; bubble = null; top0(); }, cookStart: k => { startCook(k); top0(); }, cookTap, cookEnd: () => { cook = null; top0(); }, channel: () => { tv = { ch: (tv.ch + 1) % SHOWS.length, fuzz: T + 9 }; feed('fun', 8); }, tvOff: () => { tv = null; }, journal: () => { tab = 'journal'; place = talk = null; sel = -1; top0(); }, back: () => { onBack(); top0(); }, place: v => { edit = true; place2(+v); }, stow, unsel: () => { sel = -1; }, leave: () => { ep = null; place = null; talk = null; top0(); },
   paint: v => recolor('paint', 'paints', +v), wall: v => recolor('wall', 'walls', +v),
-  buy: g => { if (S.coins >= GOODS[g].buy && load() < cap()) { S.coins -= GOODS[g].buy; add(g, 1); Sound.fx('coin'); } }, sell: g => { if (S.goods[g] > 0) { S.goods[g]--; S.coins += GOODS[g].at[S.at]; Sound.fx('coin'); } },
+  buy: g => { if (S.coins >= GOODS[g].buy && load() < cap()) { S.coins -= GOODS[g].buy; add(g, 1); Sound.fx('coin'); } }, sell: g => { if (S.goods[g] > 0) { S.goods[g]--; S.coins += pays(g); if (S.sold?.at !== VT()) S.sold = { at: VT() }; S.sold[g] = (S.sold[g] || 0) + 1; Sound.fx('coin'); } },
   decor: k => { if (S.coins >= DECOR[k].price) { S.coins -= DECOR[k].price; S.bag.push(k); Sound.fx('coin'); toast(`${DECOR[k].name} is in your decor box.`); } },
   upgrade: k => { const u = UPGRADES[k], n = S.up[k]; if (n >= u.cost.length || S.coins < u.cost[n] || level().n < u.level[n]) return; S.coins -= u.cost[n]; S.up[k]++; if (k == 'loft') S.placed.forEach(p => { p.y += 5; }); Sound.fx('happy'); toast(k == 'loft' ? 'Your van has an upstairs now.' : `${u.name} is now level ${S.up[k]}.`); },
   adopt: k => { const p = PETS[k]; if (S.pets.includes(k) || S.pets.length >= petCap() || stats().cozy < p.cozy) return; S.pets.push(k); gain(20); Sound.fx('happy'); sheet(`<div class="center">${petFace(k, 156)}</div><h2>${p.name} is coming with you</h2><p>${p.about}</p><p>Find ${p.name} in your van and tap to say hello.</p><button data-do="close">Welcome home</button>`); },
@@ -282,7 +286,7 @@ const DO = {
   backup: () => sheet(`<h2>Backup</h2><p>Copy this text somewhere safe. To restore, replace it with a saved one.</p><textarea id="dump" aria-label="Save data">${btoa(JSON.stringify(S))}</textarea><button data-do="restore">Restore from this text</button><button class="plain" data-do="close">Close</button>`),
   restore: () => { let s; try { s = JSON.parse(atob($('#dump').value.trim())); } catch {} if (!valid(s)) return no('That text is not a complete save.'); S = migrate(s); sel = -1; place = talk = null; closeSheet(); audio(); toast('Save restored.'); },
   reset: () => sheet('<h2>Erase this game?</h2><p>Your van, pets, friends and letters will be gone for good.</p><button data-do="wipe">Erase and start over</button><button class="plain" data-do="close">Keep playing</button>'),
-  wipe: () => { S = fresh(); sel = -1; place = talk = null; tab = 'town'; closeSheet(); audio(); welcome(); }, close: closeSheet, closeReport: () => { if (tab != 'home') { tab = 'town'; place = null; } closeSheet(); top0(); },
+  wipe: () => { S = fresh(); sel = -1; place = talk = null; tab = 'town'; closeSheet(); audio(); nameSheet(); }, close: closeSheet, closeReport: () => { if (tab != 'home') { tab = 'town'; place = null; } closeSheet(); top0(); },
 };
 const audio = () => { Sound.music = S.music; Sound.sfx = S.sfx; };
 document.addEventListener('click', e => {
@@ -300,10 +304,10 @@ frame9('btn', '#12382b', '#23755a', '#5fb58f', '#175240'); frame9('press', '#123
 let last = 0, sec = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (now - last < 32) return; last = now; T++;
-  if (S.trip && Date.now() >= S.trip.end) { arrive(); drag = null; draw(); }
+  roadEvent(); if (S.trip?.hold && !S.queue.length) S.trip.hold = 0; if (lifeReady()) showLife(); if (S.trip && !S.trip.hold && Date.now() >= S.trip.end) { arrive(); drag = null; draw(); }
   if (S.report && $('#sheet').hidden) report();
   Sound.want = tab == 'home' ? tune || 'home' : S.trip ? 'road' : S.at;
-  if (tab == 'home') tv ? tvScene() : inside(); else if (tab == 'drive') mapScene(); else if (tab == 'town' && !S.trip && place) place == 'talk' || place == 'ep' ? talkScene() : place == 'gig' && gig.k == 'cups' ? cupsScene() : shopScene(place == 'gig' ? gig.k : place, S.at, W, H, T); else outside();
+  if (S.office != null && tab == 'town') officeScene(); else if (tab == 'home') tv ? tvScene() : inside(); else if (tab == 'drive') mapScene(); else if (tab == 'town' && !S.trip && place) place == 'talk' || place == 'ep' ? talkScene() : place == 'gig' && gig.k == 'cups' ? cupsScene() : shopScene(place == 'gig' ? gig.k : place, S.at, W, H, T); else outside();
   const g = talk?.phase == 'time' ? talk : cook?.phase == 'time' ? cook : ep?.phase == 'time' ? ep : null; if (g && $('#beat')) { const k = (now - g.t0) * PACE() % 200; g.pos = k > 100 ? 200 - k : k; $('#beat').style.left = g.pos + '%'; }
   follow();
   if (now - sec > 250) { sec = now; progress(); if (window.guideReady) coach(); }

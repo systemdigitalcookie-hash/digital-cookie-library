@@ -20,10 +20,10 @@ const GOODS = {
   lenses: { name: 'Star lenses', color: '#8fd0f0', buy: 22, at: { pickle: 40, dust: 34, maple: 33, fizz: 37, far: 15 } },
   herbs: { name: 'Road herbs', color: '#4f9a5b', buy: 0, at: { pickle: 5, dust: 7, maple: 4, fizz: 8, far: 9 } },
 };
-const ROUTES = [
-  { id: 'highway', name: 'Highway', min: 5, finds: 1, coins: 6, blurb: 'Fast and dull' },
-  { id: 'scenic', name: 'Scenic road', min: 30, finds: 3, coins: 16, blurb: 'More finds, better views' },
-  { id: 'long', name: 'The long way', min: 480, finds: 7, coins: 55, blurb: 'Set off tonight, arrive tomorrow' },
+const ROUTES = [ // parts: how much of the day it takes (0 means until morning), secs: how long you watch
+  { id: 'highway', name: 'Highway', parts: 1, secs: 8, fuel: 10, finds: 1, coins: 6, blurb: 'Fast and dull' },
+  { id: 'scenic', name: 'Scenic road', parts: 2, secs: 14, fuel: 5, finds: 3, coins: 14, blurb: 'Things happen on the way' },
+  { id: 'long', name: 'The long way', parts: 0, secs: 20, fuel: 2, finds: 6, coins: 30, blurb: 'Through the night, under the stars' },
 ];
 // layer: floor items stand on the floor, ceil items hang, wall items go anywhere, rugs sit under things.
 // need = friendship hearts with that town's local before the shop stocks it.

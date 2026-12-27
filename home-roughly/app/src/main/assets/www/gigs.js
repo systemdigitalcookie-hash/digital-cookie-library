@@ -12,10 +12,10 @@ const JOBS = {
   shelter: { name: 'Look after everyone', how: 'See what each animal is thinking of and give it to them.', title: 'Feeding time' },
 };
 const RANKS = ['New here', 'Regular', 'Trusted', 'Practically family'], RANK_AT = [3, 8, 15], shifts = k => S.shifts[k] || 0, rank = k => RANK_AT.filter(n => shifts(k) >= n).length;
-const topPay = k => Math.round(26 * (1 + (level().n - 1) * .06) * (1 + rank(k) * .2) * (great() ? 1.15 : 1)), free = k => S.shift[k] !== S.trips;
+const topPay = k => Math.round(26 * (1 + (level().n - 1) * .06) * (1 + rank(k) * .2) * (great() ? 1.15 : 1)), free = k => S.shift[k] !== VT();
 function jobCard(k) {
   if (S.tut < 9) return ''; const r = rank(k), j = JOBS[k];
-  return `<div class="card flex job">${ico('job', 40)}<div><b>Part time: ${j.name.toLowerCase()}</b><p>${free(k) ? `Up to ${topPay(k)} coins a shift` : 'Shift done. There is another after your next trip'}</p><p class="where">${RANKS[r]}${r < 3 ? `, ${RANK_AT[r] - shifts(k)} more ${RANK_AT[r] - shifts(k) == 1 ? 'shift' : 'shifts'} to a raise` : ''}</p></div>${free(k) ? `<button data-do="shift" data-v="${k}">Work</button>` : ''}</div>`;
+  return `<div class="card flex job">${ico('job', 40)}<div><b>Part time: ${j.name.toLowerCase()}</b><p>${free(k) ? `Up to ${topPay(k)} coins a shift` : 'Shift done. There is another tomorrow'}</p><p class="where">${RANKS[r]}${r < 3 ? `, ${RANK_AT[r] - shifts(k)} more ${RANK_AT[r] - shifts(k) == 1 ? 'shift' : 'shifts'} to a raise` : ''}</p></div>${free(k) ? `<button data-do="shift" data-v="${k}">Work</button>` : ''}</div>`;
 }
 
 /* ---------- being in a shop ---------- */
@@ -29,8 +29,8 @@ const KEEPER_SAYS = {
 const SHOPPER_SAYS = { market: ['I came for one jar. I have four.', 'Is it rude to sniff the towels?'], decor: ['Would a cactus judge me?', 'I am only looking. I have been only looking since Tuesday.'], garage: ['They say it is the thingy. It is always the thingy.', 'My car made a noise like a duck.'], shelter: ['I am not adopting. I am just holding this one.', 'That cat winked at me.'] };
 const PET_SAYS = ['Head bump. You have been approved.', 'A very serious sniff.', 'Tail going like a windmill.', 'They sit on your foot. You live here now.'];
 const shopper = k => strangers()[k == 'market' || k == 'garage' ? 0 : 1].look;
-const wants = () => { const l = Object.keys(GOODS).filter(g => !TOWNS[S.at].goods.includes(g)); return l[Math.floor(hash(S.trips * 5 + S.at.length) * l.length)]; };
-const dealOn = k => k == 'market' && S.tut >= 9 && S.deal !== S.trips, peeking = k => S.tut >= 9 && S.peek !== S.trips && hash(S.trips * 9 + k.length * 3) < .35;
+const wants = () => { const l = Object.keys(GOODS).filter(g => !TOWNS[S.at].goods.includes(g)); return l[Math.floor(hash(VT() * 5 + S.at.length) * l.length)]; };
+const dealOn = k => k == 'market' && S.tut >= 9 && S.deal !== VT(), peeking = k => S.tut >= 9 && S.peek !== VT() && hash(VT() * 9 + k.length * 3) < .35;
 const shopPets = () => Object.keys(PETS).filter(k => PETS[k].town == S.at && !S.pets.includes(k));
 const SHX = k => k == 'shelter' ? W - 86 : W * .36, SAYX = k => ({ sx: k == 'keeper' ? W - 46 : k == 'you' ? inShop.x + 6 : k, sy: SFL() - (k == 'keeper' ? 24 : 14) });
 function shopWalk(x, then) { inShop.tx = Math.max(4, Math.min(W - 92, x)); inShop.then = then || null; bubble = null; if (window.FAST) { inShop.x = inShop.tx; const f = inShop.then; inShop.then = null; f?.(); } }
@@ -51,17 +51,17 @@ function shopSpots(k) {
 let gig = null; const NUTS = 8;
 const petList = () => Object.keys(PETS);
 function startShift(k) {
-  if (!free(k)) return; S.shift[k] = S.trips; bubble = null; gig = { k, title: JOBS[k].title, phase: 'ready', t: 0, pts: 0, max: 12, msg: JOBS[k].how }; place = 'gig';
+  if (!free(k)) return; S.shift[k] = VT(); bubble = null; gig = { k, title: JOBS[k].title, phase: 'ready', t: 0, pts: 0, max: 12, msg: JOBS[k].how }; place = 'gig';
   if (k == 'market') Object.assign(gig, { x: 50, tx: 50, items: [], made: 0, max: 14, len: 700 });
   if (k == 'decor') { const l = Object.keys(DECOR).filter(d => DECOR[d].town == S.at), m = Object.keys(DECOR).filter(d => DECOR[d].town && DECOR[d].town != S.at); Object.assign(gig, { stock: [...l, ...m].slice(0, 6), round: 0, max: 4 }); }
   if (k == 'garage') Object.assign(gig, { nut: -1, hot: false, seen: 0, done: Array(NUTS).fill(0), spin: 0 });
-  if (k == 'shelter') Object.assign(gig, { line: Array.from({ length: 13 }, (_, i) => ({ id: petList()[Math.floor(hash(i + S.trips) * petList().length)], want: pick(['bowl', 'brush', 'ball']) })), n: 0, wait: 0, slide: 0 });
+  if (k == 'shelter') Object.assign(gig, { line: Array.from({ length: 13 }, (_, i) => ({ id: petList()[Math.floor(hash(i + VT()) * petList().length)], want: pick(['bowl', 'brush', 'ball']) })), n: 0, wait: 0, slide: 0 });
 }
 const ease = () => rested() ? 1.3 : 1;
 function newOrder() { gig.order = Array.from({ length: [2, 3, 3, 4][gig.round] }, () => pick(gig.stock)); gig.got = 0; gig.show = Math.round((gig.order.length * 26 + 20) * ease()); gig.msg = 'Remember this order.'; }
 function nextNut() { let n; do n = Math.floor(Math.random() * NUTS); while (n == gig.nut); gig.nut = n; gig.hot = gig.seen > 2 && Math.random() < .25; if (!gig.hot) gig.seen++; gig.left = Math.round(Math.max(22, 46 - gig.seen * 2) * ease()); }
 function endShift() {
-  const k = gig.k, q = Math.max(0, gig.pts) / gig.max, was = rank(k); gig.phase = 'done'; gig.pay = Math.round(topPay(k) * (.3 + q * .7)); gig.q = q; S.coins += gig.pay; S.shifts[k] = shifts(k) + 1; gig.up = rank(k) > was; gain(4 + Math.round(q * 4)); feed('rest', -8); feed('wash', -6); feed('social', 6); did('shift'); Sound.fx('happy'); save(); draw(); top0();
+  const k = gig.k, q = Math.max(0, gig.pts) / gig.max, was = rank(k); gig.phase = 'done'; gig.pay = Math.round(topPay(k) * (.3 + q * .7)); gig.q = q; S.coins += gig.pay; S.shifts[k] = shifts(k) + 1; gig.up = rank(k) > was; gain(4 + Math.round(q * 4)); feed('rest', -8); feed('wash', -6); feed('social', 6); did('shift'); advance(1); Sound.fx('happy'); save(); draw(); top0();
 }
 const nutAt = i => { const a = i / NUTS * 6.283 + gig.spin; return [W * .36 + Math.cos(a) * 25, H * .5 + Math.sin(a) * 25]; };
 function gigScene(fl) { // one step and one picture of whatever is being played
@@ -138,7 +138,7 @@ function cupsScene() {
   }); if (isNight()) R('rgba(24,22,84,.2)', 0, 0, W, H);
 }
 function pickCup(i) { gig.pick = i; gig.phase = 'done'; gig.won = i == gig.pea; gig.pay = 16 + level().n * 2; if (gig.won) { S.coins += gig.pay; gain(4); } Sound.fx(gig.won ? 'happy' : 'no'); save(); draw(); }
-const WISHES = [() => { S.coins += 24; return 'Something goes clink. Then clink, clink, clink. 24 coins come back up.'; }, () => { S.rest = S.trips; return 'A warm breeze. You feel as if you slept for a week. You are rested.'; }, () => { const k = townsfolk()[0]; S.friends[k] = (S.friends[k] || 0) + 6; return `${PEOPLE[k].name} waves from down the street for no reason at all. Your friendship grew.`; }, () => 'Plop. A small voice says "thank you".'];
+const WISHES = [() => { S.coins += 24; return 'Something goes clink. Then clink, clink, clink. 24 coins come back up.'; }, () => { S.rest = VT(); return 'A warm breeze. You feel as if you slept for a week. You are rested.'; }, () => { const k = townsfolk()[0]; S.friends[k] = (S.friends[k] || 0) + 6; return `${PEOPLE[k].name} waves from down the street for no reason at all. Your friendship grew.`; }, () => 'Plop. A small voice says "thank you".'];
 const GIG_DO = {
   shift: k => { startShift(k); top0(); }, gigGo: () => { gig.phase = 'play'; if (gig.k == 'decor') newOrder(); top0(); }, gigEnd: () => { leaveGig(); top0(); },
   care: k => { if (gig?.phase != 'play' || gig.slide > 12) return; const p = gig.line[gig.n], ok = k == p.want; if (ok) gig.pts++; gig.msg = ok ? pick(['Very happy.', 'Exactly right.', 'Best day ever.']) : `${PETS[p.id].name} is being polite about it.`; Sound.fx(ok ? 'coin' : 'no'); servedPet(); },
@@ -146,8 +146,8 @@ const GIG_DO = {
   keeper: k => shopWalk(W - 92, () => { inShop.flip = false; Sound.fx('tap'); const line = pick(KEEPER_SAYS[k]); if (S.tut >= 9 && free(k)) { const l = keeper(k, S.at); sheet(`<div class="flex">${face(l, 72)}<div class="speech">${line} Fancy a shift?</div></div><p>${JOBS[k].name}. ${JOBS[k].how} Pays up to ${topPay(k)} coins.</p><button data-do="hire" data-v="${k}">I can help</button><button class="plain" data-do="close">Not now</button>`); } else say(line, SAYX('keeper')); }),
   hire: k => { closeSheet(); startShift(k); top0(); },
   shopper: k => shopWalk(SHX(k) - 18, () => { inShop.flip = false; Sound.fx('tap'); if (!dealOn(k)) return say(pick(SHOPPER_SAYS[k]), SAYX(SHX(k) + 6)); const g = wants(), have = Math.min(2, S.goods[g] || 0), p = Math.max(6, GOODS[g].at[S.at]) * 2; sheet(`<div class="flex">${face(shopper(k), 72)}<div class="speech">I have been looking everywhere for ${GOODS[g].name.toLowerCase()}. I will pay double.</div></div><p>${have ? `You have ${S.goods[g]}. They want ${have}, at ${p} coins each.` : `You are not carrying any. They will be here until you drive off.`}</p>${have ? '<button data-do="deal">Sell to them</button>' : ''}<button class="plain" data-do="close">${have ? 'Keep it' : 'I will look out for some'}</button>`); }),
-  deal: () => { const g = wants(), n = Math.min(2, S.goods[g] || 0), p = Math.max(6, GOODS[g].at[S.at]) * 2; if (!n || S.deal === S.trips) return; S.goods[g] -= n; S.coins += n * p; S.deal = S.trips; Sound.fx('happy'); closeSheet(); toast(`Sold for ${n * p} coins.`); },
-  peek: k => { S.peek = S.trips; const c = 6 + level().n; S.coins += c; Sound.fx('coin'); say(`A raccoon! It drops ${c} coins and pretends to be a hat.`, SAYX(W - 100)); },
+  deal: () => { const g = wants(), n = Math.min(2, S.goods[g] || 0), p = Math.max(6, GOODS[g].at[S.at]) * 2; if (!n || S.deal === VT()) return; S.goods[g] -= n; S.coins += n * p; S.deal = VT(); Sound.fx('happy'); closeSheet(); toast(`Sold for ${n * p} coins.`); },
+  peek: k => { S.peek = VT(); const c = 6 + level().n; S.coins += c; Sound.fx('coin'); say(`A raccoon! It drops ${c} coins and pretends to be a hat.`, SAYX(W - 100)); },
   stroke: i => shopWalk(14 + i * 34 + 16, () => { inShop.flip = true; Sound.fx('happy'); say(pick(PET_SAYS), SAYX(24 + i * 34)); feed('fun', 10); did('pet'); }),
   surprise: () => { if (S.sur) walkTo(S.sur.x + (you.x < S.sur.x ? -18 : 22), GY() + 27, reach(meetSurprise)); },
   wish: () => { if (S.coins < 3 || S.sur?.k != 'well') return; S.coins -= 3; const t = pick(WISHES)(); prize('You made a wish', t); },

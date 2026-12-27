@@ -92,19 +92,22 @@ const EP = {
     hum: { say: 'It stopped. Then it hummed your bit back, but better. You did that for an hour. There is a crowd. They are paying.', end: { news: 'PERSON AND LUGGAGE FORM BAND.', gossip: 'I saw you two live. Before you got big.', coins: 38 } },
     note: { say: 'You wrote "take your time". This morning it was gone, and there was a note back: "thank you, I did".', end: { news: 'LUGGAGE LEAVES UNDER OWN POWER.', gossip: 'I saw a suitcase at the bus stop. It let me go first.', coins: 26 } } } },
 };
-const epSeen = () => Object.keys(S.saga).filter(k => EP[k]?.nodes[S.saga[k]]?.end), epEnd = k => EP[k].nodes[S.saga[k]].end;
-const epHere = () => S.tut < 9 || S.trips < 2 || S.trip || S.epAt === S.trips ? null : Object.keys(EP).find(k => EP[k].town == S.at && !S.saga[k]) || Object.keys(EP).find(k => !EP[k].town && !S.saga[k] && S.trips >= EP[k].min) || null;
+const epSeen = () => Object.keys(S.saga).filter(k => EP[k]?.nodes[S.saga[k]]?.end?.news), epEnd = k => EP[k].nodes[S.saga[k]].end;
+const epFits = k => { const e = EP[k]; if (e.when == 'night' ? part() != 3 : part() != 2) return false; return e.town == S.at && !S.saga[k] && (!e.after || S.saga[e.after]) && (!e.love || !S.partner && hearts(e.love) >= e.need) && (!e.flag || S.flags[e.flag]); };
+const epPlain = () => S.trips < 2 || S.epAt === VT() ? null : Object.keys(EP).find(k => !EP[k].when && EP[k].town == S.at && !S.saga[k]) || Object.keys(EP).find(k => !EP[k].when && !EP[k].town && !S.saga[k] && S.trips >= EP[k].min) || null;
+const epHere = () => S.tut < 9 || S.trip ? null : (S.nightAt === S.clock ? null : Object.keys(EP).find(k => EP[k].when && epFits(k))) || epPlain();
 let ep = null; const EPX = 332;
 const payable = c => Object.entries(c).every(([k, n]) => k == 'coins' ? S.coins >= n : (S.goods[k] || 0) >= n);
 const costText = c => Object.entries(c).map(([k, n]) => k == 'coins' ? `${n} coins` : `${n} ${GOODS[k].name.toLowerCase()}`).join(', ');
 function epGo(node) {
   ep.node = node; ep.phase = 'say'; const e = EP[ep.id].nodes[node].end; if (!e) return;
-  S.saga[ep.id] = node; S.epAt = S.trips; S.coins += e.coins + level().n; if (e.friend) S.friends[e.friend] = (S.friends[e.friend] || 0) + 5; gain(12); feed('social', 25); feed('fun', 20); did('story'); Sound.fx('happy'); save();
+  S.saga[ep.id] = node; EP[ep.id].when ? S.nightAt = S.clock : S.epAt = VT(); if (e.life) remember(e.life); if (e.flag) S.flags[e.flag] = 1; if (e.partner) { S.partner = e.partner; S.since = today(); trail.length = 0; } S.coins += e.coins + level().n; if (e.friend) S.friends[e.friend] = (S.friends[e.friend] || 0) + 5; gain(12); feed('social', 25); feed('fun', 20); did('story'); Sound.fx('happy'); save();
 }
 function epPanel() {
   const E = EP[ep.id], n = E.nodes[ep.node], head = `<div class="head"><span class="fill">${E.who.job[0].toUpperCase() + E.who.job.slice(1)}</span></div><div class="speech">${n.say}</div>`;
   if (ep.phase == 'time') return `${head}${beatBar(ep)}<p>Stop the marker in the green.</p><button class="wide" data-do="epTap">${ep.opt.t}</button>`;
-  if (n.end) return `${head}<div class="paper"><small>The Roughly Times</small><b>${n.end.news}</b></div><p>${n.end.coins + level().n} coins${n.end.friend ? `, and ${PEOPLE[n.end.friend].name} thinks more of you` : ''}. People will remember this.</p><button data-do="leave">Carry on</button>`;
+  if (n.back) return `${head}<button data-do="leave">Sit together a while</button>`;
+  if (n.end) return `${head}${n.end.news ? `<div class="paper"><small>The Roughly Times</small><b>${n.end.news}</b></div>` : `<div class="lifeline"><b>Day ${today()}</b><span>${n.end.life}</span></div>`}<p>${n.end.coins + level().n} coins${n.end.friend ? `, and ${PEOPLE[n.end.friend].name} is closer to you` : ''}. ${n.end.news ? 'People will remember this.' : 'It is in your Journal now.'}</p><button data-do="leave">Carry on</button>`;
   return `${head}${n.opts.map((o, i) => { const q = Array.isArray(o) ? { t: o[0] } : o; return `<button class="plain choice" data-do="epPick" data-v="${i}" ${q.cost && !payable(q.cost) ? 'disabled' : ''}><span>${q.t}</span>${q.cost ? `<small>${costText(q.cost)}</small>` : q.fail ? '<small>needs good timing</small>' : ''}</button>`; }).join('')}`;
 }
 const EP_DO = {

@@ -54,7 +54,7 @@ const PETS = {
   yeti: { name: 'Dumpling', kind: 'dog', town: 'fizz', coat: ['#f3efe6', '#c9bfb2'], cozy: 11, about: 'Mostly fur. Used to being mistaken for a snowdrift.' },
 };
 const UPGRADES = {
-  engine: { name: 'Engine', does: 'Each level makes trips 12% quicker', cost: [140, 380, 800], level: [3, 5, 8] },
+  engine: { name: 'Engine', does: 'Each level uses 20% less fuel', cost: [140, 380, 800], level: [3, 5, 8] },
   rack: { name: 'Roof rack', does: 'Each level carries 4 more goods', cost: [80, 240, 520], level: [2, 4, 7] },
   solar: { name: 'Solar panels', does: 'Each level adds 20% to trip coins', cost: [160, 420, 850], level: [3, 6, 9] },
   loft: { name: 'Upper deck', does: 'A whole second floor to decorate, and room for two more pets', cost: [900], level: [6] },

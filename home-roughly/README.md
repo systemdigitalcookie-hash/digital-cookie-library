@@ -1,6 +1,6 @@
 # Home, Roughly
 
-A pixel art idle game about driving between small towns and decorating your RV. Android, portrait, fully offline.
+A pixel art life story about leaving a job, buying an old motorhome, and what happens on the road: work, friends, night creatures, love and children. Android, portrait, fully offline.
 
 - `app/src/main/assets/www/` is the game. Open `index.html` in a browser to play it without Android.
   - `data.js`: towns, goods, decor, passengers, postcards and text
@@ -12,6 +12,8 @@ A pixel art idle game about driving between small towns and decorating your RV. 
   - `world.js`: needs, daily wants, townsfolk routines and ambient life
   - `episodes.js`: one-time stories with choices that change the towns
   - `street.js`: the mailbox (story), road sign, noticeboard and favors in the street
+  - `days.js`: the game's calendar, living costs, phone calls and roadside events
+  - `heart.js`: the office opening, night creatures, romance, marriage and children
   - `audio.js`: the soundtrack and sound effects, original and synthesised live, with no samples
   - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
