@@ -80,7 +80,7 @@ const decorIcon = (id, max = 60) => { const d = DECOR[id], s = Math.min(2, max /
 let FG = 0, big = null; const roomy = () => tab == 'town' && !place && !S.trip;
 function resize() {
   const w = document.body.clientWidth, dpr = window.devicePixelRatio || 1; SC = Math.max(1, Math.floor(w * dpr / 184)); W = Math.ceil(w * dpr / SC);
-  H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); const spare = roomy() ? Math.max(0, Math.min(64, Math.floor(innerHeight * dpr * .5 / SC) - H)) : 0; FG = Math.floor(Math.min(30, spare * .5)); H += spare; big = roomy(); cv.width = W; cv.height = H; cv.style.width = W * SC / dpr + 'px'; cv.style.height = H * SC / dpr + 'px'; ctx = cv.getContext('2d'); world = canvas(W, H);
+  H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); const spare = roomy() ? Math.max(0, Math.min(100, Math.floor(innerHeight * dpr * .6 / SC) - H)) : 0; FG = Math.floor(Math.min(44, spare * .5)); H += spare; big = roomy(); cv.width = W; cv.height = H; cv.style.width = W * SC / dpr + 'px'; cv.style.height = H * SC / dpr + 'px'; ctx = cv.getContext('2d'); world = canvas(W, H);
 }
 const GY = () => H - 44 - FG, FEET = () => H - 14 - FG;
 const room = () => { const rh = rows() * C; return { x: Math.floor((W - 182) / 2) + 4, y: Math.max(8, GY() - rh + 3), rh }; };
@@ -234,8 +234,8 @@ const VIEW = {
   },
   town() {
     if (place) return (SHOPS[place] ? jobCard(place) : '') + PLACE[place]();
-    if (S.trip) return `<canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b> to go. You can close the app and the van keeps driving. Tap the van to decorate while you wait.</p>${riderCard()}${parcelCard()}${questCard()}`;
-    return `${questCard()}${wantsCard()}`;
+    if (S.trip) return `<canvas id="route" class="px" width="176" height="38"></canvas><p><b id="left"></b> to go. You can close the app and the van keeps driving. Tap the van to decorate while you wait.</p>${riderCard()}${parcelCard()}`;
+    return wantsCard();
   },
   journal() {
     const L = level(), B = { story: () => `${questCard()}${newsCards()}${S.quest ? '<h3>Letters</h3>' : ''}${S.quest ? QUESTS.slice(0, S.quest).reverse().map(q => `<div class="card"><small>${q.ch}</small><h3>${q.t}</h3><p>${q.end}</p>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}</div>`).join('') : ''}`,
@@ -252,6 +252,7 @@ function postcard(c) { paintOn(c, () => { const i = +c.dataset.card, q = POSTCAR
 function drawRoute() { const c = $('#route'); if (!c || !S.trip) return; const [p] = tripNow(), Y = x => 21 + Math.sin(x / 176 * 9.4) * 7; paintOn(c, () => { ctx.clearRect(0, 0, 176, 38); R('#cfe0b8', 0, 0, 176, 38); for (let i = 0; i < 24; i++) R('#b9cf9f', hash(i) * 172, hash(i + 5) * 36, 4, 2); for (let x = 14; x < 162; x++) { R('#6a6478', x, Y(x) - 2, 1, 5); if (x % 6 < 3) R(x / 176 < p ? '#f2b632' : '#d9d4e0', x, Y(x)); } [[8, S.trip.from], [160, S.trip.to]].forEach(([x], i) => blit(sprite('pin' + i, 13, 17, () => { rbox(i ? '#cf5743' : '#1d6349', 0, 0, 12, 12, 3); R(INK, 4, 11, 4, 3); R(INK, 5, 14, 2, 2); R('#fff', 4, 4, 4, 4); }), x - 4, Y(x + 4) - 15)); const x = 16 + Math.min(1, Math.max(0, p)) * 136, m = PAINTS[S.paint]; blit(sprite('mini' + S.paint, 21, 14, () => miniVan(m)), x - 9, Y(x) - 11 - T % 20 / 14); }); }
 function draw() {
   if (big !== roomy()) resize();
+  if (S.tut >= 9 && roomy() && questReady() && S.told !== S.quest) { S.told = S.quest; toast('Something has arrived in the mailbox by your van.'); }
   const tr = S.trip, sub = tab != 'town' || place; $('#place').textContent = tab == 'home' ? cook ? 'Kitchen' : tv ? 'Television' : edit ? 'Decorate' : 'Your van' : tab == 'journal' ? 'Journal' : tab == 'drive' ? 'Where to next?' : place == 'talk' ? PEOPLE[talk.id].name : place == 'gig' ? gig.title : place == 'ep' ? EP[ep.id].who.name : place ? SHOPS[place] : tr ? `To ${TOWNS[tr.to].name}` : TOWNS[S.at].name;
   $('#when').textContent = sub ? moodName()[0].toUpperCase() + moodName().slice(1) : `Level ${level().n}, ${moodName()}`; $('#coins').textContent = S.coins; $('#book').innerHTML = ico('journal', 32); $('#book').style.visibility = tab == 'journal' ? 'hidden' : ''; $('#back').hidden = !sub; $('#spots').innerHTML = spots();
   const m = $('#panel'), y = m.scrollTop, x = $('.tray')?.scrollLeft || 0; m.innerHTML = VIEW[tab](); m.scrollTop = y; if ($('.tray')) $('.tray').scrollLeft = x;

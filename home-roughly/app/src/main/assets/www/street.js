@@ -22,14 +22,21 @@ function chatWith(k) {
   const n = locals()[townsfolk().indexOf(k)]; n.wait = 500; n.go = false; n.to = n.x; n.flip = you.x < n.x; walkTo(n.x + (you.x < n.x ? -17 : 17), GY() + 19, reach(() => give || busy ? askFavor(k) : startTalk(k)));
 }
 const STREET_DO = {
+  story: () => walkTo(MAILX + 24, Math.min(mailY(GY()) + 1, H - 5), reach(() => { you.flip = true; questReady() ? DO.quest() : storySheet(); })),
   chat: chatWith, chatNow: k => { closeSheet(); startTalk(k); top0(); },
   travel: () => { const f = () => { tab = 'drive'; dest = null; }; tab == 'home' ? (f(), top0()) : walkTo(SIGNX + 2, GY() + 15, reach(f)); },
   board: () => walkTo(BOARDX + 9, GY() + 14, reach(boardSheet)),
   job: () => { if (!parcelWaiting()) return; S.job = { to: parcelTo(), pay: parcelPay() }; S.jobAt = S.trips; Sound.fx('place'); closeSheet(); toast(`Parcel loaded. ${TOWNS[S.job.to].name} is waiting for it.`); },
   toward: () => { const h = $('#spots .hint'); if (h) walkTo((parseFloat(h.style.left) + parseFloat(h.style.width) / 2) / 100 * W - 6, you.y); },
 };
-const streetSigns = (c, gy) => [[gy + 9, () => { R('rgba(28,18,48,.28)', SIGNX - c + 5, gy + 8, 14, 2); blit(roadSign(), SIGNX - c, gy - 25); }], [gy + 7, () => { R('rgba(28,18,48,.28)', BOARDX - c + 1, gy + 6, 29, 2); blit(noticeBoard(parcelWaiting()), BOARDX - c, gy - 28); }]];
-const signSpots = gy => spotAt(SIGNX - 2, gy - 27, 27, 38, 'travel', '', 'Drive', 'van drive') + spotAt(BOARDX, gy - 30, 31, 38, 'board', '', S.tut >= 9 && parcelWaiting() ? 'Parcel?' : '', 'high2', 'aria-label="Noticeboard"');
+const MAILX = 100, mailY = gy => Math.min(gy + 50, H - 3);
+const mailbox = full => sprite('mailbox' + full, 22, 28, () => { R('#5a3c30', 9, 14, 4, 13); rbox('#cf5743', 1, 3, 19, 12, 3); R('#e87a5f', 3, 4, 14, 2); rbox('#8a3f38', 2, 6, 7, 8, 2); if (full) { R('#fff6e0', 3, 8, 8, 5); R('#cf5743', 6, 10, 2, 1); R('#f2b632', 16, 0, 2, 6); R('#f2b632', 18, 0, 3, 3); } else R('#8a3f38', 14, 9, 5, 2); });
+function storySheet() {
+  if (S.quest >= QUESTS.length) return sheet('<h2>The mailbox is empty</h2><p>Every letter has been delivered. The old ones are in your Journal.</p><button data-do="close">Close it gently</button>');
+  const q = QUESTS[S.quest], [a, b] = goal(q); sheet(`<h2>${q.t}</h2><p>${q.why}</p>${b > 1 ? meter(a, b) : ''}<p class="where">${q.at}${b > 1 ? `, ${Math.min(a, b)} of ${b}` : ''}</p>${S.tut < 9 ? '' : `<button data-do="showMe">${showMe ? 'Stop showing me' : 'Show me'}</button>`}<button class="plain" data-do="close">Close</button>`);
+}
+const streetSigns = (c, gy) => [[mailY(gy), () => { const y = mailY(gy), hop = questReady() && T % 50 < 6 ? 1 : 0; R('rgba(28,18,48,.28)', MAILX - c + 5, y - 1, 13, 2); blit(mailbox(questReady()), MAILX - c, y - 27 - hop); }], [gy + 9, () => { R('rgba(28,18,48,.28)', SIGNX - c + 5, gy + 8, 14, 2); blit(roadSign(), SIGNX - c, gy - 25); }], [gy + 7, () => { R('rgba(28,18,48,.28)', BOARDX - c + 1, gy + 6, 29, 2); blit(noticeBoard(parcelWaiting()), BOARDX - c, gy - 28); }]];
+const signSpots = gy => spotAt(MAILX - 3, mailY(gy) - 29, 27, 32, 'story', '', questReady() ? 'Letter!' : '', 'high2', 'aria-label="Mailbox, your story"') + spotAt(SIGNX - 2, gy - 27, 27, 38, 'travel', '', 'Drive', 'van drive') + spotAt(BOARDX, gy - 30, 31, 38, 'board', '', S.tut >= 9 && parcelWaiting() ? 'Parcel?' : '', 'high2', 'aria-label="Noticeboard"');
 
 /* ---------- the near side of the road ---------- */
 const NEAR = {
@@ -41,4 +48,4 @@ const NEAR_ART = {
   pump() { rbox('#e0813a', 2, 7, 18, 11, 4); R('#b85a28', 7, 8, 1, 9); R('#b85a28', 14, 8, 1, 9); R('#f2b35a', 4, 9, 2, 5); R('#4f7a3a', 10, 3, 2, 5); }, logs() { [[2, 11], [9, 11], [5, 5]].forEach(([x, y]) => { rbox('#8a5a36', x, y, 9, 7, 2); R('#e0b57e', x + 2, y + 2, 5, 3); }); },
   mound() { rbox('#f4f8fb', 1, 9, 20, 9, 5); R('#ffffff', 5, 9, 9, 2); R('#c4d6e6', 4, 16, 15, 1); }, firlet() { pine(11, 18, 17); }, sled() { R('#cf5743', 2, 9, 17, 3); R('#8a3f38', 4, 12, 2, 4); R('#8a3f38', 14, 12, 2, 4); R('#8d95a8', 1, 16, 19, 1); R('#8d95a8', 19, 12, 1, 4); }, lav() { spikes(2, 18, 18, 5); }, stone() { rbox('#b9b4c8', 3, 9, 16, 9, 4); R('#d9d4e4', 6, 10, 7, 2); },
 };
-const nearSide = (c, gy) => FG ? Array.from({ length: Math.ceil(streetW() / 74) + 1 }, (_, i) => { const x = 20 + i * 74 + hash(i * 3) * 24 - c, y = gy + 47 + Math.floor(hash(i + 5) * (FG - 6)), k = NEAR[S.at][i % 4]; return [y, () => { if (x < -30 || x > W) return; R('rgba(28,18,48,.2)', x + 1, y - 1, 21, 2); blit(sprite('near' + S.at + k, 23, 20, NEAR_ART[k]), x, y - 18); }]; }) : [];
+const nearSide = (c, gy) => FG ? Array.from({ length: Math.ceil(streetW() / 74) + 1 }, (_, i) => { const x = 20 + i * 74 + hash(i * 3) * 24 - c, y = gy + 47 + Math.floor(hash(i + 5) * (FG - 6)), k = NEAR[S.at][i % 4]; return [y, () => { if (x < -30 || x > W || (x + c > 74 && x + c < 128)) return; R('rgba(28,18,48,.2)', x + 1, y - 1, 21, 2); blit(sprite('near' + S.at + k, 23, 20, NEAR_ART[k]), x, y - 18); }]; }) : [];
