@@ -59,8 +59,9 @@ function shopScene(kind, town, W, H, t) {
 }
 const YOU = { hair: '#5b3a2a', shirt: '#f2b632', hat: null };
 const GROOM = { hair: '#7a5236', shirt: '#6f9f6a', hat: null, long: 1, scarf: '#fff3dc' };
+const MECHANIC = { hair: '#2d2233', shirt: '#54607c', hat: '#cf5743', skin: '#c98f66' };
 const keeperId = (kind, town) => Object.keys(PEOPLE).find(k => PEOPLE[k].town == town && PEOPLE[k].runs == kind);
-const keeper = (kind, town) => kind == 'shelter' ? GROOM : kind == 'garage' ? PEOPLE.rue.look : PEOPLE[keeperId(kind, town) || Object.keys(PEOPLE).find(k => PEOPLE[k].town == town)].look;
+const keeper = (kind, town) => kind == 'shelter' ? GROOM : kind == 'garage' && ['dust', 'fizz'].includes(town) ? PEOPLE.rue.look : kind == 'garage' ? MECHANIC : PEOPLE[keeperId(kind, town) || Object.keys(PEOPLE).find(k => PEOPLE[k].town == town)].look;
 function glow(x, y, r, c, a) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.drawImage(cached(`glow${r}${c}${a}`, r * 2 + 2, r * 2 + 2, () => { const [q, w, e] = rgb(c); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = 1 - Math.hypot(i, j) / r; if (d > 0) R(`rgba(${q},${w},${e},${(d * d * a * 4).toFixed(3)})`, i + r, j + r); } }), Math.round(x) - r, Math.round(y) - r); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
 
 /* ---------- 16 x 16 icons ---------- */
@@ -82,5 +83,5 @@ const ICON = {
 const urls = {};
 const url = (key, mk) => urls[key] || (urls[key] = mk().toDataURL());
 const ico = (n, s = 32) => `<img class="px" alt="" width="${s}" height="${s}" src="${url('i' + n, () => sprite('ico' + n, 17, 17, ICON[n]))}">`;
-const face = (look, s = 54) => `<img class="px face" alt="" width="${s}" height="${s}" src="${url('f' + look.hair + look.shirt + look.hat, () => paintOn(canvas(18, 18), () => { R('#cfe0d2', 0, 0, 18, 18); R('#b9d0c0', 0, 12, 18, 6); ctx.drawImage(personSprite(look, 0, false), 0, 0); }))}">`;
+const face = (look, s = 54) => `<img class="px face" alt="" width="${s}" height="${s}" src="${url('f' + Object.entries(look), () => paintOn(canvas(18, 18), () => { R('#cfe0d2', 0, 0, 18, 18); R('#b9d0c0', 0, 12, 18, 6); ctx.drawImage(personSprite(look, 0, false), 0, 0); }))}">`;
 const petFace = (id, s = 78) => `<img class="px" alt="" width="${s}" height="${s * 20 / 26}" src="${url('pet' + id, () => petSprite(id, 'sit', 0))}">`;

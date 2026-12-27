@@ -163,7 +163,7 @@ function townSprite(reg) { // 240 x 100, base line at the bottom, centre 120
 
 /* ---------- people ---------- */
 function personSprite(look, f, blink) {
-  return sprite(`p${look.hair}${look.shirt}${look.hat}${look.skin}|${f}|${blink}`, 18, 30, () => {
+  return sprite(`p${Object.values(look)}|${f}|${blink}`, 18, 30, () => {
     const b = f == 1 || f == 3 ? 1 : 0, sk = look.skin || '#eab98f', y = 5 + b, step = [0, 2, 0, -2][f] || 0, pants = look.pants || '#46507a';
     R(pants, 5, 20 + b, 8, 4); R(INK, 5 + Math.min(0, step), 23, 4, 4); R(pants, 5 + Math.min(0, step), 23, 3, 3); R(INK, 9 + Math.max(0, step), 23, 4, 4); R(pants, 10 + Math.max(0, step), 23, 3, 3); R('#5a3a36', 5 + Math.min(0, step), 26, 4, 2); R('#5a3a36', 10 + Math.max(0, step), 26, 4, 2);
     if (look.long) rbox(look.hair, 2, y + 3, 10, 15, 2);

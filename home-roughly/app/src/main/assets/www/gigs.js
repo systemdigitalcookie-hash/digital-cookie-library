@@ -29,7 +29,7 @@ const KEEPER_SAYS = {
 const SHOPPER_SAYS = { market: ['I came for one jar. I have four.', 'Is it rude to sniff the towels?'], decor: ['Would a cactus judge me?', 'I am only looking. I have been only looking since Tuesday.'], garage: ['They say it is the thingy. It is always the thingy.', 'My car made a noise like a duck.'], shelter: ['I am not adopting. I am just holding this one.', 'That cat winked at me.'] };
 const PET_SAYS = ['Head bump. You have been approved.', 'A very serious sniff.', 'Tail going like a windmill.', 'They sit on your foot. You live here now.'];
 const shopper = k => strangers()[k == 'market' || k == 'garage' ? 0 : 1].look;
-const wants = () => { const l = Object.keys(GOODS).filter(g => !TOWNS[S.at].goods.includes(g)); return l[Math.floor(hash(VT() * 5 + S.at.length) * l.length)]; };
+const wants = () => { const l = landGoods(here()).filter(g => !TOWNS[S.at].goods.includes(g)); return l[Math.floor(hash(VT() * 5 + S.at.length) * l.length)]; };
 const dealOn = k => k == 'market' && S.tut >= 9 && S.deal !== VT(), peeking = k => S.tut >= 9 && S.peek !== VT() && hash(VT() * 9 + k.length * 3) < .35;
 const shopPets = () => Object.keys(PETS).filter(k => PETS[k].town == S.at && !S.pets.includes(k));
 const SHX = k => k == 'shelter' ? W - 86 : W * .36, SAYX = k => ({ sx: k == 'keeper' ? W - 46 : k == 'you' ? inShop.x + 6 : k, sy: SFL() - (k == 'keeper' ? 24 : 14) });

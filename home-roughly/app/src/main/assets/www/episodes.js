@@ -93,26 +93,26 @@ const EP = {
     note: { say: 'You wrote "take your time". This morning it was gone, and there was a note back: "thank you, I did".', end: { news: 'LUGGAGE LEAVES UNDER OWN POWER.', gossip: 'I saw a suitcase at the bus stop. It let me go first.', coins: 26 } } } },
 };
 const epSeen = () => Object.keys(S.saga).filter(k => EP[k]?.nodes[S.saga[k]]?.end?.news), epEnd = k => EP[k].nodes[S.saga[k]].end;
-const epFits = k => { const e = EP[k]; if (e.when == 'night' ? part() != 3 : part() != 2) return false; return e.town == S.at && !S.saga[k] && (!e.after || S.saga[e.after]) && (!e.love || !S.partner && hearts(e.love) >= e.need) && (!e.flag || S.flags[e.flag]); };
+const epFits = k => { const e = EP[k]; if (e.when == 'night' ? part() != 3 : part() != 2) return false; return e.town == S.at && !S.saga[k] && (!e.after || S.saga[e.after]) && (!e.love || !S.partner && hearts(e.love) >= e.need) && (!e.flag || S.flags[e.flag]) && (!e.pal || hearts(e.pal) >= e.need) && (!e.myst || clueCount(e.myst) == 3); };
 const epPlain = () => S.trips < 2 || S.epAt === VT() ? null : Object.keys(EP).find(k => !EP[k].when && EP[k].town == S.at && !S.saga[k]) || Object.keys(EP).find(k => !EP[k].when && !EP[k].town && !S.saga[k] && S.trips >= EP[k].min) || null;
 const epHere = () => S.tut < 9 || S.trip ? null : (S.nightAt === S.clock ? null : Object.keys(EP).find(k => EP[k].when && epFits(k))) || epPlain();
 let ep = null; const EPX = 332;
 const payable = c => Object.entries(c).every(([k, n]) => k == 'coins' ? S.coins >= n : (S.goods[k] || 0) >= n);
 const costText = c => Object.entries(c).map(([k, n]) => k == 'coins' ? `${n} coins` : `${n} ${GOODS[k].name.toLowerCase()}`).join(', ');
 function epGo(node) {
-  ep.node = node; ep.phase = 'say'; const e = EP[ep.id].nodes[node].end; if (!e) return;
-  S.saga[ep.id] = node; EP[ep.id].when ? S.nightAt = S.clock : S.epAt = VT(); if (e.life) remember(e.life); if (e.flag) S.flags[e.flag] = 1; if (e.partner) { S.partner = e.partner; S.since = today(); trail.length = 0; } S.coins += e.coins + level().n; if (e.friend) S.friends[e.friend] = (S.friends[e.friend] || 0) + 5; gain(12); feed('social', 25); feed('fun', 20); did('story'); Sound.fx('happy'); save();
+  vnTo(ep, node); ep.phase = 'say'; const e = EP[ep.id].nodes[node].end; if (!e) return;
+  S.saga[ep.id] = node; EP[ep.id].when ? S.nightAt = S.clock : S.epAt = VT(); ep.got = []; reward(e, ep.got); if (EP[ep.id].myst) { const g = MYST[EP[ep.id].myst].gift; S.bag.push(g); ep.got.push(`${DECOR[g].name}, for your van`); } if (e.partner) { S.partner = e.partner; S.since = today(); trail.length = 0; } S.coins += e.coins + level().n; if (e.friend) S.friends[e.friend] = (S.friends[e.friend] || 0) + 5; gain(12); feed('social', 25); feed('fun', 20); did('story'); Sound.fx('happy'); save();
 }
 function epPanel() {
-  const E = EP[ep.id], n = E.nodes[ep.node], head = `<div class="head"><span class="fill">${E.who.job[0].toUpperCase() + E.who.job.slice(1)}</span></div><div class="speech">${n.say}</div>`;
+  const E = EP[ep.id], n = E.nodes[ep.node], head = `<div class="head"><span class="fill">${E.who.job[0].toUpperCase() + E.who.job.slice(1)}</span></div>${ep.phase == 'time' ? `<div class="speech">${vnLine().t}</div>` : vnBox()}`;
   if (ep.phase == 'time') return `${head}${beatBar(ep)}<p>Stop the marker in the green.</p><button class="wide" data-do="epTap">${ep.opt.t}</button>`;
-  if (n.back) return `${head}<button data-do="leave">Sit together a while</button>`;
-  if (n.end) return `${head}${n.end.news ? `<div class="paper"><small>The Roughly Times</small><b>${n.end.news}</b></div>` : `<div class="lifeline"><b>Day ${today()}</b><span>${n.end.life}</span></div>`}<p>${n.end.coins + level().n} coins${n.end.friend ? `, and ${PEOPLE[n.end.friend].name} is closer to you` : ''}. ${n.end.news ? 'People will remember this.' : 'It is in your Journal now.'}</p><button data-do="leave">Carry on</button>`;
+  if (!vnReady()) return head; if (n.back) return `${head}<button data-do="leave">Sit together a while</button>`;
+  if (n.end) return `${head}${n.end.news ? `<div class="paper"><small>The Roughly Times</small><b>${n.end.news}</b></div>` : `<div class="lifeline"><b>Day ${today()}</b><span>${n.end.life}</span></div>`}<p>${n.end.coins + level().n} coins${n.end.friend ? `, and ${PEOPLE[n.end.friend].name} is closer to you` : ''}. ${n.end.news ? 'People will remember this.' : 'It is in your story now.'}</p>${ep.got?.length ? `<ul class="list">${ep.got.map(g => `<li>${g}</li>`).join('')}</ul>` : ''}<button data-do="leave">Carry on</button>`;
   return `${head}${n.opts.map((o, i) => { const q = Array.isArray(o) ? { t: o[0] } : o; return `<button class="plain choice" data-do="epPick" data-v="${i}" ${q.cost && !payable(q.cost) ? 'disabled' : ''}><span>${q.t}</span>${q.cost ? `<small>${costText(q.cost)}</small>` : q.fail ? '<small>needs good timing</small>' : ''}</button>`; }).join('')}`;
 }
 const EP_DO = {
-  episode: () => { const k = epHere(); if (k) walkTo(EPX + (you.x < EPX ? -18 : 18), GY() + 19, reach(() => { ep = { id: k, node: 'start', phase: 'say' }; place = 'ep'; })); },
-  epPick: i => { const o = EP[ep.id].nodes[ep.node].opts?.[i]; if (!o || ep.phase == 'time') return; if (Array.isArray(o)) { epGo(o[1]); return top0(); } if (o.cost) { if (!payable(o.cost)) return; for (const k in o.cost) k == 'coins' ? S.coins -= o.cost[k] : S.goods[k] -= o.cost[k]; } if (o.fail) Object.assign(ep, { phase: 'time', opt: o, ...beatZone(26) }); else epGo(o.to); top0(); },
+  episode: () => { const k = epHere(); if (k) walkTo(EPX + (you.x < EPX ? -18 : 18), GY() + 19, reach(() => { ep = { id: k, phase: 'say' }; vnTo(ep, 'start'); place = 'ep'; })); },
+  epPick: i => { const o = EP[ep.id].nodes[ep.node].opts?.[i]; if (!o || ep.phase == 'time' || !vnReady()) return; if (Array.isArray(o)) { epGo(o[1]); return top0(); } if (o.cost) { if (!payable(o.cost)) return; for (const k in o.cost) k == 'coins' ? S.coins -= o.cost[k] : S.goods[k] -= o.cost[k]; } if (o.fail) Object.assign(ep, { phase: 'time', opt: o, ...beatZone(26) }); else epGo(o.to); top0(); },
   epTap: () => { if (ep?.phase != 'time') return; const ok = Math.abs(ep.pos - ep.a - ep.w / 2) <= ep.w / 2; Sound.fx(ok ? 'coin' : 'no'); epGo(ok ? ep.opt.to : ep.opt.fail); top0(); },
 };
 const snowman = () => sprite('snowman', 18, 30, () => { disc('#eef5fb', 9, 22, 6); disc('#eef5fb', 9, 13, 4); R(INK, 5, 6, 9, 2); R(INK, 6, 1, 6, 5); R('#cf5743', 6, 5, 6, 1); R(INK, 8, 12); R(INK, 11, 12); R('#e8873a', 10, 14, 4, 1); R('#4d93a0', 5, 17, 8, 2); R(INK, 9, 20); R(INK, 9, 23); R('#7a4f38', 1, 18, 3, 1); R('#7a4f38', 14, 18, 3, 1); });

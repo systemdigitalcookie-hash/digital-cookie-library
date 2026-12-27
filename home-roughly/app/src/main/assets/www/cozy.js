@@ -39,16 +39,17 @@ Object.assign(MEALS, {
 
 /* ---------- what each season looks like ---------- */
 const WASH = ['rgba(150,220,120,.10)', 'rgba(255,226,110,.13)', 'rgba(226,120,50,.24)', 'rgba(236,245,255,.55)'];
-const seasonGround = gy => { if (S.office == null) R(WASH[season()], 0, gy, W, H - gy); };
+const washNow = () => hot() ? WASH[season() % 2] : WASH[season()], frosty = () => season() == 3 && !hot();
+const seasonGround = gy => { if (S.office == null) R(washNow(), 0, gy, W, H - gy); };
 function seasonAir() { // drawn over every outdoor scene
-  if (S.office != null) return; const s = season(), drop = wet();
+  if (S.office != null) return; const s = hot() ? season() % 2 : season(), drop = wet();
   if (s == 3 && (drop || S.at != 'fizz')) for (let i = 0; i < (drop ? 46 : 14); i++) R('#ffffff', (hash(i) * W + Math.sin(T / 20 + i) * 7 + T * .2) % W, (hash(i + 5) * H + T * (.4 + hash(i + 2) * .5)) % H, 1 + i % 2, 1 + i % 2);
   else if (drop) { R('rgba(50,62,104,.22)', 0, 0, W, H); for (let i = 0; i < 54; i++) R('rgba(205,226,255,.6)', (hash(i) * (W + 40) - T * 1.1 % 40 + 40) % W, (hash(i + 9) * H + T * 5.5) % H, 1, 4); }
   else if (s == 0) for (let i = 0; i < 10; i++) { const f = (T * .4 + hash(i) * 160) % 160; R(i % 2 ? '#ffc4d8' : '#fff0f6', (hash(i + 4) * W + f * .5 + Math.sin(f / 9 + i) * 6) % W, f, 2, 1); }
   else if (s == 2 && S.at != 'maple') for (let i = 0; i < 7; i++) { const f = (T * .4 + hash(i) * 150) % 150; R(['#d9843a', '#cf5743', '#f2b632'][i % 3], (hash(i + 4) * W + f * .4 + Math.sin(f / 9 + i) * 7) % W, f, 2, 1); }
   else if (s == 1 && part() < 2) for (let i = 0; i < 3; i++) { const x = (hash(i) * W + T * .35 + i * 60) % (W + 20) - 10, y = H * .5 + i * 14 + Math.sin(T / 11 + i * 2) * 8, f = Math.floor(T / 5 + i) % 2; R(['#ffffff', '#f2a03a', '#8fc3f0'][i], x, y, f ? 1 : 2, 2); R(['#ffffff', '#f2a03a', '#8fc3f0'][i], x + 3, y, f ? 1 : 2, 2); }
 }
-const weatherLine = () => festToday() ? `Today is ${FEST[season()].name}.` : wet() ? season() == 3 ? 'It is snowing, thick and slow. The garden is watered.' : 'It is raining on the roof. The garden is watered.' : ['A soft, clear morning.', 'Already warm, and barely breakfast.', 'Cold hands, bright sky.', 'Frost on the inside of the window.'][season()];
+const weatherLine = () => festToday() ? `Today is ${FEST[season()].name}.` : wet() ? frosty() ? 'It is snowing, thick and slow. The garden is watered.' : 'It is raining on the roof. The garden is watered.' : ['A soft, clear morning.', 'Already warm, and barely breakfast.', 'Cold hands, bright sky.', 'Frost on the inside of the window.'][hot() ? season() % 2 : season()];
 Object.assign(LIFE, {
   season0: () => ({ title: 'Spring arrives', say: 'Somebody has left all the doors in town open. It smells of mud and good ideas.', opts: [['Breathe in', 'There is new seed at the market, and small yellow things coming up along the road.', { feed: { fun: 10 } }]] }),
   season1: () => ({ title: 'Summer arrives', say: 'The van ticks as it warms up. You have not worn proper shoes since Tuesday, and nobody can make you.', opts: [['Shoes off', 'At the office, summer was a rectangle on the carpet that moved.', { feed: { fun: 10 } }]] }),
@@ -97,7 +98,7 @@ const fishBtn = v => e => { if (rod && (!v || e.target.closest?.('#reel'))) rod.
 document.addEventListener('pointerdown', fishBtn(true)); ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, fishBtn(false)));
 document.addEventListener('contextmenu', e => { if (e.target.closest('#reel')) e.preventDefault(); });
 function fishScene() {
-  landscape(S.at, 60, false, () => {}); const y = Math.floor(H * .56), deep = { pickle: '#37789c', dust: '#5f9a94', maple: '#4a7a72', fizz: '#6fb4cc', far: '#6a62a8' }[S.at];
+  landscape(S.at, 60, false, () => {}); const y = Math.floor(H * .56), deep = TOWNS[S.at].water;
   R(mix(deep, isNight() ? '#141440' : '#ffffff', isNight() ? .55 : .12), 0, y, W, H - y); R(mix(deep, '#ffffff', .55), 0, y, W, 1); for (let i = 0; i < 30; i++) R(mix(deep, '#ffffff', isNight() ? .12 : .4), (hash(i) * W + Math.sin(T / 24 + i) * 5 + W) % W, y + 4 + hash(i + 7) * (H - y - 6), 4 + i % 5, 1);
   R('#5a3c30', 0, y + 8, 66, 3); R('#a8743f', 0, y + 2, 68, 6); R('#d6a064', 0, y + 2, 68, 1); for (let x = 8; x < 66; x += 11) R('#7a4f38', x, y + 3, 1, 5); [14, 56].forEach(x => { R('#5a3c30', x, y + 8, 4, 20); }); S.pets.slice(0, 1).forEach(k => pet(k, 4, y + 3, T, 'sit', false)); person(42, y + 3, YOU, T, false);
   const f = rod.phase, bx = f == 'reel' ? 138 - rod.got * .62 + (rod.tug ? Math.sin(T * .9) * 4 : 0) : 138, by = y + 24 + (f == 'bite' ? Math.sin(T) * 3 + 3 : Math.sin(T / 12) * 1.2), tx = 72, ty = y - 26 + (f == 'reel' && rod.hold ? 3 : 0);
@@ -137,7 +138,7 @@ function festEnd(text, log, coins) { S.fest = today(); S.coins += coins; townsfo
 /* ---------- drawn into the street ---------- */
 function cozyStreet(c, gy) {
   if (S.tut < 9) return []; const y = plotY(gy), out = S.plots.map((p, i) => [y, () => { const x = PLOTX(i) - c; R('rgba(28,18,48,.24)', x + 1, y - 1, 19, 2); blit(planter(p), x, y - 29); if (p && !p.wet && !ripe(p)) blit(sprite('icodrop', 17, 17, ICON.drop), x + 2, y - 40 - (T % 40 < 20 ? 1 : 0)); if (ripe(p) && T % 30 < 15) { R('#fffbe0', x + 3, y - 30, 1, 3); R('#fffbe0', x + 2, y - 29, 3, 1); } }]);
-  const py = pondY(gy); out.push([gy + 45, () => { const x = PONDX - c; if (x > W || x < -70) return; const w = { pickle: '#4c93b0', dust: '#6aa8a0', maple: '#5f8f86', fizz: '#8fd0e0', far: '#7a74b8' }[S.at]; for (let j = -10; j <= 10; j++) { const q = Math.sqrt(1 - j * j / 121) * 30; R(mix(w, INK, .35), x + 30 - q - 1, py + j, q * 2 + 2, 1); R(j < -7 ? mix(w, INK, .2) : w, x + 30 - q, py + j, q * 2, 1); } for (let i = 0; i < 6; i++) R(mix(w, '#ffffff', .5), x + 12 + hash(i) * 32 + Math.sin(T / 16 + i) * 2, py - 5 + i * 2.4, 5, 1); [[1, 0], [4, 3], [55, 2]].forEach(([a, b]) => { R('#4f8a4a', x + a, py - 14 + b, 1, 13); R('#7a4f38', x + a - 1, py - 16 + b, 2, 5); }); R('#a8743f', x + 20, py - 11, 20, 4); R('#7a4f38', x + 20, py - 7, 20, 1); if (T % 170 < 22) { const s = T % 170; R('#ffffff', x + 40 - s / 3, py + 2, s * .66 + 2, 1); } }]);
+  const py = pondY(gy); out.push([gy + 45, () => { const x = PONDX - c; if (x > W || x < -70) return; const w = mix(TOWNS[S.at].water, '#ffffff', .18); for (let j = -10; j <= 10; j++) { const q = Math.sqrt(1 - j * j / 121) * 30; R(mix(w, INK, .35), x + 30 - q - 1, py + j, q * 2 + 2, 1); R(j < -7 ? mix(w, INK, .2) : w, x + 30 - q, py + j, q * 2, 1); } for (let i = 0; i < 6; i++) R(mix(w, '#ffffff', .5), x + 12 + hash(i) * 32 + Math.sin(T / 16 + i) * 2, py - 5 + i * 2.4, 5, 1); [[1, 0], [4, 3], [55, 2]].forEach(([a, b]) => { R('#4f8a4a', x + a, py - 14 + b, 1, 13); R('#7a4f38', x + a - 1, py - 16 + b, 2, 5); }); R('#a8743f', x + 20, py - 11, 20, 4); R('#7a4f38', x + 20, py - 7, 20, 1); if (T % 170 < 22) { const s = T % 170; R('#ffffff', x + 40 - s / 3, py + 2, s * .66 + 2, 1); } }]);
   forage().forEach(q => out.push([q.y, () => { const x = q.x - c; R('rgba(28,18,48,.2)', x + 3, q.y - 1, 11, 2); blit(sprite('ico' + q.k, 17, 17, ICON[q.k]), x, q.y - 16); if ((T + q.i * 17) % 46 < 12) { R('#fffbe0', x + 13, q.y - 18, 1, 5); R('#fffbe0', x + 11, q.y - 16, 5, 1); } }]));
   if (festToday()) out.push([gy + 48, () => { R('rgba(28,18,48,.26)', FESTX - c + 1, gy + 47, 31, 2); blit(festTent(), FESTX - c, gy + 13); }]); return out;
 }

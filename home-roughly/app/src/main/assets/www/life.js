@@ -1,6 +1,6 @@
 // Walking around town, and living in the van: cooking, sleeping, TV, music and small comforts.
 const SIGNY = { market: 62, decor: 68, garage: 62, shelter: 60 }, LOT = 124, SHOPX = 372, SHOPW = 58;
-const shopsHere = () => ['market', 'decor', ...(['dust', 'fizz'].includes(S.at) ? ['garage'] : []), 'shelter'];
+const shopsHere = () => ['market', 'decor', ...(TOWNS[S.at].garage ? ['garage'] : []), 'shelter'];
 const streetW = () => SHOPX + shopsHere().length * SHOPW + 8, LOCALX = [158, 300, 270], RIDERX = 212;
 const SHOPFRONT = { pickle: ['#e9e0c8', '#8fbcbc', '#d9b27a', '#b9cfa0'], dust: ['#e79a72', '#efd9ae', '#c9a0a0', '#d9b27a'], maple: ['#b98556', '#d9a872', '#a8743f', '#c9a46a'], fizz: ['#e8d2a8', '#bcd3dc', '#c9b3c9', '#e6c0b0'], far: ['#d9d4e4', '#f0e2cc', '#c0bade', '#cfd8c0'] };
 const shopRow = (reg, list) => sprite('row' + reg + list, list.length * SHOPW, 100, () => list.forEach((k, i) => {
@@ -21,7 +21,7 @@ const CHAT = {
   fizz: ['My eyebrows froze. Then the bath. Now I am brand new.', 'The soda is free if you drink it off the rock.', 'Never lend a towel up here. Never.', 'That mountain hums at night. In tune, mostly.'],
   far: ['Shh. It is nearly dark. We are all very excited.', 'I count windmills to fall asleep. There are three.', 'You can hear lavender grow. It sounds like nothing.', 'Somebody saw a comet and somebody else saw it first.'],
 };
-const strangers = () => (folk[S.at] ||= [0, 1, 2].map(i => { const h = n => hash(S.at.charCodeAt(1) * 3 + i * 17 + n); return { ...walker([236, 395, 455][i]), i, look: { hair: ['#3a2a30', '#8a5a36', '#d9b05a', '#6a6478', '#a8482a'][Math.floor(h(1) * 5)], shirt: ['#7fa35a', '#b56592', '#4d93a0', '#d9843a', '#6d78b8'][Math.floor(h(2) * 5)], skin: ['#eab98f', '#b97a56', '#8f5a3f', '#d9a27a'][Math.floor(h(3) * 4)], hat: h(4) > .6 ? '#8a5a4a' : null, long: h(5) > .5 ? 1 : 0, scarf: h(6) > .6 ? '#e2b53c' : null } }; }));
+const strangers = () => (folk[S.at] ||= [0, 1, 2].map(i => { const h = n => hash(seedOf(S.at) * 3 + i * 17 + n); return { ...walker([236, 395, 455][i]), i, look: { hair: ['#3a2a30', '#8a5a36', '#d9b05a', '#6a6478', '#a8482a'][Math.floor(h(1) * 5)], shirt: ['#7fa35a', '#b56592', '#4d93a0', '#d9843a', '#6d78b8'][Math.floor(h(2) * 5)], skin: ['#eab98f', '#b97a56', '#8f5a3f', '#d9a27a'][Math.floor(h(3) * 4)], hat: h(4) > .6 ? '#8a5a4a' : null, long: h(5) > .5 ? 1 : 0, scarf: h(6) > .6 ? '#e2b53c' : null } }; }));
 const say = (text, who) => { bubble = { text, who, until: T + 110 }; $('#say').textContent = text; };
 function walkTo(x, y, then) {
   you.tx = Math.max(8, Math.min(streetW() - 20, x)); you.ty = Math.max(GY() + 14, Math.min(H - 5, y ?? you.ty)); you.then = then || null; bubble = null; walked++; you.v = Math.hypot(you.tx - you.x, you.ty - you.y) / 60;
@@ -34,7 +34,7 @@ function strollTown() { // one step of everyone on the street
   if (you.moving) { you.x += dx / d * v; you.y += dy / d * v; if (Math.abs(dx) > 1) you.flip = dx < 0; } else { you.x = you.tx; you.y = you.ty; if (you.then) { const f = you.then; you.then = null; f(); } }
   strangers().forEach(s => { if (bubble?.who === s) { s.wait = 40; s.go = false; return; } if (s.wait-- > 0) { s.go = false; return; } if (Math.abs(s.x - s.to) < 1) { s.to = 150 + Math.random() * (streetW() - 190); s.wait = 60 + Math.random() * 160; } else { s.flip = s.to < s.x; s.x += Math.sign(s.to - s.x) * .6; s.go = true; } });
   S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i] ||= { x: you.x - 20 }, fo = ((S.partner ? 1 : 0) + homeKids().length) * 14, goal = you.x + (you.flip ? 16 + fo + i * 22 : -24 - fo - i * 22); a.go = Math.abs(goal - a.x) > 3; if (a.go) { a.flip = goal < a.x; a.x += Math.sign(goal - a.x) * Math.min(2.4, Math.abs(goal - a.x) * .12 + .4); } });
-  const want = Math.max(0, Math.min(streetW() - W, you.x - W / 2)); cam += (want - cam) * .14; if (Math.abs(want - cam) < .3) cam = want;
+  const want = place == 'camera' && shot ? shot.cam : Math.max(0, Math.min(streetW() - W, you.x - W / 2)); cam += (want - cam) * (place == 'camera' ? 1 : .14); if (Math.abs(want - cam) < .3) cam = want;
 }
 function street() {
   strollTown(); const c = Math.round(cam);
@@ -42,7 +42,7 @@ function street() {
     const vy = FEET(), vx = 14 - c, top = vy - 80, items = [];
     items.push([vy, () => { R('rgba(24,16,44,.35)', vx + 3, vy - 2, 102, 4); blit(rvSprite(PAINTS[S.paint], stats(), S.rider && RIDERS[S.rider.id], false, S.up), vx, top); [21, 85].forEach(a => wheel(vx + a, vy - 7, 0, 7)); }]);
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
-    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...cozyStreet(c, gy), ...familyOut(c));
+    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
     strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
@@ -56,8 +56,8 @@ function streetSpots() {
   const gy = GY(), y = FEET(), top = S.up.loft ? 66 : 50; let h = shopsHere().map((k, i) => spotAt(SHOPX + i * SHOPW + 5, gy - SIGNY[k], 46, SIGNY[k] + 6, 'enter', k, SHOPS[k], 'shopfront')).join('');
   h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
   h += spotAt(FIREX - 4, fireY(gy) - 16, 26, 22, 'fire', '', S.tut >= 9 ? 'Fire' : '', '', 'aria-label="Campfire"');
-  h += cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
-  h += surSpot(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
+  h += cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') || freshStory(k) ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
+  h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
   const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
@@ -68,7 +68,7 @@ function follow() { // keeps the tappable layer, bubble and edge arrow in step w
 }
 
 /* ---------- living in the van ---------- */
-let edit = false, cook = null, tv = null, tune = null, doing = null;
+let edit = false, cook = null, tv = null, doing = null;
 const inn = { x: 96, deck: 0, tx: 96, td: 0, sy: 100, climb: 0, then: null, flip: false };
 const USE = {
   shower: ['wash', 'Wash'],
@@ -104,7 +104,7 @@ function useItem(i) {
   const p = S.placed[i], u = USE[p.id], d = DECOR[p.id]; if (!u) return; const x = p.x * C + d.w * C / 2 - 6;
   innWalk(u[0] == 'cook' || u[0] == 'tv' ? x - d.w * 4 - 5 : x, deckOf(p), reach(() => {
     inn.flip = false; if (u[0] == 'cook') { cook = { phase: 'menu' }; Sound.fx('lift'); } else if (u[0] == 'tv') { tv = { ch: Math.floor(Math.random() * SHOWS.length) }; feed('fun', 25); did('tv'); Sound.fx('tap'); }
-    else if (u[0] == 'music') { const l = Object.keys(TUNES), n = l.indexOf(tune || 'home'); tune = l[(n + 1) % l.length]; feed('fun', 12); did('music'); say(`Now playing: ${TUNES[tune]}`, inn); }
+    else if (u[0] == 'music') { const l = myTunes(), n = l.indexOf(S.tune || 'home'); S.tune = l[(n + 1) % l.length]; feed('fun', 12); did('music'); say(`Now playing: ${TUNES[S.tune]}`, inn); }
     else if (u[0] == 'sleep') { doing = { kind: 'sleep', p, until: T + 130, end: () => { did('sleep'); const go = !S.trip; if (go) toMorning(); S.rest = VT(); feed('rest', 100); S.queue = S.queue.filter(q => q != 'ledger'); save(); draw(); sheet(`<h2>${go ? dateName() : 'A nap on the move'}</h2>${go ? `<p>${weatherLine()}</p>` : ''}<div class="speech">${pick(DREAMS)}</div><p>You are rested, so talking and cooking are easier today.</p>${go ? ledgerHtml() : ''}<button data-do="close">Up you get</button>`); } }; Sound.fx('go2'); }
     else if (u[0] == 'wash') { inn.x = inn.tx = x; doing = { kind: 'wash', p, until: T + 120, end: () => { feed('wash', 100); did('wash'); save(); draw(); say(pick(['New person. Same van.', 'The water was warm the whole time. A miracle.', 'I sang both parts.']), inn); } }; Sound.fx('lift'); }
     else { doing = { kind: 'rest', p, until: T + 100 }; say(pick(u[2]), inn); feed('rest', 6); feed('fun', 6); Sound.fx('tap'); }
@@ -119,7 +119,7 @@ const beatZone = w => ({ w, a: 10 + Math.random() * (80 - w), pos: 0, t0: perfor
 function startCook(id) { const m = MEALS[id]; if (!canCook(m)) return; for (const g in m.need) useUp(g, m.need[g]); cook = { phase: 'time', id, n: 0, pts: 0, ...beatZone(30) }; }
 function cookTap() {
   const off = Math.abs(cook.pos - cook.a - cook.w / 2) / (cook.w / 2), got = off <= .4 ? 2 : off <= 1 ? 1 : 0; cook.pts += got; cook.last = ['A bit rushed.', 'Nice.', 'Perfect!'][got]; Sound.fx(got ? 'coin' : 'no');
-  if (++cook.n < 3) { Object.assign(cook, beatZone(30 - cook.n * 4)); return; } cook.phase = 'done'; S.meal = { id: cook.id, left: cook.pts >= 5 ? 2 : 1 }; gain(4); feed('food', 50); did('cook'); Sound.fx('happy');
+  if (++cook.n < 3) { Object.assign(cook, beatZone(30 - cook.n * 4)); return; } cook.phase = 'done'; S.had[cook.id] = 1; S.meal = { id: cook.id, left: cook.pts >= 5 ? 2 : 1 }; gain(4); feed('food', 50); did('cook'); Sound.fx('happy');
 }
 const beatBar = g => `<div class="beat"><span style="left:${g.a}%;width:${g.w}%"></span><span class="best" style="left:${g.a + g.w * .3}%;width:${g.w * .4}%"></span><i id="beat"></i></div>`;
 const plate = (id, s = 48) => `<img class="px" alt="" width="${s}" height="${s}" src="${url('meal' + id, () => sprite('meal' + id, 17, 17, () => { rbox('#fff6e0', 0, 8, 17, 7, 3); rbox(MEALS[id].c, 3, 5, 11, 7, 2); R(mix(MEALS[id].c, '#ffffff', .4), 5, 6, 4, 1); R('#ffffff', 5, 1, 1, 3); R('#ffffff', 10, 0, 1, 3); }))}">`;
@@ -131,7 +131,7 @@ function cookPanel() {
 
 /* ---------- television ---------- */
 const SHOWS = [
-  { name: 'Market Hour', text: () => { const b = Object.keys(GOODS).filter(g => GOODS[g].buy).flatMap(g => S.open.map(t => [GOODS[g].at[t] - GOODS[g].buy, g, t])).filter(q => S.seen.some(t => TOWNS[t].goods.includes(q[1]))).sort((a, b) => b[0] - a[0]), q = b[Math.floor(T / 400) % 3] || b[0]; return `Tonight's tip: ${GOODS[q[1]].name.toLowerCase()} from ${TOWNS[Object.keys(TOWNS).find(t => TOWNS[t].goods.includes(q[1]))].name} fetches ${GOODS[q[1]].at[q[2]]} coins in ${TOWNS[q[2]].name}.`; }, draw(t) { R('#24485a', 0, 0, 96, 60); for (let i = 0; i < 8; i++) R('#2f5a6e', i * 13, 0, 1, 60); for (let i = 0; i < 9; i++) { const h = 8 + Math.sin(i * 1.4 + t / 25) * 6 + i * 2.4; R(i % 2 ? '#f2b632' : '#7fc08a', 40 + i * 6, 44 - h, 4, h); } R('#e9f0e4', 38, 44, 56, 1); blit(personSprite({ hair: '#d9b05a', shirt: '#8a3f58', hat: null, long: 1 }, 0, t % 90 < 5), 12, 22); R('#cf5743', 0, 50, 96, 10); for (let i = 0; i < 12; i++) R('#ffe9a8', ((i * 13 - t * .8) % 156 + 156) % 156 - 20, 54, 8, 2); } },
+  { name: 'Market Hour', text: () => { const b = Object.keys(GOODS).filter(g => GOODS[g].buy).flatMap(g => S.open.filter(sameLand).map(t => [GOODS[g].at[t] - GOODS[g].buy, g, t])).filter(q => S.seen.some(t => TOWNS[t].goods.includes(q[1]))).sort((a, b) => b[0] - a[0]), q = b[Math.floor(T / 400) % 3] || b[0]; return `Tonight's tip: ${GOODS[q[1]].name.toLowerCase()} from ${TOWNS[Object.keys(TOWNS).find(t => TOWNS[t].goods.includes(q[1]))].name} fetches ${GOODS[q[1]].at[q[2]]} coins in ${TOWNS[q[2]].name}.`; }, draw(t) { R('#24485a', 0, 0, 96, 60); for (let i = 0; i < 8; i++) R('#2f5a6e', i * 13, 0, 1, 60); for (let i = 0; i < 9; i++) { const h = 8 + Math.sin(i * 1.4 + t / 25) * 6 + i * 2.4; R(i % 2 ? '#f2b632' : '#7fc08a', 40 + i * 6, 44 - h, 4, h); } R('#e9f0e4', 38, 44, 56, 1); blit(personSprite({ hair: '#d9b05a', shirt: '#8a3f58', hat: null, long: 1 }, 0, t % 90 < 5), 12, 22); R('#cf5743', 0, 50, 96, 10); for (let i = 0; i < 12; i++) R('#ffe9a8', ((i * 13 - t * .8) % 156 + 156) % 156 - 20, 54, 8, 2); } },
   { name: 'The Duck Report', text: () => 'Still a pond. Still ducks. We go live to the pond.', draw(t) { ctx.drawImage(gradient('duck', ['#8fd0e8', '#d9f0e4'], 96, 30), 0, 0); R('#5f9a5a', 0, 26, 96, 8); R('#4c93b0', 0, 34, 96, 26); for (let i = 0; i < 12; i++) R('#86bfd2', (hash(i) * 96 + t * .1) % 96, 36 + hash(i + 3) * 22, 6, 1); for (let i = 0; i < 4; i++) { const x = (i * 28 + t * .25) % 120 - 14, y = 40 + (i % 2) * 9 + Math.sin(t / 12 + i) * 1; blit(sprite('duck', 15, 11, () => { rbox('#f6d770', 0, 4, 11, 7, 2); rbox('#f6d770', 7, 0, 6, 6, 1); R('#e8873a', 12, 3, 3, 2); R(INK, 10, 2); }), x, y); } } },
   { name: 'Very Slow Cooking', text: () => 'Hour nine. The onion has begun to consider it.', draw(t) { R('#e6c79a', 0, 0, 96, 60); for (let x = 0; x < 96; x += 8) R('#dbb988', x, 0, 4, 40); R('#8a5a36', 0, 42, 96, 18); rbox('#5b6078', 30, 26, 36, 17, 3); R('#8d95a8', 32, 28, 32, 2); R('#e5622d', 36, 44, 24, 2); for (let i = 0; i < 4; i++) { const q = (t * .2 + i * 7) % 26; ctx.globalAlpha = 1 - q / 26; disc('#fff', 40 + i * 6 + Math.sin(q / 4) * 2, 24 - q, 2); ctx.globalAlpha = 1; } blit(personSprite({ hair: '#f1ede4', shirt: '#ffffff', hat: '#ffffff' }, 0, t % 140 < 40), 74, 18); } },
   { name: 'Mayor of Nowhere', text: () => 'Episode 212. The mayor discovers the town is a hat.', draw(t) { ctx.drawImage(gradient('mayor', ['#46407f', '#d6697f', '#fbbd6b'], 96, 60), 0, 0); for (let j = 0; j < 14; j++) R('#3a2a48', 48 - 10 - j * .4, 28 + j, 20 + j * .8, 1); R('#3a2a48', 18, 42, 60, 4); [0, 1, 2].forEach(i => { R('#ffe08a', 42 + i * 6, 33, 2, 3); }); R('#2b2038', 0, 50, 96, 10); blit(personSprite({ hair: '#6a6478', shirt: '#33264f', hat: '#33264f', beard: '#b9b4c8' }, Math.floor(t / 8) % 4, false), (t * .3) % 110 - 14, 26); } },

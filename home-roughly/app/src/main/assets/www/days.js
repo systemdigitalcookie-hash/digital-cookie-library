@@ -6,7 +6,7 @@ const clockHour = () => PART_HOUR[typeof S == 'undefined' ? 1 : S.office != null
 const familySize = () => (S.partner ? 1 : 0) + S.kids.filter(k => !k.grown).length, living = () => 12 + level().n * 2 + familySize() * 6;
 function advance(n) { while (n-- > 0) { const next = part() == 3; S.clock++; if (next) newDay(); } }
 function newDay() { // bills, a fresh town, and whatever life has ready
-  shut(); const c = living(), earn = S.partner ? 9 : 0; S.coins += earn; S.bill = { c, earn };
+  shut(); const c = living(), earn = S.partner ? 9 : 0, page = fanPay(); S.coins += earn + page; S.bill = { c, earn, page }; newBrief();
   if (S.coins < c) { S.coins = 0; S.queue.push(S.broke++ ? 'soup' : 'broke'); } else S.coins -= c;
   openBook(); cozyDay(); newSurprise(); findRider(); newWants(); const d = today() - S.left; if (LIFE['call' + d]) S.queue.push('call' + d);
   S.kids.forEach((k, i) => { if (k.again === today()) S.queue.push('kid26:' + i); const e = `kid${today() - k.born}`; if (LIFE[e]) S.queue.push(`${e}:${i}`); });
@@ -44,7 +44,7 @@ function showLife() { const id = S.queue[0]; if (id == 'ledger') { S.queue.shift
 function applyFx(f) { S.coins = Math.max(0, S.coins + (f.coins || 0)); for (const k in f.feed || {}) feed(k, f.feed[k]); if (f.flag) S.flags[f.flag] = 1; if (f.life) remember(f.life); }
 const lifeReady = () => S.queue.length && S.office == null && S.tut >= 9 && !S.report && $('#sheet').hidden && !S.report && !place && tab != 'journal' && !cook && !tv && !edit && !drag && !doing && !you.then && !inn.then && (!S.trip || S.trip.hold);
 function roadEvent() { // half way along the slower roads, something is there
-  const t = S.trip; if (!t || t.met || t.route == 'highway' || S.tut < 9 || tripNow()[0] < .62) return;
+  const t = S.trip; if (!t || t.met || t.route == 'highway' || SEAROUTES[t.route] || S.tut < 9 || tripNow()[0] < .62) return;
   t.met = 1; const l = [0, 1, 2, 3, 4, 5, 6, 7].filter(n => !S.roads.includes(n) && (n != 6 || t.route == 'long')); if (!l.length) { S.roads = []; return; } const n = t.route == 'long' && l.includes(6) ? 6 : pick(l); S.roads.push(n); t.hold = Date.now(); S.queue.unshift('road' + n); save();
 }
 const DAY_DO = {

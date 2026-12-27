@@ -43,7 +43,7 @@ const PEOPLE = {
     ['joke', 'I made a lens so clear I walked into it.', 'Twice! I did not mention the second time!'], ['listen', 'By the time the light gets here, the star may have gone. I think about that at breakfast.', 'Still worth looking, though. Yes. Pass the jam.']],
     tells: ['Everything is far away. That is not sad, it is just optics.', 'Tam came here to look at the sky. Took two years to actually look up.', 'I found a new comet. I have put your van down as co-discoverer. It was parked very helpfully.'] },
 };
-const FRIEND_AT = [14, 36, 70], FRIEND_GIFT = [15, 40, 90];
+const FRIEND_AT = [12, 30, 56], FRIEND_GIFT = [15, 40, 90];
 
 const PETS = {
   mochi: { name: 'Biscuit', kind: 'cat', town: 'pickle', coat: ['#e39a4f', '#f6d3a0'], cozy: 5, about: 'Harbour cat. Has opinions about fish and shares them at dawn.' },

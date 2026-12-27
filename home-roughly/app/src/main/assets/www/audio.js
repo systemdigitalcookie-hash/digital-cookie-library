@@ -32,6 +32,7 @@ class Band {
   play(kind, bus, m, t, dur, vol) {
     const f = freq(m);
     if (kind == 'pluck') { const s = this.ac.createBufferSource(); s.buffer = this.string(m); s.connect(this.env(bus, t, Math.min(dur + .5, 1.5), vol * 1.5, .002, .25, .35)); s.start(t); s.stop(t + 1.8); }
+    else if (kind == 'bell') { const g = this.env(bus, t, .05, vol * .9, .003, 1.6, .5); this.osc('sine', f, t, t + 1.8, g); const h = this.env(bus, t, .02, vol * .35, .002, .5, .5); this.osc('sine', f * 2.76, t, t + .7, h); this.osc('sine', f * 2, t, t + .7, h, 4); }
     else if (kind == 'bass') { const g = this.env(bus, t, dur * .85, vol, .012, .12, .04); this.osc('triangle', f, t, t + dur + .3, g); this.osc('sine', f, t, t + dur + .3, g); }
     else if (kind == 'keys') { const g = this.env(bus, t, dur * .5, vol, .006, 1.1, .35), md = this.ac.createGain(), c = this.osc('sine', f, t, t + dur + 1.4, g); md.gain.setValueAtTime(f * 1.1, t); md.gain.exponentialRampToValueAtTime(f * .05, t + .5); md.connect(c.frequency); this.osc('sine', f * 2, t, t + dur + 1.4, md); }
     else { const g = this.env(bus, t, dur * .92, vol * (kind == 'reed' ? .34 : .8), .05, .16, .5), lf = this.ac.createGain(), e = t + dur + .4; lf.gain.value = kind == 'reed' ? 4 : 9; const os = kind == 'reed' ? [this.osc('sawtooth', f, t, e, g, -5), this.osc('square', f, t, e, g, 6)] : [this.osc('sine', f, t, e, g), this.osc('triangle', f, t, e, g, 3)]; os.forEach(o => lf.connect(o.detune)); this.osc('sine', 5.1, t, e, lf); }
@@ -49,7 +50,7 @@ class Band {
     if (s.style == 'pick') { B(ch.root, 0, 4, .22); B(ch.root, 4, 3, .17); [0, 1, 2, 1, 0, 2, 1, 2].forEach((j, k) => this.play('pluck', bus, nx[j] + (k == 5 ? 12 : 0), at(k), e * 2, k ? .1 : .13)); if (v) { H(2, 'hat', .035); H(6, 'hat', .04); } }
     if (s.style == 'lofi') { B(ch.root, 0, 3, .27); B(ch.root, 5, 2, .2); nx.forEach((m, j) => { this.play('keys', bus, m, at(0) + j * .02, e * 4, .055); if (i % 2) this.play('keys', bus, m, at(5) + j * .015, e * 2, .035); }); H(0, 'kick', .38); H(5, 'kick', .28); H(4, 'snare', .11); for (let k = 0; k < 8; k++) H(k, 'hat', k % 2 ? .045 : .03); }
     if (v == 2 && i < 8) { [0, 2, 1, 2].forEach((j, k) => k * 2 < n && this.play(s.lead == 'keys' ? 'pluck' : 'keys', bus, nx[j] + 12, at(k * 2), e * 2, .06)); return n * e; } // breather
-    let k = 0; const other = { pluck: 'flute', reed: 'pluck', flute: 'keys', keys: 'flute' }[s.lead], lead = v == 1 ? other : s.lead;
+    let k = 0; const other = { pluck: 'flute', reed: 'pluck', flute: 'keys', keys: 'flute', bell: 'flute' }[s.lead], lead = v == 1 ? other : s.lead;
     for (const w of s.tune[i].split(' ')) { const [q, d] = w.split('.'); if (q != '-') this.play(lead, bus, midi(q), at(k), d * e, lead == 'flute' ? .13 : .17); k += +d; }
     return n * e;
   }
