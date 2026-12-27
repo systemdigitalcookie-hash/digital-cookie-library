@@ -1,0 +1,21 @@
+# Home, Roughly
+
+A pixel art idle game about driving between small towns and decorating your RV. Android, portrait, fully offline.
+
+- `app/src/main/assets/www/` is the game. Open `index.html` in a browser to play it without Android.
+  - `data.js`: towns, goods, decor, passengers, postcards and text
+  - `art.js`: every sprite and landscape, drawn in code
+  - `game.js`: travel, decorating, trading, saving and screens
+- `app/src/main/java/` is a small wrapper that shows the game on Android.
+
+## Build the APK
+
+Needs JDK 17 or later, Gradle 8.7 or later and the Android SDK (platform 34), with `ANDROID_HOME` set.
+
+```bash
+gradle assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. `debug.keystore` is a throwaway test key kept here so new builds install over old ones without losing your save. Make a private key before publishing to a store.
+
+The font is Jersey 20, under the SIL Open Font License.
