@@ -128,7 +128,7 @@ const mealLand = k => k[2] == '_' ? k.slice(0, 2) : 'us', decorLand = k => k[2] 
 function entries(l, kind) { // [id, name, known, picture]
   if (kind == 'fish' || kind == 'wild') return Object.keys(IT).filter(k => (IT[k].k == kind || kind == 'wild' && IT[k].k == 'crop') && (IT[k].t && TOWNS[IT[k].t] ? landOf(IT[k].t) == l : l == 'us')).map(k => [k, IT[k].n, S.found[k], ico(k, 40)]);
   if (kind == 'goods') return [...landGoods(l), ...(l == 'us' ? ['herbs'] : [])].map(k => [k, GOODS[k].name, S.had[k], ico(k, 40)]); if (kind == 'meal') return Object.keys(MEALS).filter(k => mealLand(k) == l).map(k => [k, MEALS[k].name, S.had[k], dishPic(MEALS[k].c)]);
-  if (kind == 'home') return Object.keys(DECOR).filter(k => decorLand(k) == l).map(k => [k, DECOR[k].name, S.had[k] || S.bag.includes(k) || S.placed.some(p => p.id == k), decorIcon(k, 44)]); if (kind == 'pet') return Object.keys(PETS).filter(k => landOf(PETS[k].town) == l).map(k => [k, PETS[k].name, S.pets.includes(k), petFace(k, 44)]);
+  if (kind == 'home') return Object.keys(DECOR).filter(k => decorLand(k) == l && potOf(k) < 0).map(k => [k, DECOR[k].name, S.had[k] || S.bag.includes(k) || S.placed.some(p => p.id == k), decorIcon(k, 44)]); if (kind == 'pet') return Object.keys(PETS).filter(k => landOf(PETS[k].town) == l).map(k => [k, PETS[k].name, S.pets.includes(k), petFace(k, 44)]);
   if (kind == 'odd') return oddList(l).map(k => { const a = EP[k].who.art; return [k, EP[k].who.name, Object.keys(EP).some(q => EP[q].who?.art == a && S.saga[q]), `<img class="px" alt="" width="57" height="57" src="${url('b' + a, () => beast(a))}">`]; });
   return POSTCARDS.map((p, i) => [i, p.t, S.cards.includes(i), `<canvas data-card="${i}" class="px" width="60" height="40"></canvas>`]);
 }

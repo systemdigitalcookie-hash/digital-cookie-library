@@ -21,7 +21,7 @@ const CHAT = {
   fizz: ['My eyebrows froze. Then the bath. Now I am brand new.', 'The soda is free if you drink it off the rock.', 'Never lend a towel up here. Never.', 'That mountain hums at night. In tune, mostly.'],
   far: ['Shh. It is nearly dark. We are all very excited.', 'I count windmills to fall asleep. There are three.', 'You can hear lavender grow. It sounds like nothing.', 'Somebody saw a comet and somebody else saw it first.'],
 };
-const strangers = () => (folk[S.at] ||= [0, 1, 2].map(i => { const h = n => hash(seedOf(S.at) * 3 + i * 17 + n); return { ...walker([236, 395, 455][i]), i, look: { hair: ['#3a2a30', '#8a5a36', '#d9b05a', '#6a6478', '#a8482a'][Math.floor(h(1) * 5)], shirt: ['#7fa35a', '#b56592', '#4d93a0', '#d9843a', '#6d78b8'][Math.floor(h(2) * 5)], skin: ['#eab98f', '#b97a56', '#8f5a3f', '#d9a27a'][Math.floor(h(3) * 4)], hat: h(4) > .6 ? '#8a5a4a' : null, long: h(5) > .5 ? 1 : 0, scarf: h(6) > .6 ? '#e2b53c' : null } }; }));
+const strangers = () => { const f = folk[S.at]; if (f?.day === today()) return f; const l = [0, 1, 2].map(i => ({ ...walker([236, 395, 455][i]), i, look: someone(seedOf(S.at) * 3 + i * 17 + today() * 5) })); l.day = today(); return folk[S.at] = l; }; // different faces every day
 const say = (text, who) => { bubble = { text, who, until: T + 110 }; $('#say').textContent = text; };
 function walkTo(x, y, then) {
   you.tx = Math.max(8, Math.min(streetW() - 20, x)); you.ty = Math.max(GY() + 14, Math.min(H - 5, y ?? you.ty)); you.then = then || null; bubble = null; walked++; you.v = Math.hypot(you.tx - you.x, you.ty - you.y) / 60;
@@ -101,16 +101,16 @@ function drawYou(o) { // you, wherever you are in the van and whatever you are u
 }
 const deckOf = p => S.up.loft && p.y + DECOR[p.id].h <= 5 ? 1 : 0;
 function useItem(i) {
-  const p = S.placed[i], u = USE[p.id], d = DECOR[p.id]; if (!u) return; const x = p.x * C + d.w * C / 2 - 6;
+  const p = S.placed[i], u = USE[p.id] || (potOf(p.id) >= 0 ? ['pot', ''] : null), d = DECOR[p.id]; if (!u) return; const x = p.x * C + d.w * C / 2 - 6;
   innWalk(u[0] == 'cook' || u[0] == 'tv' ? x - d.w * 4 - 5 : x, deckOf(p), reach(() => {
-    inn.flip = false; if (u[0] == 'cook') { cook = { phase: 'menu' }; Sound.fx('lift'); } else if (u[0] == 'tv') { tv = { ch: Math.floor(Math.random() * SHOWS.length) }; feed('fun', 25); did('tv'); Sound.fx('tap'); }
+    inn.flip = false; if (u[0] == 'pot') tendPot(potOf(p.id)); else if (u[0] == 'pc') openPc(); else if (u[0] == 'cook') { cook = { phase: 'menu' }; Sound.fx('lift'); } else if (u[0] == 'tv') { tv = { ch: Math.floor(Math.random() * SHOWS.length) }; feed('fun', 25); did('tv'); Sound.fx('tap'); }
     else if (u[0] == 'music') { const l = myTunes(), n = l.indexOf(S.tune || 'home'); S.tune = l[(n + 1) % l.length]; feed('fun', 12); did('music'); say(`Now playing: ${TUNES[S.tune]}`, inn); }
     else if (u[0] == 'sleep') { doing = { kind: 'sleep', p, until: T + 130, end: () => { did('sleep'); const go = !S.trip; if (go) toMorning(); S.rest = VT(); feed('rest', 100); S.queue = S.queue.filter(q => q != 'ledger'); save(); draw(); sheet(`<h2>${go ? dateName() : 'A nap on the move'}</h2>${go ? `<p>${weatherLine()}</p>` : ''}<div class="speech">${pick(DREAMS)}</div><p>You are rested, so talking and cooking are easier today.</p>${go ? ledgerHtml() : ''}<button data-do="close">Up you get</button>`); } }; Sound.fx('go2'); }
     else if (u[0] == 'wash') { inn.x = inn.tx = x; doing = { kind: 'wash', p, until: T + 120, end: () => { feed('wash', 100); did('wash'); save(); draw(); say(pick(['New person. Same van.', 'The water was warm the whole time. A miracle.', 'I sang both parts.']), inn); } }; Sound.fx('lift'); }
     else { doing = { kind: 'rest', p, until: T + 100 }; say(pick(u[2]), inn); feed('rest', 6); feed('fun', 6); Sound.fx('tap'); }
   }));
 }
-const homeSpots = () => { const o = room(); return S.placed.map((p, i) => { const u = USE[p.id], d = DECOR[p.id]; return u ? spotAt(o.x + p.x * C, o.y + p.y * C, d.w * C, d.h * C, 'use', i, u[1], 'use', u[1] ? '' : `aria-label="${d.name}"`) : ''; }).join('') + familySpots(o) + (S.trip ? '' : spotAt(o.x + 161, o.y + o.rh - 18, 22, 26, 'travel', '', 'Drive', 'use')); };
+const homeSpots = () => { const o = room(); return S.placed.map((p, i) => { const q = potOf(p.id), g = q >= 0 && POTS(q), u = USE[p.id] || (q >= 0 ? ['pot', !g ? 'Plant' : ripe(g) ? 'Pick' : g.wet ? '' : 'Water'] : null), d = DECOR[p.id]; return u ? spotAt(o.x + p.x * C, o.y + p.y * C, d.w * C, d.h * C, 'use', i, u[1], 'use', u[1] ? '' : `aria-label="${d.name}"`) : ''; }).join('') + familySpots(o) + (S.trip ? '' : spotAt(o.x + 161, o.y + o.rh - 18, 22, 26, 'travel', '', 'Drive', 'use')); };
 const TUNES = { home: 'Kettle On', road: 'Open Windows', pickle: 'Harbour Waltz', dust: 'Eleven Signs', maple: 'Slow Syrup', fizz: 'Bubbles Up', far: 'Last Light' };
 
 /* ---------- cooking ---------- */
