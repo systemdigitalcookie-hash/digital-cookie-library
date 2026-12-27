@@ -118,7 +118,7 @@ input#cap{width:100%;font:inherit;padding:9px;margin-top:10px;border:3px solid #
 body.wide{max-width:none}
 .wide #spots{right:auto;bottom:auto}
 .full #stage{flex:1;min-height:0}
-.full #panel{flex:none;height:60px;padding:0 16px;overflow:hidden;display:flex;align-items:center;gap:22px}.full #panel h3{display:none}.full .wants{display:flex;gap:8px 28px;flex-wrap:nowrap;width:100%;justify-content:space-around;margin:0}.full .wants>div{margin:0;padding:0;white-space:nowrap}
+.full #panel{flex:none;height:60px;padding:0 16px;overflow:hidden;display:flex;align-items:center;gap:22px}.full #panel h3{display:none}.full .wants{display:flex;gap:8px 16px;flex-wrap:nowrap;width:100%;justify-content:space-around;margin:0}.full .wants>div{margin:0;padding:0;min-width:0;gap:7px;font-size:19px;line-height:1.05}
 .wide:not(.full):not(.side) #panel{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;grid-auto-rows:max-content;align-content:start;padding:16px 20px 24px}
 .wide:not(.full):not(.side) #panel>*{grid-column:1/-1;min-width:0}.wide:not(.full):not(.side) #panel>.card:not(.quest):not(.job):not(.dest),.wide:not(.full):not(.side) #panel>.who{grid-column:auto}
 .wide #panel>button:not(.wide):not(.who):not(.road):not(.choice){justify-self:start}

@@ -8,7 +8,7 @@ Object.assign(ICON, {
 });
 const short = n => n < 1000 ? `${n}` : n < 1e6 ? `${(n / 1000).toFixed(n < 10000 ? 1 : 0).replace(/\.0$/, '')}k` : `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}m`;
 const esc = s => String(s || '').replace(/[<>&"]/g, '').trim();
-const APPS = [['look', 'Lookout', 'look', '#f6d7c0'], ['people', 'People', 'chat', '#cfe6d2'], ['story', 'Story', 'letter', '#ffe9ae'], ['myst', 'Mysteries', 'clue', '#d8d2f0'], ['cards', 'Glossary', 'glossary', '#cfe6ea'], ['trophies', 'Trophies', 'trophy', '#fff0c0'], ['music', 'Music', 'songs', '#ead0e6'], ['settings', 'Settings', 'gear', '#dfe2ea']];
+const APPS = [['look', 'Lookout', 'look', '#f6d7c0'], ['people', 'People', 'chat', '#cfe6d2'], ['story', 'Story', 'letter', '#ffe9ae'], ['myst', 'Mysteries', 'clue', '#d8d2f0'], ['book', 'Guidebook', 'guidebook', '#f2d6c0'], ['cards', 'Glossary', 'glossary', '#cfe6ea'], ['trophies', 'Trophies', 'trophy', '#fff0c0'], ['music', 'Music', 'songs', '#ead0e6'], ['settings', 'Settings', 'gear', '#dfe2ea']];
 const badge = { look: () => S.tut >= 9 && shotsLeft() > 0 && S.fans < 1e9 ? '' : '', story: () => questReady() ? '!' : '', myst: () => LANDS[here()].towns.some(t => MYST[t] && clueCount(t) == 3 && !solved(t)) ? '!' : '', trophies: () => '' };
 function phoneView() {
   if (seg == 'home') return `<div class="phone"><div class="wall"><div class="clock"><b>${['7:12', '1:05', '6:40', '10:18'][part()]}</b><span>${dateName()}, ${TOWNS[S.at].name}</span></div><div class="apps">${APPS.map(([k, n, i, c]) => `<button class="app" data-do="seg" data-v="${k}"><i style="background-color:${c}">${ico(i, 51)}${badge[k]?.() ? '<em>!</em>' : ''}</i><span>${n}</span></button>`).join('')}</div>${S.tut >= 9 ? `<div class="notif">${notice()}</div>` : ''}</div></div>`;
@@ -16,7 +16,7 @@ function phoneView() {
 }
 const notice = () => questReady() ? `${ico('letter', 26)}<span>A letter is waiting in the mailbox by your van.</span>` : S.brief && !S.brief.done ? `${ico('look', 26)}<span>${S.brief.who} would pay ${S.brief.pay} coins for a photo. See Lookout.</span>` : `${ico('look', 26)}<span>${S.fans} people follow you. ${shotsLeft() ? 'They would like to see today.' : 'They have seen today already.'}</span>`;
 const APP = {
-  look: () => lookout(), trophies: () => trophyRoom(), music: () => musicBox(), cards: () => glossary(), myst: () => mysteryBook(),
+  look: () => lookout(), trophies: () => trophyRoom(), music: () => musicBox(), cards: () => glossary(), book: () => guidebook(), myst: () => mysteryBook(),
   story: () => { const L = level(), n = lineAt(); return `<div class="level"><b>Road level ${L.n}</b><span>${L.x} of ${L.of}</span></div>${meter(L.x, L.of)}<div style="height:12px"></div>${questCard() || `<p>${LANDS[here()].name}'s story is told. There are other places, and people here still have things to say.</p>`}${n ? `<h3>${here() == 'us' ? 'Letters' : `Your ${LANDS[here()].name} story`}</h3>${lineHere().slice(0, n).reverse().map(q => `<div class="card"><small>${q.ch}</small><h3>${q.t}</h3><p>${q.end}</p>${q.letter ? `<div class="letter">${q.letter}</div>` : ''}</div>`).join('')}` : ''}${lifeCards()}${newsCards()}`; },
   people: () => who ? personPage(who) : peopleBook(), settings: () => settingsPage(),
 };

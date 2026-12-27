@@ -1,6 +1,6 @@
 // Walking around town, and living in the van: cooking, sleeping, TV, music and small comforts.
 const SIGNY = { market: 62, decor: 68, garage: 62, shelter: 60 }, LOT = 124, SHOPX = 372, SHOPW = 58;
-const shopsHere = () => ['market', 'decor', ...(TOWNS[S.at].garage ? ['garage'] : []), 'shelter'];
+const shopsHere = () => FITS[S.at] ? Object.keys(FITS[S.at]) : ['market', 'decor', ...(TOWNS[S.at].garage ? ['garage'] : []), 'shelter'];
 const streetW = () => SHOPX + shopsHere().length * SHOPW + 8, LOCALX = [158, 300, 270], RIDERX = 212;
 const SHOPFRONT = { pickle: ['#e9e0c8', '#8fbcbc', '#d9b27a', '#b9cfa0'], dust: ['#e79a72', '#efd9ae', '#c9a0a0', '#d9b27a'], maple: ['#b98556', '#d9a872', '#a8743f', '#c9a46a'], fizz: ['#e8d2a8', '#bcd3dc', '#c9b3c9', '#e6c0b0'], far: ['#d9d4e4', '#f0e2cc', '#c0bade', '#cfd8c0'] };
 const shopRow = (reg, list) => sprite('row' + reg + list, list.length * SHOPW, 100, () => list.forEach((k, i) => {
@@ -42,7 +42,7 @@ function street() {
     const vy = FEET(), vx = 14 - c, top = vy - 80, items = [];
     items.push([vy, () => { R('rgba(24,16,44,.35)', vx + 3, vy - 2, 102, 4); blit(rvSprite(PAINTS[S.paint], stats(), S.rider && RIDERS[S.rider.id], false, S.up), vx, top); [21, 85].forEach(a => wheel(vx + a, vy - 7, 0, 7)); }]);
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
-    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
+    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...busDraw(c, gy), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
     strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'zeb' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
@@ -53,14 +53,14 @@ function street() {
 }
 const spotAt = (a, b, w, h, act, v, tag, cls = '', extra = '') => `<button class="spot ${cls}" data-do="${act}" data-v="${v}" ${extra} style="left:${a / W * 100}%;top:${b / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%">${tag ? `<span>${tag}</span>` : ''}</button>`;
 function streetSpots() {
-  const gy = GY(), y = FEET(), top = S.up.loft ? 66 : 50; let h = shopsHere().map((k, i) => spotAt(SHOPX + i * SHOPW + 5, gy - SIGNY[k], 46, SIGNY[k] + 6, 'enter', k, SHOPS[k], 'shopfront')).join('');
+  const gy = GY(), y = FEET(), top = S.up.loft ? 66 : 50; let h = shopsHere().map((k, i) => spotAt(SHOPX + i * SHOPW + 5, gy - Math.min(76, signY(k)), 46, Math.min(76, signY(k)) + 6, 'enter', k, shopName(k), 'shopfront')).join('');
   h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, collector(s.i) ? ico('binder', 24) : '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
   h += spotAt(FIREX - 4, fireY(gy) - 16, 26, 22, 'fire', '', S.tut >= 9 ? 'Fire' : '', '', 'aria-label="Campfire"');
-  h += cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') || freshStory(k) ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
+  h += busSpot(gy) + cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') || freshStory(k) ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
   h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
-  const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); if (tab != 'town' || place || !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
+  const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); if (tab != 'town' || place && place != 'site' || !place && !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
   if (onStreet) strangers().forEach(q => { const e = box.querySelector(`[data-folk="${q.i}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; }); if (onStreet) locals().forEach(q => { const e = box.querySelector(`[data-npc="${q.k}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; });
   const b = $('#say'); if (bubble && T > bubble.until) bubble = null; const at = bubble && (bubble.who?.sx != null ? SHOPS[place] ? [bubble.who.sx, bubble.who.sy] : null : onStreet && bubble.who !== inn ? [(bubble.who.x ?? you.x) + 6 - cam, GY() - 18] : tab == 'home' && !edit && !cook && !tv && bubble.who === inn ? [room().x + inn.x + 6, inn.sy - 30] : null);
   b.hidden = !at; if (at) { const w = cv.getBoundingClientRect().width; b.style.left = Math.max(100, Math.min(w - 100, at[0] * s)) + 'px'; b.style.top = Math.max(56, at[1] * s) + 'px'; }
