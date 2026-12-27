@@ -68,7 +68,7 @@ homeland({
     fizz: { title: 'The guest in bath two', kind: 'visitor', gift: 'us_yesbead',
       hook: `Somebody has been in bath two for six weeks. They tip in perfect glass beads. Nobody has seen them get out.`,
       clues: [
-        { how: 'ask', who: 'bram', hint: `Bram keeps the guest book. Ask who is in bath two.`, say: `"Signed in as A. PERSON. Lovely manners. Thanks the tap. I held out a towel, and a hand came out of the steam and took it. I count fingers, you know, to see who is getting pruned." He folds something. "I have decided that it is not my business. It was not five."` },
+        { how: 'ask', who: 'bram', hint: `Bram keeps the guest book. Ask who is in bath two.`, say: `"Signed in as A. PERSON. Lovely manners. Thanks the tap. I held out a towel, and a hand came out of the steam and took it. I count fingers, to see who is getting pruned." He folds something. "I have decided that it is not my business. It was not five."` },
         { how: 'look', when: 'dusk', x: 425, hint: `Look at the snow outside the baths, in the evening.`, say: `(Bath slippers have been out here. Two left feet, then two right feet, then two more. They go as far as the spring and stop, very close together, for a long time. Somebody has stood here, listening to it.)` },
         { how: 'photo', when: 'night', hint: `Photograph the spring at night. Look hard at the bubbles.`, say: `(The flash has caught every bubble in the spring. They ought to be scattered about. They are not. They are in rows, short ones and long ones, with gaps in between, all the way down. It looks like a page.)` },
       ],
@@ -171,10 +171,10 @@ homeland({
       const p = t % 80 < 12 ? 2 : t % 80 < 20 ? 1 : 0; disc(INK, x + 7, y + 6, 6); disc(['#7fb8d8', '#a9d8c8', '#ffe6a0'][p], x + 7, y + 6, 5); disc(['#a8d4e8', '#d4f0d0', '#fff6d0'][p], x + 6, y + 5, 3); R('#ffffff', x + 4, y + 3, 2, 1); R('#ffffff', x + 4, y + 4); R(['#d8b0e8', '#ffd0a0', '#ffffff'][p], x + 9, y + 8, 2, 2);
     },
     us_keptchair(x, y, t) { // somebody has only gone to put the kettle on
-      [2, 13].forEach(a => { R(INK, x + a - 1, y, 3, 24); R('#a8743f', x + a, y + 1, 1, 22); }); [3, 7].forEach(j => { R(INK, x + 3, y + j - 1, 10, 4); R('#c08a50', x + 3, y + j, 10, 2); });
+      [1, 13].forEach(a => { R(INK, x + a - 1, y, 4, 24); R('#a8743f', x + a, y + 1, 2, 22); }); R(INK, x + 3, y + 1, 10, 4); R('#c08a50', x + 3, y + 2, 10, 2);
+      R('#8f7fc4', x + 3, y + 2, 6, 11); R('#b4a4e4', x + 3, y + 2, 6, 1); R('#f2d37a', x + 3, y + 5, 6, 1); R('#f2d37a', x + 3, y + 9, 6, 1); [3, 5, 7].forEach(a => R('#b4a4e4', x + a, y + 12, 1, 1)); R(INK, x + 9, y + 3, 1, 10);
       rbox('#c08a50', x, y + 13, 16, 4, 1); R('#e0b070', x + 1, y + 14, 14, 1); R(INK, x + 3, y + 20, 10, 1);
-      rbox('#8f7fc4', x + 1, y + 2, 8, 12, 2); for (let j = 0; j < 4; j++) R(j % 2 ? '#c4b4ee' : '#f2d37a', x + 2, y + 4 + j * 2, 6, 1); for (let i = 0; i < 3; i++) R('#c4b4ee', x + 2 + i * 2, y + 14, 1, 1);
-      rbox('#fff3dc', x + 10, y + 10, 5, 4, 1); const q = Math.floor(t / 10) % 3; R('#ffffff', x + 11 + q % 2, y + 7 - q, 1, 2);
+      rbox('#fff3dc', x + 10, y + 10, 4, 4, 1); const q = Math.floor(t / 10) % 3; R('#ffffff', x + 11 + q % 2, y + 7 - q, 1, 2);
     },
     us_smallad(x, y) { // one line, circled
       box('#8a5a36', x, y, 16, 16, '#b57f50'); R('#efe6cc', x + 2, y + 2, 12, 12); R('#6a6258', x + 3, y + 3, 10, 1); [[3, 5, 4], [3, 7, 4], [9, 5, 4], [3, 11, 4], [9, 12, 4], [3, 13, 3]].forEach(([a, b, w]) => R('#a89f8c', x + a, y + b, w, 1)); R('#cf4a3f', x + 7, y + 7, 6, 1); R('#cf4a3f', x + 7, y + 10, 6, 1); R('#cf4a3f', x + 6, y + 8, 1, 2); R('#cf4a3f', x + 13, y + 8, 1, 2); R('#4a4440', x + 8, y + 8, 4, 1); R('#4a4440', x + 8, y + 9, 3, 1);
@@ -189,8 +189,9 @@ homeland({
       for (let i = 0; i < 20; i++) { const s = Math.round(Math.sin(i / 3.4 - t / 9) * (i / 14)), n = i > 15 ? i - 15 : 0; [[2, 6], [8, 6]].forEach(([b, h], r) => { const top = y + b + s + (r ? n : 0), hh = h - n; if (hh > 0) { R(INK, x + 3 + i, top - (r ? 0 : 1), 1, hh + 1); R((i < 8) == !r ? '#f2c23a' : '#3f6fa8', x + 3 + i, top, 1, hh); } }); }
     },
     us_spareo(x, y, t) { // he was excited
-      disc(INK, x + 7, y + 7, 7); disc('#c9443f', x + 7, y + 7, 6); disc(INK, x + 7, y + 7, 3); disc('#8a5a4a', x + 7, y + 7, 2);
-      const f = Math.floor(t / 6) % 3; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; R(i % 3 == f ? '#fff6c0' : '#ff9fb8', x + 7 + Math.round(Math.cos(a) * 5), y + 7 + Math.round(Math.sin(a) * 5)); } R('#8d95a8', x + 6, y + 15, 3, 1);
+      const f = Math.floor(t / 6) % 3, on = (a, b, rx, ry) => ((a - 7.5) / rx) ** 2 + ((b - 7.5) / ry) ** 2 <= 1;
+      for (let b = 0; b < 16; b++) for (let a = 1; a < 15; a++) if (on(a, b, 6.6, 7.6) && !on(a, b, 2.1, 3.1)) R(!on(a, b, 5.8, 6.8) || on(a, b, 2.9, 3.9) ? INK : a < 6 && b < 6 ? '#ff8aa8' : '#e0507c', x + a, y + b, 1, 1);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; R(i % 3 == f ? '#fffbe0' : '#ffc0d0', x + 7.5 + Math.cos(a) * 4.4 | 0, y + 7.5 + Math.sin(a) * 5.4 | 0, 1, 1); }
     },
     us_ruemap(x, y) { // crowded in the middle, and a great deal of clean white paper
       R(INK, x, y + 1, 24, 14); R('#f6ecd0', x + 1, y + 2, 22, 12); R('#e2d2a8', x + 1, y + 13, 22, 1); [[1, 1], [22, 1]].forEach(([a, b]) => R('#cf5743', x + a, y + b, 2, 2));
@@ -198,7 +199,8 @@ homeland({
       for (let j = 0; j < 9; j++) R('#8a6a58', x + 13 + (j % 4 > 1 ? 1 : 0), y + 3 + j, 1, 1); R('#b5653f', x + 14, y + 9, 3, 1); R('#5a4038', x + 17, y + 7, 1, 3); R('#5a4038', x + 20, y + 7, 1, 3); R('#5a4038', x + 17, y + 8, 4, 1); R('#33223a', x + 18, y + 11, 2, 1); R('#33223a', x + 18, y + 12);
     },
     us_onair(x, y, t) { // it only hums a bit
-      rbox('#3a3444', x, y, 24, 8, 1); const on = t % 130 > 3; R(on ? '#e8433f' : '#7a2f33', x + 2, y + 2, 20, 4); const c = on ? '#fff3d8' : '#a8686a'; [[4, 2, 1, 4], [6, 2, 1, 4], [5, 2, 1, 1], [5, 5, 1, 1], [8, 2, 1, 4], [9, 3, 1, 1], [10, 4, 1, 1], [11, 2, 1, 4], [14, 2, 2, 1], [14, 3, 1, 3], [16, 3, 1, 3], [15, 4, 1, 1], [18, 2, 1, 4], [20, 2, 1, 4]].forEach(r => R(c, x + r[0], y + r[1], r[2], r[3]));
+      rbox('#3a3444', x, y, 24, 8, 1); const on = t % 130 > 3; R(on ? '#d8302f' : '#7a2f33', x + 1, y + 1, 22, 6); const c = on ? '#fff3d8' : '#a8686a';
+      ['### #  #  ### # ##.', '# # ## #  # # # # #', '# # # ##  ### # ## ', '### #  #  # # # # #'].forEach((l, j) => [...l].forEach((h, i) => { if (h == '#') R(c, x + 3 + i, y + 2 + j, 1, 1); }));
     },
     us_sampler(x, y) { // one patch from every stop, and one gray one
       R('#5a3c30', x, y + 1, 24, 2); R('#a8743f', x, y + 1, 24, 1); R('#f2b632', x, y); R('#f2b632', x + 23, y); R(INK, x + 1, y + 3, 22, 21); R('#f3ead6', x + 2, y + 3, 20, 20);
