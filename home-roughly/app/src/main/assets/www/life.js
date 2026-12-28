@@ -43,7 +43,7 @@ function stepYou() {
     if (you.moving) { you.x += dx / d * v; you.y += dy / d * v; if (Math.abs(dx) > 1) you.flip = dx < 0; } else { you.x = you.tx; you.y = you.ty; you.sp = 0; if (you.then) { const f = you.then; you.then = null; f(); } }
   }
   S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i] ||= { x: you.x - 20 }, fo = ((S.partner ? 1 : 0) + homeKids().length) * 14, goal = you.x + (you.flip ? 16 + fo + i * 22 : -24 - fo - i * 22); a.go = Math.abs(goal - a.x) > 3; if (a.go) { a.flip = goal < a.x; a.x += Math.sign(goal - a.x) * Math.min(3.2, Math.abs(goal - a.x) * .12 + .4) * dt; } });
-  const want = place == 'camera' && shot ? shot.cam : Math.max(0, Math.min(streetW() - W, you.x + 6 - W / 2)); cam += (want - cam) * (place == 'camera' ? 1 : 1 - Math.pow(.86, dt)); if (Math.abs(want - cam) < .3) cam = want; you.pan = cam != want;
+  const want = place == 'camera' && shot ? shot.cam : Math.max(0, Math.min(streetW() - W, (chatting() && !atSite ? (you.x + themAt().x) / 2 : you.x) + 6 - W / 2)); cam += (want - cam) * (place == 'camera' ? 1 : 1 - Math.pow(.86, dt)); if (Math.abs(want - cam) < .3) cam = want; you.pan = cam != want;
 }
 const aimThumb = () => { const b = cv.getBoundingClientRect(); finger.x = (finger.px - b.left) / b.width * W; finger.y = (finger.py - b.top) / b.height * H; };
 function leadOn() { if (finger.on || !walkable()) return; finger.on = finger.used = true; aimThumb(); bubble = null; if (onFoot()) { you.then = null; you.gx = you.gx || (you.moving ? (you.flip ? -1.5 : 1.5) : 0); walked++; if (!S.tips.includes('hold')) S.tips.push('hold'); } }
@@ -68,7 +68,7 @@ function street() {
     strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'zeb' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
     if (S.sur) items.push(surpriseItem(gy, c));
-    items.push([you.y, () => person(you.x - c, you.y, YOU, T + 20, you.moving, you.flip)]); items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); passersby(c, gy); chatterBubble(c);
+    items.push([you.y, () => person(you.x - c, you.y, YOU, T + 20, you.moving, you.flip)]); items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); passersby(c, gy); chatterBubble(c); hugs(c);
     if (you.moving && !you.then && !finger.on && !you.gx) { const q = T % 16 / 16; ctx.globalAlpha = 1 - q; R('#fff3b8', you.tx - c + 5 - q * 4, you.ty, 3 + q * 8, 1); ctx.globalAlpha = 1; }
   });
 }
@@ -87,7 +87,7 @@ function nearby(box, street) { // only the two things closest to you say what th
   l.sort((a, b) => a[0] - b[0]).forEach(([d, e], i) => e.classList.toggle('near', i < 2 && d < 36));
 }
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
-  const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); if (tab != 'town' || place && place != 'site' || !place && !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
+  const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && (!place || chatting() && !atSite) && !S.trip, box = $('#spots'); if (tab != 'town' || place && place != 'site' || !place && !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
   if (onStreet) strangers().forEach(q => { const e = box.querySelector(`[data-folk="${q.i}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; }); if (onStreet) locals().forEach(q => { const e = box.querySelector(`[data-npc="${q.k}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; });
   if (onStreet) box.querySelectorAll('.spot[data-npc],.spot[data-folk]').forEach(e => e.classList.toggle('hush', !!talkers?.p.some(q => q.k ? q.k == e.dataset.npc : q.i == e.dataset.folk) || !!bubble && (bubble.who?.k ? bubble.who.k == e.dataset.npc : bubble.who?.i != null && bubble.who.i == e.dataset.folk)));
   const away = onStreet || tab == 'town' && (place == 'site' || !place && atSea()); box.classList.toggle('shy', away); if (away) nearby(box, onStreet);

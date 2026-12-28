@@ -13,6 +13,19 @@ const vnReady = () => vnLast() && vnTyped();
 function vnBox() { // one line of the scene. Tap to finish it, tap again for the next
   const l = vnLine(), n = vnWho().name; return `<button class="vn ${l.by || 'tale'}" data-do="vnNext"><span class="name">${l.by == 'me' ? you1() : l.by ? n : ''}</span><span class="line"><span id="typed">${vnTyped() ? l.t : ''}</span><span id="untyped">${vnTyped() ? '' : l.t}</span></span><i class="${vnReady() ? 'off' : ''}"></i></button>`;
 }
+// People talk where they stand. The words go over the head of whoever says them, and the town carries on behind.
+let atSite = false; const hug = []; const chatOver = () => !ep && !!talk && (talk.phase == 'done' || talk.phase == 'ask'), chatReady = () => chatOver() ? talk.lines.length < 2 : vnReady();
+const moreAsks = k => typeof townAsks == 'function' ? townAsks(k) : ''; // what else this person has for you: cards, a job on the house
+function askIn(k, o) { closeSheet(); talk = { id: k, pts: 0, phase: 'ask', lines: [], note: '', btns: '', ...o }; atSite = place == 'site' || atSite && !!trip1; place = 'talk'; Sound.fx('tap'); top0(); }
+const themAt = () => ep ? { x: EPX, y: GY() - 18 } : atSite && trip1 ? { x: (site().folk || []).find(f => f.npc == talk.id)?.x ?? trip1.x + 18, y: siteFeet() - 34 } : { x: locals().find(n => n.k == talk.id)?.x ?? you.x + 17, y: GY() - 18 };
+const youAt = () => atSite && trip1 ? { x: trip1.x, y: siteFeet() - 24 } : { x: you.x, y: you.y - 33 };
+function popHearts(k, n) { for (let i = 0; i < n; i++) hug.push({ k, t: T + i * 4, x: (Math.random() - .5) * 16 }); }
+const hugs = c => { for (let i = hug.length - 1; i >= 0; i--) { const h = hug[i], q = (T - h.t) / 34; if (q > 1) { hug.splice(i, 1); continue; } if (q < 0) continue; const n = locals().find(n => n.k == h.k); if (!n) continue; ctx.globalAlpha = 1 - q * q; const x = Math.round(n.x + 4 + h.x - c + Math.sin(q * 6 + i) * 2), y = Math.round(GY() - 16 - q * 26); R('#cf5743', x, y, 2, 2); R('#cf5743', x + 3, y, 2, 2); R('#cf5743', x, y + 1, 5, 2); R('#cf5743', x + 1, y + 3, 3, 1); R('#cf5743', x + 2, y + 4); R('#ff9a8a', x, y); ctx.globalAlpha = 1; } };
+function placeWords() { // called every frame while somebody is talking
+  const e = $('#panel .vn'); if (!e) return; const b = cv.getBoundingClientRect(), k = b.width / W, c = atSite && trip1 ? trip1.cam : cam, me = e.classList.contains('me'), tale = e.classList.contains('tale'), a = themAt(), y = youAt(), p = me ? y : a, px = tale ? ((a.x + y.x) / 2 + 6 - c) * k : (p.x + 6 - c) * k, w = e.offsetWidth, h = e.offsetHeight, l = Math.max(10, Math.min(b.width - w - 10, px - w / 2));
+  e.style.left = l + 'px'; e.style.top = Math.max(62, (tale ? Math.min(a.y, y.y) : p.y) * k - h - 12) + 'px'; e.style.setProperty('--tail', Math.max(14, Math.min(w - 30, px - l - 8)) + 'px');
+  const n = !ep && locals().find(n => n.k == talk.id); if (n) { n.wait = 60; n.go = false; n.flip = you.x < n.x; }
+}
 function vnStep() { // called every frame: lets the words arrive
   const v = vn(), a = $('#typed'); if (!v || !a || v.phase == 'time' || v.full || !vnNode()) return; if (vnTyped()) { v.full = 1; return draw(); } const t = vnLine().t, n = Math.floor((T - v.from) * 1.7); a.textContent = t.slice(0, n); $('#untyped').textContent = t.slice(n);
 }
@@ -22,10 +35,12 @@ const vnTo = (v, node) => Object.assign(v, { node, line: 0, from: T, full: 0 });
 const oldTalk = k => { const [, a, b] = pick(PEOPLE[k].talks || [['ask', '...', '...']]); return { nodes: { start: { say: [a], opts: [{ t: 'Tell me more', to: 'z', pts: 2 }, { t: 'I know the feeling', to: 'z', pts: 2 }] }, z: { say: [b], end: { pts: 3 } } } }; };
 function sceneFor(k) { const s = SCENES[k], n = S.story[k] || 0; if (!s) return { scene: oldTalk(k), kind: 'small' }; return n < s.story.length && hearts(k) >= n ? { scene: s.story[n], kind: 'story' } : { scene: s.small[Math.floor(hash(VT() * 3.7 + k.length) * s.small.length)], kind: 'small' }; }
 const freshStory = k => S.tut >= 9 && SCENES[k] && S.talked[k] !== VT() && (S.story[k] || 0) < SCENES[k].story.length && hearts(k) >= (S.story[k] || 0);
-function startTalk(id) { talk = { id, ...sceneFor(id), pts: 0, phase: 'say' }; vnTo(talk, 'start'); place = 'talk'; }
+function startTalk(id) { atSite = place == 'site' && !!trip1; talk = { id, ...sceneFor(id), pts: 0, phase: 'say' }; vnTo(talk, 'start'); place = 'talk'; }
 function endTalk() {
   const k = talk.id, e = vnNode().end, b = hearts(k); talk.phase = 'done'; talk.pts += (e.pts || 0) + (mealFx('friend') ? 2 : 0); talk.got = []; S.friends[k] = (S.friends[k] || 0) + talk.pts; S.talked[k] = VT(); if (talk.kind == 'story') S.story[k] = (S.story[k] || 0) + 1;
-  feed('social', 30); did('talk'); reward(e, talk.got, k); const a = hearts(k); talk.tells = PEOPLE[k].tells.slice(b, a); let c = 0; for (let i = b; i < a; i++) c += FRIEND_GIFT[i]; if (c) { S.coins += c; talk.got.push(`${c} coins, for a friend`); } gain(talk.pts + (a - b) * 15); Sound.fx(a > b || talk.got.length ? 'happy' : 'arrive'); save();
+  feed('social', 30); did('talk'); reward(e, talk.got, k); const a = hearts(k); talk.tells = PEOPLE[k].tells.slice(b, a); popHearts(k, a > b ? 9 : 4); let c = 0; for (let i = b; i < a; i++) c += FRIEND_GIFT[i]; if (c) { S.coins += c; talk.got.push(`${c} coins, for a friend`); } gain(talk.pts + (a - b) * 15); Sound.fx(a > b || talk.got.length ? 'happy' : 'arrive');
+  const f = S.tut >= 9 && k == localOf(S.at) && favorHere(); talk.lines = [...talk.tells, ...(f ? [f.ask] : [])]; talk.note = f ? favorLine() : ''; talk.btns = `${f && favorReady() ? '<button data-do="favor">Hand them over</button>' : ''}${askButton(k)}${giftButton(k)}${moreAsks(k)}`; talk.bye = f && !favorReady() ? 'I will bring some' : 'See you';
+  if (talk.got.length) toast(talk.got.join('. ') + '.'); save(); if (!talk.lines.length && !askClue(k) && !moreAsks(k)) { talk = null; place = trip1 && atSite ? 'site' : null; atSite = false; }
 }
 function reward(e, out, by) { // what a scene can leave you with
   if (e.flag) S.flags[e.flag] = by || 1; if (e.life) remember(e.life); if (e.gift) { S.bag.push(e.gift); out.push(`${DECOR[e.gift].name}, for your van`); } if (e.item) { pocket(e.item); out.push(IT[e.item].n); }
@@ -33,12 +48,12 @@ function reward(e, out, by) { // what a scene can leave you with
 }
 function talkPanel() {
   const k = talk.id, p = PEOPLE[k], head = `<div class="head"><span class="fill">${p.job[0].toUpperCase() + p.job.slice(1)}</span>${heartRow(hearts(k))}</div>`;
-  if (talk.phase == 'done') return `${head}<h2>${talk.kind == 'story' && talk.scene.title ? talk.scene.title : `A chat with ${p.name}`}</h2><p>${talk.pts} friendship${talk.kind == 'story' && S.story[k] == 4 ? '. That is a story you will keep' : ''}.</p>${hearts(k) < 3 ? meter(S.friends[k], FRIEND_AT[hearts(k)]) : ''}${talk.tells.map(t => `<div class="speech">${t}</div>`).join('')}${talk.got.length ? `<ul class="list">${talk.got.map(g => `<li>${g}</li>`).join('')}</ul>` : ''}${favorAside()}<div class="pair"><button data-do="leave">Say goodbye</button>${askButton(k)}${giftButton(k)}</div>`;
+  if (chatOver()) return `${talk.lines[0] ? `<button class="vn them" data-do="vnNext"><span class="line">${talk.lines[0]}</span><i class="${talk.lines.length > 1 ? '' : 'off'}"></i></button>` : ''}${talk.lines.length > 1 ? '' : `${talk.note ? `<p class="note">${talk.note}</p>` : ''}<div class="outs">${talk.btns || ''}<button class="${talk.btns ? 'plain' : ''}" data-do="leave">${talk.bye || 'See you'}</button></div>`}`;
   const n = vnNode(), box = vnBox(); if (!vnReady()) return head + box; if (n.end) return `${head}${box}<button class="wide" data-do="vnEnd">Finish</button>`;
   return `${head}${box}${n.opts.map((o, i) => o.need && !S.flags[o.need] ? '' : `<button class="plain choice" data-do="vnPick" data-v="${i}"><span>${o.t}</span>${o.need ? `<small>${PEOPLE[S.flags[o.need]] ? `because of ${PEOPLE[S.flags[o.need]].name}` : 'because of what you know'}</small>` : ''}</button>`).join('')}`;
 }
 const SCENE_DO = {
-  vnNext: () => { const v = vn(); if (!v || v.phase == 'time' || v.phase == 'done') return; if (!vnTyped()) { v.full = 1; return; } if (!vnLast()) { v.line = (v.line || 0) + 1; v.from = T; v.full = 0; Sound.fx('tap'); } else if (talk && !ep && vnNode().end) endTalk(); },
+  vnNext: () => { const v = vn(); if (chatOver()) { if (talk.lines.length > 1) { talk.lines.shift(); Sound.fx('tap'); } return; } if (!v || v.phase == 'time' || v.phase == 'done') return; if (!vnTyped()) { v.full = 1; return; } if (!vnLast()) { v.line = (v.line || 0) + 1; v.from = T; v.full = 0; Sound.fx('tap'); } else if (talk && !ep && vnNode().end) endTalk(); },
   vnEnd: () => { if (talk?.phase == 'say' && vnNode().end) { endTalk(); top0(); } },
   vnPick: i => { const o = vnNode()?.opts?.[i]; if (!o || !talk || !vnReady()) return; talk.pts += o.pts || 0; talk.felt = o.pts >= 3 ? 'love' : o.pts === 0 ? 'thinking' : null; if (o.flag) S.flags[o.flag] = talk.id; vnTo(talk, o.to); Sound.fx(o.pts >= 3 ? 'coin' : 'tap'); top0(); },
 };
