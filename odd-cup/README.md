@@ -10,8 +10,6 @@ Build: `gradle assembleDebug`. The game itself is in `app/src/main/assets/www` (
 
 ## Versions
 
-Every version stays playable in its own folder (`assets/www/v1`, `v2`, ...) and keeps its own save.
-Never change an old one. For a new one: copy the newest folder, give it a new save key in `cup.js`
-and a new `VERSION` in its `index.html`, then add a note at the top of `versions.js`
-(the question, what was added, what was learned).
+`app/src/main/assets/www` holds only the current game, so the app stays small.
+Versions 1 to 25 are in `old` (open `old/index.html` for the list). They are finished: do not change them.
 The same files run in a browser and in the Android app.
