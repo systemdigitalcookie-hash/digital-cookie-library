@@ -38,7 +38,7 @@ const Snd = (() => {
   /* the bar */
   const now = fn => (...a) => { if (!ac || ac.state == 'suspended' && !A.test) return; fn(ac.currentTime + .005, ...a); };
   A.rattle = now((t, v, side) => { const k = side ? .8 : 1.15; for (let i = 0; i < 3; i++) { const u = t + i * .018 + Math.random() * .012; hiss(u, .05, .22 * v, (3200 + Math.random() * 2600) * k, 3); tone((1900 + Math.random() * 1700) * k, u, .06, .06 * v, 'sine'); } hiss(t, .1, .2 * v, 480 * k, 1.2); });
-  A.clink = now((t, v) => { const f = 2100 + Math.random() * 1900; tone(f, t, .07, .07 * v, 'sine'); tone(f * 1.52, t, .04, .03 * v, 'sine'); hiss(t, .025, .1 * v, 5000, 2); }); // one ice cube on the glass
+  A.clink = now((t, v, k = 1) => { const f = (2100 + Math.random() * 1900) * k; tone(f, t, .07, .07 * v, 'sine'); tone(f * 1.52, t, .04, .03 * v, 'sine'); hiss(t, .025, .1 * v, 5000, 2); }); // one ice cube on the glass
   A.slosh = v => { if (!ac) return; const t = ac.currentTime; slosh.gain.setTargetAtTime(v * .4, t, .08); slosh.f.frequency.setTargetAtTime(420 + Math.sin(t * 5) * 160, t, .05); };
   A.stream = (v, full) => { if (!ac) return; const t = ac.currentTime; stream.gain.setTargetAtTime(v * .55, t, .04); stream.f.frequency.setTargetAtTime(500 + full * 1500 + Math.random() * 160, t, .03); if (v > .1 && Math.random() < .5) tone(300 + full * 420 + Math.random() * 90, t, .05, .035, 'sine', 460 + full * 600); }; // the note climbs as the glass fills, like a real one
   A.fizz = v => { if (!ac) return; fizz.gain.setTargetAtTime(v * .05, ac.currentTime, .15); if (Math.random() < v * .6) tone(2600 + Math.random() * 3800, ac.currentTime, .012, .018, 'sine'); }; // foam: thousands of small bubbles, bursting
