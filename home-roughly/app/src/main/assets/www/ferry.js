@@ -1,5 +1,5 @@
 // A night on the ferry: a whole ship to walk about on, with people going the same way.
-const FERRYW = 640, FYR = () => FEET() + 2, FERRYDECK = 134; // the deck is this far down the ship drawing
+const FERRYW = 640, FYR = () => FEET() + 2 + Math.round(DEEP() * .55), FERRYDECK = 134; // the deck is this far down the ship drawing
 const PHRASES = { // three things worth being able to say, for each country
   us: [['How is it going?', 'Nobody is asking. It means hello. Say "Good, you?" and keep walking.'], ['I appreciate it', 'A bigger thank you than thank you.'], ['Keep the change', 'You leave a tip at a diner. Fifteen to twenty percent is usual.']],
   jp: [['Konnichiwa', 'Hello, in the daytime.'], ['Arigatou gozaimasu', 'Thank you, properly.'], ['Oishii', 'Delicious. Say it with your mouth a little bit full.']], hk: [['Nei hou', 'Hello, in Cantonese.'], ['M goi', 'Thank you, when somebody does something for you. It also means please, and excuse me.'], ['Do jeh', 'Thank you, when somebody gives you a present.']],
@@ -52,6 +52,7 @@ function ferryScene() {
   S.pets.slice(0, 2).forEach((k, i) => pet(k, s.x - c + (s.flip ? 18 + i * 16 : -22 - i * 16), y - 1, T + i * 20, s.moving ? 'walk' : 'sit', s.flip)); person(s.x - c, y + 1, YOU, T, s.moving, s.flip);
   const n = isNight(); if (n) { R('rgba(24,22,84,.2)', 0, 0, W, H); [[44, 54], [86, 54], [128, 54], [170, 54], [270, 66], [320, 66], [400, 80], [430, 80], [460, 80]].forEach(([x, h]) => glow(x - c, top + h, 34, '#ffd27a', .1)); }
   for (let i = 0; i < 26; i++) { const q = (T * 2 + i * 23) % (W + 40), hy = Math.min(H - 3, y + 58 + Math.sin(i + T / 20) * 2); R(n ? '#8f9ad0' : '#ffffff', W - q, hy, 6 + i % 7, 2); } R(n ? '#22306a' : '#3f86a4', 0, y + 61, W, H);
+  for (let y1 = y + 70, j = 0; y1 < H; y1 += 9 + j, j++) for (let i = 0; i < 5; i++) { const q = (T * (1 + j * .25) + i * 53 + j * 31) % (W + 50); R(n ? '#33448a' : j % 2 ? '#5fa3bd' : '#7fbccb', W - q, y1 + Math.round(Math.sin(T / 16 + i + j) * 1.5), 9 + (i * 5 + j * 3) % 12 + j, 1 + (j > 3)); }
   if (S.trip.end - Date.now() < 1400) R(`rgba(20,16,36,${1 - Math.max(0, S.trip.end - Date.now()) / 1400})`, 0, 0, W, H); const box2 = $('#spots'); if (tab == 'town' && !place) box2.style.transform = `translateX(${-c * cv.getBoundingClientRect().width / W}px)`;
 }
 function ferrySpots() { const y = FYR(); return spotAt(24, y - 60, 106, 60, 'home', '', 'Your van', 'van') + spotAt(356, y - 48, 22, 48, 'seaBuy', '', 'Cards') + spotAt(396, y - 40, 70, 38, 'seaEat', '', S.trip.sea.ate ? '' : 'Noodles') + spotAt(474, y - 32, 20, 34, 'seaLand', '', 'Captain', 'high2') + spotAt(598, y - 32, 20, 32, 'seaLook', '', 'Look') + seaFolk().map((f, i) => spotAt(f.x - 5, y - 31, 22, 33, 'seaTalk', i, S.trip.sea['met' + i] ? '' : f.name.split(' ').slice(-1)[0].length > 9 ? 'Talk' : f.name.replace(/^(A|An|The) .*/, 'Talk'), 'high2')).join(''); }

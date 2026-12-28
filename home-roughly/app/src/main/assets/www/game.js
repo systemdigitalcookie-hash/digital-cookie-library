@@ -89,12 +89,12 @@ const cv = $('#scene'); let W = 200, H = 150, SC = 2, world;
 const decorIcon = (id, max = 60) => { const d = DECOR[id], s = Math.min(2, max / (d.w * C), max / (d.h * C)); return `<img class="px" alt="" src="${url('d' + id, () => { const c = decorSprite(id, 30, '#8fc3d6')[0]; return paintOn(canvas(d.w * C + 2, d.h * C + 1), () => ctx.drawImage(c, -2, -3)); })}" width="${Math.round((d.w * C + 2) * s)}" height="${Math.round((d.h * C + 1) * s)}">`; };
 let FG = 0, big = null; const roomy = () => tab == 'town' && !place && (!S.trip || !!S.trip.sea) && S.office == null;
 function resize() { // three layouts: phone, wide (unfolded or tablet) and side (wide, turned sideways)
-  const dpr = window.devicePixelRatio || 1, B = document.body, wide = Math.min(innerWidth, innerHeight) >= 540, side = wide && innerWidth > innerHeight * 1.05; big = roomy(); FG = 0;
-  B.classList.toggle('wide', wide); B.classList.toggle('side', side && !big); B.classList.toggle('full', wide && big);
+  const dpr = window.devicePixelRatio || 1, B = document.body, wide = Math.min(innerWidth, innerHeight) >= 540, side = wide && innerWidth > innerHeight * 1.05, flat = !wide && innerWidth > innerHeight; big = roomy(); FG = 0;
+  B.classList.toggle('wide', wide); B.classList.toggle('side', side && !big); B.classList.toggle('full', big); B.classList.toggle('slim', !wide && big);
   const st = $('#stage'), w = wide ? st.clientWidth || (side && !big ? B.clientWidth * .6 : B.clientWidth) : B.clientWidth; SC = Math.max(1, Math.floor(w * dpr / (wide && !(side && !big) ? 222 : 184))); W = Math.ceil(w * dpr / SC);
-  if (wide && big) { H = Math.max(128, Math.ceil(st.clientHeight * dpr / SC)); FG = Math.max(0, Math.min(44, Math.floor((H - 128) * .5))); }
+  if (big) { if (!wide) { SC = Math.max(1, Math.floor(flat ? Math.min(w * dpr / 222, st.clientHeight * dpr / 140) : w * dpr / 150)); W = Math.ceil(w * dpr / SC); } H = Math.max(128, Math.ceil(st.clientHeight * dpr / SC)); FG = Math.max(0, Math.min(136, Math.floor((H - 128) * .54))); } // the town fills the screen, with the ground at the bottom under your thumb
   else if (side) { H = Math.max(128, Math.ceil((innerHeight - st.offsetTop) * dpr / SC)); FG = Math.max(0, Math.min(60, Math.floor((H - 150) * .5))); }
-  else { H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); const spare = big ? Math.max(0, Math.min(100, Math.floor(innerHeight * dpr * .6 / SC) - H)) : 0; FG = Math.floor(Math.min(44, spare * .5)); H += spare; }
+  else { H = Math.min(150, Math.max(128, Math.floor(innerHeight * dpr * .42 / SC))); }
   cv.width = W; cv.height = H; [cv, $('#spots')].forEach(e => { e.style.width = W * SC / dpr + 'px'; e.style.height = H * SC / dpr + 'px'; }); ctx = cv.getContext('2d'); world = canvas(W, H);
 }
 const GY = () => H - 44 - FG, FEET = () => H - 14 - FG;
@@ -110,7 +110,7 @@ function landscape(reg, sc, town, front) { // everything outdoors; `front` draws
   else for (let i = 0; i < 26; i++) R(BANK[reg][i % 2 ? 0 : 3], ((hash(i) * 340 - sc * .3) % 340 + 340) % 340, hor + 3 + hash(i + 4) * 20, 3, 1);
   if (!TOWNS[reg].sea && S.office == null) R(washNow(), 0, hor, W, 30);
   const tx = LOT - Math.round(sc); if (town) { const l = shopsHere(); ctx.drawImage(roadside(reg), 0, 0, LOT + 8, 84, -sc, gy - 80, LOT + 8, 84); blit(FITS[reg] ? fitRow(reg) : shopRow(reg, l), SHOPX - sc, gy - 96); l.forEach((k, i) => { if (!FITS[reg] && k != 'garage') LIGHTS.push([SHOPX - sc + i * SHOPW + (k == 'shelter' ? 12 : 11), gy - 96 + { market: 81, decor: 76, shelter: 78 }[k], k == 'shelter' ? 8 : 14, 6]); }); blit(townSprite(reg), tx, gy - 96); TOWN_LIGHTS[reg].forEach(([x, y, w, h, c]) => LIGHTS.push([tx + x, gy - 96 + y, w, h, c])); } else tile(roadside(reg), sc * .6, gy - 80, W);
-  tile(bank(reg), sc, gy, W); if (FG) { ctx.save(); ctx.beginPath(); ctx.rect(0, gy + 62, W, 40); ctx.clip(); tile(bank(reg), sc + 70, gy + 25, W); ctx.restore(); } seasonGround(gy); if (town) { smoke(reg, tx, gy); if (typeof LIVE != 'undefined') LIVE[reg]?.(tx, gy); } front(gy); if (town) bunting(sc, gy);
+  tile(bank(reg), sc, gy, W); if (FG) { ctx.save(); ctx.beginPath(); ctx.rect(0, gy + 62, W, H); ctx.clip(); for (let y = gy + 62, i = 1; y < H; y += 26, i++) { ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, 26); ctx.clip(); tile(bank(reg), sc + i * 70, y - 37, W); ctx.restore(); } ctx.restore(); } if (town && parky()) tile(parkPath(reg), sc, H - 41, W); seasonGround(gy); if (town) { smoke(reg, tx, gy); if (typeof LIVE != 'undefined') LIVE[reg]?.(tx, gy); } front(gy); if (town) bunting(sc, gy);
   ctx.globalCompositeOperation = 'source-atop'; R(TINT[phase()], 0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx = main; ctx.drawImage(world, 0, 0);
   if (isNight()) LIGHTS.forEach(([x, y, w, h, c]) => { R(c || '#ffd97a', x, y, w, h); glow(x + w / 2, y + h / 2, 13, c || '#ffb84a', .09); });
   if (reg == 'maple') for (let i = 0; i < 9; i++) { const f = (T * .35 + hash(i) * 120) % 120; R(['#d85f3a', '#fbc662', '#e98a38'][i % 3], (hash(i + 4) * W + Math.sin(f / 9 + i) * 8 - sc * .8 % W + W * 9) % W, f * .95, 2, 1); }
@@ -290,9 +290,15 @@ document.addEventListener('visibilitychange', () => document.hidden ? Sound.paus
 function frame9(name, edge, face, hi, lo) { const c = paintOn(canvas(9, 9), () => { R(edge, 1, 0, 7, 9); R(edge, 0, 1, 9, 7); R(face, 1, 1, 7, 7); R(hi, 1, 1, 7, 1); R(lo, 1, 7, 7, 1); R(edge, 1, 1); R(edge, 7, 1); R(edge, 1, 7); R(edge, 7, 7); }); document.documentElement.style.setProperty('--f-' + name, `url(${c.toDataURL()})`); }
 frame9('btn', '#12382b', '#23755a', '#5fb58f', '#175240'); frame9('press', '#12382b', '#175240', '#12382b', '#23755a'); frame9('off', '#a7b096', '#c6cdb2', '#d6dcc4', '#b4bca0'); frame9('plain', '#1d6349', '#fbfcf3', '#ffffff', '#d3dabd'); frame9('card', '#b3bd98', '#fbfcf3', '#ffffff', '#e2e7cd'); frame9('quest', '#8a5a2a', '#ffe9ae', '#fff8dc', '#eec46c'); frame9('speech', '#2b2233', '#ffffff', '#ffffff', '#e4e0ea'); frame9('on', '#8a5a2a', '#f2b632', '#ffe08a', '#c98a24');
 
-let last = 0, sec = 0;
+// Hold a thumb anywhere on the ground and you walk towards it. A quick tap still walks you to the spot.
+$('#stage').addEventListener('pointerdown', e => { finger.used = false; if (!e.isPrimary || !walkable()) return; const b = e.target.closest('button'); if (b && !b.classList.contains('spot')) return; Object.assign(finger, { down: true, on: false, spot: !!b, x0: e.clientX, y0: e.clientY, at: performance.now(), px: e.clientX, py: e.clientY }); });
+addEventListener('pointermove', e => { if (finger.down && e.isPrimary) { finger.px = e.clientX; finger.py = e.clientY; if (Math.hypot(e.clientX - finger.x0, e.clientY - finger.y0) > (finger.spot ? 16 : 9)) leadOn(); if (finger.on) aimThumb(); } });
+const thumbUp = () => { finger.down = finger.on = false; }; ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, thumbUp));
+document.addEventListener('click', e => { if (finger.used && e.target.closest('#stage')) { e.stopPropagation(); e.preventDefault(); } finger.used = false; }, true);
+
+let last = 0, sec = 0, between = 0;
 function frame(now) {
-  requestAnimationFrame(frame); if (now - last < 32) return; last = now; T++;
+  requestAnimationFrame(frame); if (now - last < 32) { if (now - between > 14 && gliding()) { between = now; street(); follow(); } return; } last = between = now; T++; holdWalk();
   roadEvent(); if (S.trip?.hold && !S.queue.length) S.trip.hold = 0; if (lifeReady()) showLife(); if (S.trip && !S.trip.hold && Date.now() >= S.trip.end) { arrive(); drag = null; draw(); }
   if (S.report && $('#sheet').hidden) report(); if (T % 60 == 0) trophyCheck();
   Sound.want = S.tune || (tab == 'home' ? 'home' : S.trip ? 'road' : S.at);

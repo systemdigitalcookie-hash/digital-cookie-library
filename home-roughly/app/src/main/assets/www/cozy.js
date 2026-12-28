@@ -84,10 +84,10 @@ const packShop = () => Object.keys(S.pack).length ? `<h3>Sell from your basket</
 
 /* ---------- things to pick up ---------- */
 const wildHere = () => Object.keys(IT).filter(k => IT[k].k == 'wild' && (IT[k].s === season() || IT[k].t == S.at));
-const forage = () => { if (S.tut < 9) return []; const l = wildHere(), got = S.forage?.at === VT() ? S.forage.got : []; return Array.from({ length: 3 + S.gear.basket }, (_, i) => i).filter(i => !got.includes(i)).map(i => ({ i, k: l[Math.floor(hash(VT() * 5.3 + i * 11) * l.length)], x: 352 + i * 170 / (3 + S.gear.basket) + hash(VT() * 2.1 + i) * 24, y: Math.min(GY() + 50 + hash(VT() + i * 4) * 28, H - 5) })); };
+const forage = () => { if (S.tut < 9) return []; const l = wildHere(), got = S.forage?.at === VT() ? S.forage.got : []; return Array.from({ length: 3 + S.gear.basket }, (_, i) => i).filter(i => !got.includes(i)).map(i => ({ i, k: l[Math.floor(hash(VT() * 5.3 + i * 11) * l.length)], x: 352 + i * 170 / (3 + S.gear.basket) + hash(VT() * 2.1 + i) * 24, y: Math.min(GY() + 50 + hash(VT() + i * 4) * (28 + DEEP() * .7), H - 5) })); };
 
 /* ---------- fishing ---------- */
-const PONDX = 284, pondY = gy => Math.min(gy + 66, H - 13), LURES = 4; let rod = null;
+const PONDX = 284, pondY = gy => Math.min(gy + 66 + DEEP() * .45, H - 13), LURES = 4; let rod = null;
 const luresLeft = () => LURES - (S.lures?.at === VT() ? S.lures.n : 0);
 function cast() { rod = { phase: 'wait', at: T + 40 + Math.random() * 90 }; }
 function bite() { const l = Object.keys(IT).filter(k => IT[k].t == S.at && IT[k].k == 'fish'), odd = part() == 3 || wet() ? .38 : .1; rod.id = Math.random() < odd ? l.find(k => IT[k].rare) : pick(l.filter(k => !IT[k].rare)); rod.phase = 'bite'; rod.at = T + 48; Sound.fx('lift'); draw(); }

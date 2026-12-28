@@ -41,7 +41,7 @@ function ledgerHtml() {
 }
 const morningSheet = () => sheet(`<h2>${dateName()}</h2><p>${weatherLine()}</p>${ledgerHtml()}<button data-do="close">Start the day</button>`);
 const gearShop = () => `${pcShop()}<h3>Earn more</h3>${Object.keys(GEAR).map(k => { const g = GEAR[k], l = S.gear[k], c = g.cost[l]; return `<div class="card flex">${ico(g.i, 40)}<div><b>${g.n}</b> <span class="pips">${g.cost.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span><p>${c ? g.does(l) : 'As good as it gets'}</p></div>${c ? `<button data-do="gear" data-v="${k}" ${S.coins < c ? 'disabled' : ''}>${price(c)}</button>` : ''}</div>`; }).join('')}`;
-const STALLX = 66, stallY = gy => Math.min(gy + 58, H - 4);
+const STALLX = 66, stallY = gy => Math.min(gy + 58 + DEEP() * .3, H - 4);
 const stallArt = n => sprite('stall' + n + S.gear.stall, 32, 34, () => { R('#7a4f38', 2, 10, 2, 23); R('#7a4f38', 27, 10, 2, 23); for (let i = 0; i < 6; i++) rbox(i % 2 ? '#fff6e0' : ['#5fa8b0', '#58914e', '#cf5743', '#8a6ac0'][S.gear.stall], 1 + i * 5, 3, 5, 8, 1); rbox('#a8743f', 1, 20, 29, 11, 1); R('#d6a064', 2, 21, 27, 1); R('#fff6e0', 10, 24, 11, 5); R('#6a5a5a', 12, 26, 7, 1); });
 const stallDraw = (c, gy) => [stallY(gy), () => { const y = stallY(gy), x = STALLX - c, l = Object.keys(S.stall).flatMap(k => Array(S.stall[k]).fill(k)).slice(0, 4); R('rgba(28,18,48,.24)', x + 1, y - 1, 30, 2); blit(stallArt(l.length ? 1 : 0), x, y - 33); l.forEach((k, i) => { ctx.save(); ctx.translate(Math.round(x + 2 + i * 7), y - 22); ctx.scale(.5, .5); ctx.drawImage(sprite('ico' + k, 17, 17, ICON[k]), 0, 0); ctx.restore(); }); }];
 function stallSheet() {

@@ -57,7 +57,7 @@ const askClue = k => cluesHere('ask').find(([c]) => c.who == k), askButton = k =
 ICON.clue = () => { disc(INK, 7, 7, 6); disc('#bfe2e6', 7, 7, 5); disc('#eaf7f8', 6, 6, 2); for (let i = 0; i < 5; i++) R('#8a5a36', 11 + i, 11 + i, 3, 2); };
 const clueX = c => Math.min(c.x, streetW() - 24);
 const clueDraw = (c, gy) => cluesHere('look').map(([q]) => [gy + 15, () => { const x = clueX(q) - c, y = gy + 8; for (let i = 0; i < 4; i++) { const f = (T + i * 13) % 52 / 52, a = i * 1.7 + T / 40; ctx.globalAlpha = Math.sin(f * 3.14); R(i % 2 ? '#fff6c0' : '#c9b8ff', x + 7 + Math.cos(a) * 8, y + 4 - f * 14, 2, 2); R('#ffffff', x + 7 + Math.cos(a) * 8, y + 4 - f * 14); ctx.globalAlpha = 1; } R('rgba(40,26,70,.35)', x + 2, y + 6, 12, 2); R('#ffffff', x + 7, y + 2 + Math.floor(T / 20) % 2, 1, 3); R('#ffffff', x + 6, y + 3 + Math.floor(T / 20) % 2, 3, 1); }]);
-const clueSpots = gy => cluesHere('look').map(([q, i]) => spotAt(clueX(q) - 3, gy - 12, 24, 32, 'clue', i, 'Look', 'high2')).join('');
+const clueSpots = gy => cluesHere('look').map(([q, i]) => spotAt(clueX(q) - 3, gy - 12, 24, 32, 'clue', i, '', '', 'aria-label="Something odd"', 'red')).join('');
 Object.assign(SCENE_DO, {
   clue: i => { const q = cluesHere('look').find(c => c[1] == i); if (q) walkTo(clueX(q[0]) - 12, GY() + 18, reach(() => foundClue(+i))); },
   askMyst: k => { const q = askClue(k); if (!q) return; place = talk = null; closeSheet(); foundClue(q[1], face(PEOPLE[k].look, 72)); },

@@ -24,17 +24,37 @@ const CHAT = {
 const strangers = () => { const f = folk[S.at]; if (f?.day === today()) return f; const l = [0, 1, 2].map(i => ({ ...walker([236, 395, 455][i]), i, look: someone(seedOf(S.at) * 3 + i * 17 + today() * 5) })); l.day = today(); return folk[S.at] = l; }; // different faces every day
 const say = (text, who) => { bubble = { text, who, until: T + 110 }; $('#say').textContent = text; };
 function walkTo(x, y, then) {
-  you.tx = Math.max(8, Math.min(streetW() - 20, x)); you.ty = Math.max(GY() + 14, Math.min(H - 5, y ?? you.ty)); you.then = then || null; bubble = null; walked++; you.v = Math.hypot(you.tx - you.x, you.ty - you.y) / 60;
+  you.tx = Math.max(8, Math.min(streetW() - 20, x)); you.ty = Math.max(GY() + 14, Math.min(H - 5, y ?? you.ty)); you.then = then || null; bubble = null; walked++; you.v = Math.max(2.7, Math.hypot(you.tx - you.x, you.ty - you.y) / 60);
   if (window.FAST) { you.x = you.tx; you.y = you.ty; const f = you.then; you.then = null; f?.(); }
+}
+// Your feet. Runs between the ordinary steps too, so walking is smooth on fast screens.
+const finger = { down: false, on: false, x: 0, y: 0, x0: 0, y0: 0, at: 0, spot: false, used: false }; let stepAt = 0;
+const walkable = () => $('#sheet').hidden && S.office == null && (tab == 'town' ? !place ? !S.trip || atSea() : place == 'site' || !!SHOPS[place] : tab == 'home' && !edit && !cook && !tv), onFoot = () => tab == 'town' && !place && !S.trip;
+const gliding = () => onFoot() && S.office == null && (you.moving || finger.on || you.pan);
+function stepYou() {
+  const now = performance.now(), dt = Math.min(2, (now - stepAt) / 33.3), k = 1 - Math.pow(.72, dt); stepAt = now;
+  if (finger.on || you.gx || you.gy2) { // led by the finger: ease up to speed, ease back down
+    let gx = 0, gy = 0; if (finger.on) { const dx = finger.x - (you.x + 6 - cam), dy = finger.y - 6 - you.y, pull = (d, top) => Math.abs(d) < 5 ? 0 : Math.sign(d) * Math.min(top, Math.abs(d) / 13); gx = pull(dx, 4.6); gy = pull(dy, 2.2); } // a thumb near you is a stroll, a thumb far away is a run
+    you.gx = (you.gx || 0) + (gx - (you.gx || 0)) * k; you.gy2 = (you.gy2 || 0) + (gy - (you.gy2 || 0)) * k; if (!finger.on && Math.hypot(you.gx, you.gy2) < .25) you.gx = you.gy2 = 0;
+    you.x = you.tx = Math.max(8, Math.min(streetW() - 20, you.x + you.gx * dt)); you.y = you.ty = Math.max(GY() + 14, Math.min(H - 5, you.y + you.gy2 * dt)); you.moving = Math.hypot(you.gx, you.gy2) > .4; if (Math.abs(you.gx) > .3) you.flip = you.gx < 0; you.sp = 2;
+  } else {
+    const dx = you.tx - you.x, dy = you.ty - you.y, d = Math.hypot(dx, dy); you.sp = Math.min(you.v || 2.7, (you.sp || .8) + dt * .5); const v = Math.min(you.sp, d * .3 + .7) * dt; you.moving = d > Math.max(v, .6);
+    if (you.moving) { you.x += dx / d * v; you.y += dy / d * v; if (Math.abs(dx) > 1) you.flip = dx < 0; } else { you.x = you.tx; you.y = you.ty; you.sp = 0; if (you.then) { const f = you.then; you.then = null; f(); } }
+  }
+  S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i] ||= { x: you.x - 20 }, fo = ((S.partner ? 1 : 0) + homeKids().length) * 14, goal = you.x + (you.flip ? 16 + fo + i * 22 : -24 - fo - i * 22); a.go = Math.abs(goal - a.x) > 3; if (a.go) { a.flip = goal < a.x; a.x += Math.sign(goal - a.x) * Math.min(3.2, Math.abs(goal - a.x) * .12 + .4) * dt; } });
+  const want = place == 'camera' && shot ? shot.cam : Math.max(0, Math.min(streetW() - W, you.x + 6 - W / 2)); cam += (want - cam) * (place == 'camera' ? 1 : 1 - Math.pow(.86, dt)); if (Math.abs(want - cam) < .3) cam = want; you.pan = cam != want;
+}
+const aimThumb = () => { const b = cv.getBoundingClientRect(); finger.x = (finger.px - b.left) / b.width * W; finger.y = (finger.py - b.top) / b.height * H; };
+function leadOn() { if (finger.on || !walkable()) return; finger.on = finger.used = true; aimThumb(); bubble = null; if (onFoot()) { you.then = null; you.gx = you.gx || (you.moving ? (you.flip ? -1.5 : 1.5) : 0); walked++; if (!S.tips.includes('hold')) S.tips.push('hold'); } }
+function holdWalk() { // once a step: a long press starts the walk, and indoors the finger leads you left and right
+  if (!finger.down) return; if (!walkable()) return thumbUp(); if (!finger.on && performance.now() - finger.at > (finger.spot ? 420 : 190)) leadOn(); if (!finger.on || onFoot()) return; const x = finger.x - 6;
+  if (tab == 'home') innWalk(x - room().x, inn.td); else if (place == 'site') siteWalk(x + trip1.cam); else if (place) shopWalk(x); else seaWalk(x + seaYou().cam);
 }
 const reach = f => () => { f(); save(); draw(); top0(); };
 function strollTown() { // one step of everyone on the street
   liveTown();
-  if (!you.y) you.y = you.ty = FEET() + 6; if (you.H !== H) { const d = you.H ? GY() - you.gy : 0; you.y += d; you.ty += d; you.H = H; you.gy = GY(); } const dx = you.tx - you.x, dy = you.ty - you.y, d = Math.hypot(dx, dy), v = Math.max(2.3, you.v || 0); you.moving = d > v;
-  if (you.moving) { you.x += dx / d * v; you.y += dy / d * v; if (Math.abs(dx) > 1) you.flip = dx < 0; } else { you.x = you.tx; you.y = you.ty; if (you.then) { const f = you.then; you.then = null; f(); } }
+  if (!you.y) you.y = you.ty = FEET() + 6; if (you.H !== H) { const d = you.H ? GY() - you.gy : 0; you.y += d; you.ty += d; you.H = H; you.gy = GY(); } stepYou(); if (strollTown.t == T) return; strollTown.t = T;
   strangers().forEach(s => { if (bubble?.who === s) { s.wait = 40; s.go = false; return; } if (s.wait-- > 0) { s.go = false; return; } if (Math.abs(s.x - s.to) < 1) { s.to = 150 + Math.random() * (streetW() - 190); s.wait = 60 + Math.random() * 160; } else { s.flip = s.to < s.x; s.x += Math.sign(s.to - s.x) * .6; s.go = true; } });
-  S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i] ||= { x: you.x - 20 }, fo = ((S.partner ? 1 : 0) + homeKids().length) * 14, goal = you.x + (you.flip ? 16 + fo + i * 22 : -24 - fo - i * 22); a.go = Math.abs(goal - a.x) > 3; if (a.go) { a.flip = goal < a.x; a.x += Math.sign(goal - a.x) * Math.min(2.4, Math.abs(goal - a.x) * .12 + .4); } });
-  const want = place == 'camera' && shot ? shot.cam : Math.max(0, Math.min(streetW() - W, you.x - W / 2)); cam += (want - cam) * (place == 'camera' ? 1 : .14); if (Math.abs(want - cam) < .3) cam = want;
 }
 function street() {
   strollTown(); const c = Math.round(cam);
@@ -42,26 +62,29 @@ function street() {
     const vy = FEET(), vx = 14 - c, top = vy - 80, items = [];
     items.push([vy, () => { R('rgba(24,16,44,.35)', vx + 3, vy - 2, 102, 4); blit(rvSprite(PAINTS[S.paint], stats(), S.rider && RIDERS[S.rider.id], false, S.up), vx, top); [21, 85].forEach(a => wheel(vx + a, vy - 7, 0, 7)); }]);
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
-    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...busDraw(c, gy), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
+    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...park(c), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...busDraw(c, gy), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
     strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'zeb' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
     if (S.sur) items.push(surpriseItem(gy, c));
     items.push([you.y, () => person(you.x - c, you.y, YOU, T + 20, you.moving, you.flip)]); items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); passersby(c, gy); chatterBubble(c);
-    if (you.moving && !you.then) { const q = T % 16 / 16; ctx.globalAlpha = 1 - q; R('#fff3b8', you.tx - c + 5 - q * 4, you.ty, 3 + q * 8, 1); ctx.globalAlpha = 1; }
+    if (you.moving && !you.then && !finger.on && !you.gx) { const q = T % 16 / 16; ctx.globalAlpha = 1 - q; R('#fff3b8', you.tx - c + 5 - q * 4, you.ty, 3 + q * 8, 1); ctx.globalAlpha = 1; }
   });
 }
-const spotAt = (a, b, w, h, act, v, tag, cls = '', extra = '') => `<button class="spot ${cls}" data-do="${act}" data-v="${v}" ${extra} style="left:${a / W * 100}%;top:${b / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%">${tag ? `<span>${tag}</span>` : ''}</button>`;
+const spotAt = (a, b, w, h, act, v, tag, cls = '', extra = '', mark = '') => `<button class="spot ${cls}" data-do="${act}" data-v="${v}" ${extra} style="left:${a / W * 100}%;top:${b / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%">${tag ? `<span>${tag}</span>` : ''}${mark ? bang(mark) : ''}</button>`;
+// The mark over anything that wants you: red for something new, gold for a favor somebody is still waiting on.
+const bang = c => `<em class="bang"><img class="px" alt="" src="${url('bang' + c, () => paintOn(canvas(9, 16), () => { R(INK, 1, 0, 7, 10); R(INK, 2, 10, 5, 6); R(INK, 1, 11, 7, 4); R('#fffaf0', 2, 1, 5, 8); R('#fffaf0', 3, 9, 3, 1); R('#fffaf0', 2, 12, 5, 2); R('#fffaf0', 3, 11, 3, 4); const [a, b] = c == 'red' ? ['#e2503a', '#ff8a6a'] : ['#f2a92a', '#ffd76a']; R(a, 3, 1, 3, 7); R(b, 3, 1, 1, 5); R(a, 3, 12, 3, 2); R(b, 3, 12, 1, 1); }))}"></em>`;
 function streetSpots() {
   const gy = GY(), y = FEET(), top = S.up.loft ? 66 : 50; let h = shopsHere().map((k, i) => spotAt(SHOPX + i * SHOPW + 5, gy - Math.min(76, signY(k)), 46, Math.min(76, signY(k)) + 6, 'enter', k, shopName(k), 'shopfront')).join('');
   h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, collector(s.i) ? ico('binder', 24) : '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
   h += spotAt(FIREX - 4, fireY(gy) - 16, 26, 22, 'fire', '', S.tut >= 9 ? 'Fire' : '', '', 'aria-label="Campfire"');
-  h += busSpot(gy) + cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : '') + favorTag(k), favorTag(k).endsWith('!') || freshStory(k) ? 'high2' : S.talked[k] === VT() ? 'quiet' : '', `data-npc="${k}"`); });
+  h += busSpot(gy) + cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`, 'red'); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : ''), S.talked[k] === VT() && !favorMark(k) ? 'quiet' : '', `data-npc="${k}"`, favorMark(k) || (freshStory(k) ? 'red' : '')); });
   h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
   const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); if (tab != 'town' || place && place != 'site' || !place && !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
   if (onStreet) strangers().forEach(q => { const e = box.querySelector(`[data-folk="${q.i}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; }); if (onStreet) locals().forEach(q => { const e = box.querySelector(`[data-npc="${q.k}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; });
+  if (onStreet) box.querySelectorAll('.spot[data-npc],.spot[data-folk]').forEach(e => e.classList.toggle('hush', !!talkers?.p.some(q => q.k ? q.k == e.dataset.npc : q.i == e.dataset.folk) || !!bubble && (bubble.who?.k ? bubble.who.k == e.dataset.npc : bubble.who?.i != null && bubble.who.i == e.dataset.folk)));
   const b = $('#say'); if (bubble && T > bubble.until) bubble = null; const at = bubble && (bubble.who?.sx != null ? SHOPS[place] ? [bubble.who.sx, bubble.who.sy] : null : onStreet && bubble.who !== inn ? [(bubble.who.x ?? you.x) + 6 - cam, GY() - 18] : tab == 'home' && !edit && !cook && !tv && bubble.who === inn ? [room().x + inn.x + 6, inn.sy - 30] : null);
   b.hidden = !at; if (at) { const w = cv.getBoundingClientRect().width; b.style.left = Math.max(100, Math.min(w - 100, at[0] * s)) + 'px'; b.style.top = Math.max(56, at[1] * s) + 'px'; }
   const h = onStreet && $('#spots .hint'), a = $('#arrow'); let side = ''; if (h) { const x = parseFloat(h.style.left) / 100 * W - cam; side = x + parseFloat(h.style.width) / 100 * W < 14 ? 'left' : x > W - 14 ? 'right' : ''; } a.hidden = !side; a.className = side;
