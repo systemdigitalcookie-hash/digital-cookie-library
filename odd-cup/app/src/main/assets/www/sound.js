@@ -67,6 +67,7 @@ const Snd = (() => {
   A.ring = now((t, v, i = 0) => { tone(2100 + i * 170 + (1 - v) * 700, t, .03, .012 + .035 * v, 'sine'); hiss(t, .008, .05 * v, 3800, 3); }); A.scrape = now((t, v) => hiss(t, .035, .06 * v, 3000, 1.5, 2200)); A.notch = now(t => { hiss(t, .006, .16, 2600, 3); tone(820, t, .01, .04, 'square', 500); });
   A.pop = now((t, v) => { const f = 500 + Math.random() * 1100; tone(f, t, .035, .06 * v, 'sine', f * 1.9); }); // one bubble
   A.whirl = now((t, v, s) => { hiss(t, .26, .1 * v, 420 + s * 220, 3, 620 + s * 300); tone(150 + s * 50, t, .24, .05 * v, 'sine', 190 + s * 60); });
+  A.crunch = now((t, v) => { for (let i = 0; i < 4; i++) hiss(t + i * .018 + Math.random() * .012, .03, .3 * v, 2400 + Math.random() * 3800, 2.5, 1500); });
   A.boop = now((t, f) => tone(f, t, .09, .1, 'triangle', f * 1.5));
   A.sneeze = now(t => { hiss(t, .22, .4, 2600, .7, 900); tone(520, t, .2, .16, 'sawtooth', 190); });
   A.creak = now((t, k) => tone(260 + k * 700, t, .09, .05, 'sawtooth', 300 + k * 900));

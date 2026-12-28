@@ -7,7 +7,7 @@ function fit() { D = devicePixelRatio || 1; const w = innerWidth * D, h = innerH
 
 /* ---------- the night ---------- */
 let mode, m = 0, round = 0, lines = [], li = 0, after, style = null, how = [], sx = 0, sy = 0, vx = 0, vy = 0, pr, score = 0, bits = [], jolt = 0, cat = { face: 'calm', act: '' }, liveAt = 0, liveN = 0, heldAt = 0;
-const phone = window.Phone, set = k => { mode = k; m = 0; }, acts = k => (cat.act || '').split(' ').includes(k);
+const phone = window.Phone, set = k => { mode = k; m = 0; if (k == 'pick' || k == 'enter') el('test').hidden = true; el('test').className = k == 'pour' ? 'up' : ''; }, acts = k => (cat.act || '').split(' ').includes(k);
 const useStory = d => { who = d == 'norman' ? d : 'gary'; drink = d == 'norman' ? ORDER[0] : d == 'mix' ? 'ice' : d; S = ALL[d]; Snd.low = who == 'norman'; ({ HELLO, ASK, TELL, ENDS, LIVE, POUR, GIFT, COLOR } = STORY[d]); }; useStory('beer');
 const pickEl = el('pick'), swapEl = el('swap'), hush = () => { Shake.stop(); Snd.stream(0, 0); Snd.fizz(0); Snd.slosh(0); Snd.purr(0); try { phone?.motion(false); } catch { } };
 const next = () => { if (who == 'norman') { drink = ORDER[round]; Norman.reset(); } drink == 'ice' ? Ice.start() : beerTime(); }; // Norman wants a bit of both

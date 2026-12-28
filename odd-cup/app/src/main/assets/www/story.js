@@ -98,7 +98,7 @@ const TELL = [{
   plain: [['One colour. I started with fewer. I was black and white.', 'calm'], ['Rita had one button then. It said ON. She was very sure of herself.', 'love']],
   layers: [['Bars. Colour bars! That is my face when I sleep.', 'wide'], ['The {c}, one on top of the other. You did not shake it. Thank you.', 'love'], ['Rita keeps a photo of me like that. She says I look peaceful.', 'love']],
   three: [['Every channel at the same time. Nobody has ever let me do that.', 'wide'], ['Rita did, once. She sat on her own buttons.', 'love'], ['It was our best evening.', 'love']],
-  swirl: [['Oh. My picture turned like that in 1983. They called a man.', 'side'], ['He hit me on the side, and it stopped. I was sad. It was pretty.', 'sad'], ['Rita saw it. She said: again.', 'love']],
+  swirl: [['Oh. My picture looked like that in 1983. They called a man.', 'side'], ['He hit me on the side, and it stopped. I was sad. It was pretty.', 'sad'], ['Rita saw it. She said: again.', 'love']],
   blend: [['Two colours, and from far away they are one. I do that all day.', 'proud'], ['She knows me from very close. There I am only small dots.', 'love'], ['She says that they are good dots.', 'calm']],
   boom: [['...', 'dizzy', 'wet snow'], ['It is raining inside. In {c}.', 'calm', 'wet'], ['Do not worry. I once stood under a fish tank.', 'calm', 'wet'], ['The fish watched me for nine years. Best audience I ever had.', 'happy']],
 }, {
