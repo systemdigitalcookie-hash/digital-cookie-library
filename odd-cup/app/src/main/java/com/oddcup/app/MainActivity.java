@@ -36,6 +36,15 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void motion(boolean on) { runOnUiThread(() -> listen(on)); }
         /** From version ten on: feel the hand more often, and show as many pictures a second as the screen can. */
         @JavascriptInterface public void fast() { runOnUiThread(() -> hurry(true)); }
+        private Vibrator motor() { return (Vibrator) getSystemService(Context.VIBRATOR_SERVICE); }
+        @JavascriptInterface public void feel(int ms, int strength) { // one knock, soft (1) to hard (255)
+            Vibrator v = motor(); if (v == null || !v.hasVibrator()) return; boolean fine = v.hasAmplitudeControl(); if (!fine && strength < 70) return;
+            v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(400, ms)), fine ? Math.max(1, Math.min(255, strength)) : VibrationEffect.DEFAULT_AMPLITUDE));
+        }
+        @JavascriptInterface public void hum(String times, String strengths) { // a pattern, for a cat
+            Vibrator v = motor(); if (v == null || !v.hasVibrator()) return; String[] a = times.split(","), b = strengths.split(","); int n = Math.min(40, Math.min(a.length, b.length)); long[] t = new long[n]; int[] s = new int[n];
+            try { for (int i = 0; i < n; i++) { t[i] = Math.max(1, Math.min(200, Long.parseLong(a[i].trim()))); s[i] = Math.max(0, Math.min(255, Integer.parseInt(b[i].trim()))); } v.vibrate(VibrationEffect.createWaveform(t, s, -1)); } catch (IllegalArgumentException e) { }
+        }
         @JavascriptInterface public void buzz(int ms) {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(400, ms)), VibrationEffect.DEFAULT_AMPLITUDE));
