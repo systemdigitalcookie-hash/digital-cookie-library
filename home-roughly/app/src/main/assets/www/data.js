@@ -1,10 +1,10 @@
 // All game content lives here: towns, goods, decor, riders, postcards, stories.
 const TOWNS = {
-  pickle: { name: 'Pickle Bay', blurb: 'A foggy fishing village that will brine anything once.', goods: ['pickles', 'rope'] },
-  dust: { name: 'Dustwell', blurb: 'One gas pump, eleven neon signs, no explanation.', goods: ['salt', 'bulbs'] },
-  maple: { name: 'Mapleknock', blurb: 'It has been autumn here for about forty years.', goods: ['syrup', 'quilts'] },
-  fizz: { name: 'Upper Fizz', blurb: 'Hot springs, cold air, soda straight from the rock.', goods: ['soda', 'towels'] },
-  far: { name: 'Farlight', blurb: 'The last town on the map, and the first to see stars.', goods: ['lavender', 'lenses'] },
+  pickle: { name: 'San Francisco', blurb: 'Steep streets, cold fog, and a harbor that will brine anything once.', goods: ['pickles', 'rope'] },
+  dust: { name: 'Flagstaff', blurb: 'Pines, trains, eleven neon signs, and a very dark sky.', goods: ['salt', 'bulbs'] },
+  maple: { name: 'Burlington', blurb: 'A brick town on a long lake, and one lane where it is always October.', goods: ['syrup', 'quilts'] },
+  fizz: { name: 'Yellowstone', blurb: 'The ground is hot, the air is cold, and the bison go first.', goods: ['soda', 'towels'] },
+  far: { name: 'Grand Canyon', blurb: 'The last stop on the map. The road ends, and so does the ground.', goods: ['lavender', 'lenses'] },
 };
 // `at` = what each town pays. A good is only sold in its home town, at `buy`.
 const GOODS = {

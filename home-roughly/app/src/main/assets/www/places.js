@@ -1,4 +1,4 @@
-// Upper Fizz and Farlight, plus pets, shop interiors and interface icons.
+// Yellowstone and the Grand Canyon, plus pets, shop interiors and interface icons.
 function pine(x, y, h) { R('#4a3038', x - 1, y - 5, 3, 6); for (let k = 0; k < 4; k++) { const top = y - h + k * h * .2, n = Math.floor(h * .34); for (let j = 0; j < n; j++) { const w = Math.floor((j + 1) * (.42 + k * .12)) + 1; R('#1f3f4a', x - w - 1, top + j, w * 2 + 3, 1); R('#2f6358', x - w, top + j, w * 2 + 1, 1); R('#4a8a68', x - w, top + j, w, 1); if (j < n * .45) R('#f4f8fb', x - w, top + j, w + 1, 1); } } }
 const spikes = (x, y, w, s) => { for (let i = 0; i < w; i += 2) { const h = 4 + hash(i + s) * 4; R('#5f7f58', x + i, y - h + 3, 1, h); R(i % 4 ? '#8a70cc' : '#6f5bb0', x + i, y - h, 2, 4); R('#cdb6f4', x + i, y - h, 1, 1); } };
 const cypress = (x, y, h) => { R('#4a3038', x - 1, y - 3, 3, 4); for (let j = 0; j < h; j++) { const w = Math.round(Math.sin(Math.min(1, j / h * 1.15 + .05) * 2.6) * h * .17) + 1; R('#2c4a48', x - w, y - 3 - h + j, w * 2 + 1, 1); R('#4b7a5c', x - w + 1, y - 3 - h + j, w, 1); if ((j * 7) % 5 == 0) R('#7da36a', x - w + 1, y - 3 - h + j, 2, 1); } };
