@@ -27,8 +27,11 @@ const FIRSTS = [
   { dawn: 1, who: 'my_hock', say: 'Hock is holding something long and black, like a fish.', lines: ['It came. The belt. My friend put it in last night. He says that the van is fine. He says it the way a doctor says it.', 'So. You can go. I am not saying go. I am saying that you can.', 'And there is a letter in the box by your van. It has been there for two days. I only read the outside.'], btns: ['I will be back'], gives: ['drive', 'mail'], then: 'Of course you will. You owe me for the belt. No. It is a joke. Go.', go: () => { S.coins += 30; gain(20); } },
   { say: 'The road sign by your van is the map, and the red mailbox has a letter. Go when you like. George Town will still be here, and so will your house.', at: () => null, ok: 1, done: () => S.trips > 0 || !!S.trip },
 ];
-const TOWNLIFE = [0, 1, 2, 3, 4, 5, 6, 7, 13, 14, 10, 11, 15, 16].map(i => FIRSTS[i]).concat({ dawn: 1, who: 'my_hock', say: 'Hock has been on the telephone. He does not look surprised.', lines: ['My friend called. Your belt is on a ship. The ship is in the wrong ocean.', 'It will come. This year. He did not say which end of this year.', 'So you are staying. (He puts a cup in front of you. Nobody ordered it.) Is that so bad?'], btns: ['No. It is not so bad'], gives: [], then: 'Good. You are blocking the light, but good.', go: () => { S.coins += 30; gain(20); } });
-const firsts = () => S.small ? TOWNLIFE : FIRSTS, lesson = () => S.un && S.tut < 99 ? firsts()[S.step] : null, dawned = q => !q.dawn || today() > (S.stepDay || 0);
+const TRUCKLIFE = [
+  { who: 'my_hock', say: 'Hold your thumb on the ground to walk. The man with the glasses is looking at your van. Tap him.', lines: ['So that is your van. (He looks past you, at it.) Last night it made a noise like a cow falling down the stairs.', 'It will not drive far now. But the side folds down, no? Like a counter. I saw it when you were asleep.', 'This street is always thirsty. I will give you coffee, tea, milk, sugar. You make something. If it is bad, I will tell everybody.'], btns: ['I have never done this', 'Deal'], gives: [], then: 'Good. Nobody has. Go and open it.' },
+  { say: () => place == 'truck' ? '' : 'Tap your van, and fold down the counter.', at: () => place == 'truck' ? null : onHub('#spots .van'), done: () => tk().day > 0 },
+];
+const firsts = () => S.small ? TRUCKLIFE : FIRSTS, lesson = () => S.un && S.tut < 99 ? firsts()[S.step] : null, dawned = q => !q.dawn || today() > (S.stepDay || 0);
 const lessonNow = () => { const q = lesson(); return q && dawned(q) && S.office == null && (S.at == FIRSTHOME || q.ok) ? q : null; };
 const lessonText = q => typeof q.say == 'function' ? q.say() : q.who && awayNow(q.who) ? `${PEOPLE[q.who].name} is out. Look again in the evening.` : q.say;
 const lessonAt = q => q.who ? S.trip ? null : onHub(`#spots [data-v="${q.who}"]`) : q.at();
@@ -39,7 +42,7 @@ function lessonTick() { // called with every redraw and a few times a second
 }
 const firstChat = k => { const q = waits(k); if (q.ask) return q.ask(); askIn(k, { lines: [...q.lines], btns: q.btns.map((b, i) => `<button class="${i ? 'plain' : ''}" data-do="firstOk">${b}</button>`).join(''), quiet: 1 }); };
 function openAll() { // for people who have done this before
-  const i = S.step; S.un = S.small ? Object.fromEntries(['work', 'decor', 'house', 'bus', 'odd', 'garden', 'fish', 'stall', 'pets'].map(k => [k, 1])) : null; S.step = firsts().length; if (i < 4 && !chairIn() && !S.bag.includes('armchair')) S.bag.push('armchair'); if (!S.small && (S.began ?? -1) < 12) S.queue.push('lookout'); hangPots(); newSurprise(); newWants(); findRider(); save();
+  const i = S.step; S.un = S.small ? {} : null; S.step = firsts().length; if (!S.small && i < 4 && !chairIn() && !S.bag.includes('armchair')) S.bag.push('armchair'); if (!S.small && (S.began ?? -1) < 12) S.queue.push('lookout'); if (!S.small) { hangPots(); newSurprise(); findRider(); } newWants(); save();
 }
 // What the road teaches, one thing for each new arrival.
 const LATER = [
