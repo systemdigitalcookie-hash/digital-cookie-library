@@ -26,6 +26,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private SensorManager sensors;
     private boolean shaking;
     private float[] gravity;
+    private String pose = "null";
+    private final float[] turnTo = new float[9];
     private long pushAt;
 
     /** What the game may ask of the phone. Movement is read only while a drink is being shaken, and never leaves the phone. */
@@ -46,18 +48,27 @@ public class MainActivity extends Activity implements SensorEventListener {
             if (s != null) sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
             // these two come from the gyroscope as well, and they tell a move from a tilt
             Sensor up = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY), push = sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
-            gravity = null; pushAt = 0;
+            gravity = null; pushAt = 0; pose = "null";
+            Sensor aim = sensors.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR); // which way the phone points, the way phone VR does it
+            if (aim != null) sensors.registerListener(this, aim, SensorManager.SENSOR_DELAY_GAME);
             if (up != null && push != null) { sensors.registerListener(this, up, SensorManager.SENSOR_DELAY_GAME); sensors.registerListener(this, push, SensorManager.SENSOR_DELAY_GAME); }
         } else turn(getResources().getConfiguration());
     }
     @Override public void onSensorChanged(SensorEvent e) {
-        float[] v = screen(e.values);
         int kind = e.sensor.getType();
+        if (kind == Sensor.TYPE_GAME_ROTATION_VECTOR) {
+            SensorManager.getRotationMatrixFromVector(turnTo, e.values);
+            StringBuilder b = new StringBuilder("[");
+            for (int i = 0; i < 3; i++) for (float f : screen(new float[] { turnTo[i * 3], turnTo[i * 3 + 1], turnTo[i * 3 + 2] })) b.append(b.length() > 1 ? "," : "").append(f);
+            pose = b.append("]").toString();
+            return;
+        }
+        float[] v = screen(e.values);
         if (kind == Sensor.TYPE_GRAVITY) { gravity = v; return; }
         if (kind == Sensor.TYPE_ACCELEROMETER) { web.evaluateJavascript("window.onMotion&&onMotion(" + v[0] + "," + v[1] + "," + v[2] + ")", null); return; }
         float dt = pushAt == 0 ? .02f : (e.timestamp - pushAt) / 1e9f;
         pushAt = e.timestamp;
-        if (gravity != null) web.evaluateJavascript("window.onHand&&onHand(" + v[0] + "," + v[1] + "," + v[2] + "," + gravity[0] + "," + gravity[1] + "," + gravity[2] + "," + dt + ")", null);
+        if (gravity != null) web.evaluateJavascript("window.onHand&&onHand(" + v[0] + "," + v[1] + "," + v[2] + "," + gravity[0] + "," + gravity[1] + "," + gravity[2] + "," + dt + "," + pose + ")", null);
     }
     /** From the phone's own directions to the screen's. */
     private float[] screen(float[] v) {
