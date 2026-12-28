@@ -29,29 +29,43 @@ public class MainActivity extends Activity implements SensorEventListener {
     private String pose = "null";
     private final float[] turnTo = new float[9];
     private long pushAt;
+    private boolean quick;
 
     /** What the game may ask of the phone. Movement is read only while a drink is being shaken, and never leaves the phone. */
     private class Phone {
         @JavascriptInterface public void motion(boolean on) { runOnUiThread(() -> listen(on)); }
+        /** From version ten on: feel the hand more often, and show as many pictures a second as the screen can. */
+        @JavascriptInterface public void fast() { runOnUiThread(() -> hurry(true)); }
         @JavascriptInterface public void buzz(int ms) {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(400, ms)), VibrationEffect.DEFAULT_AMPLITUDE));
         }
     }
+    private void hurry(boolean on) {
+        if (quick == on) return;
+        quick = on;
+        float best = 0;
+        if (on) for (android.view.Display.Mode m : getWindowManager().getDefaultDisplay().getSupportedModes()) best = Math.max(best, m.getRefreshRate());
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.preferredRefreshRate = best; // 0 leaves it to the phone
+        getWindow().setAttributes(p);
+        if (shaking) listen(true);
+    }
     private void listen(boolean on) {
         if (sensors == null) return;
         sensors.unregisterListener(this);
         shaking = on;
+        int pace = quick ? 8000 : SensorManager.SENSOR_DELAY_GAME; // 8000: 125 times a second
         if (on) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED); // or the screen would turn round in the middle of a shake
             Sensor s = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-            if (s != null) sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
+            if (s != null) sensors.registerListener(this, s, pace);
             // these two come from the gyroscope as well, and they tell a move from a tilt
             Sensor up = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY), push = sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
             gravity = null; pushAt = 0; pose = "null";
             Sensor aim = sensors.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR); // which way the phone points, the way phone VR does it
-            if (aim != null) sensors.registerListener(this, aim, SensorManager.SENSOR_DELAY_GAME);
-            if (up != null && push != null) { sensors.registerListener(this, up, SensorManager.SENSOR_DELAY_GAME); sensors.registerListener(this, push, SensorManager.SENSOR_DELAY_GAME); }
+            if (aim != null) sensors.registerListener(this, aim, pace);
+            if (up != null && push != null) { sensors.registerListener(this, up, pace); sensors.registerListener(this, push, pace); }
         } else turn(getResources().getConfiguration());
     }
     @Override public void onSensorChanged(SensorEvent e) {
@@ -91,6 +105,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         sensors = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         web.addJavascriptInterface(new Phone(), "Phone");
+        web.setWebViewClient(new android.webkit.WebViewClient() { @Override public void onPageStarted(WebView w, String url, android.graphics.Bitmap icon) { hurry(false); } }); // older versions stay as they were
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         if (Build.VERSION.SDK_INT >= 28) { // let the sky run up beside the camera hole
             WindowManager.LayoutParams p = getWindow().getAttributes();
