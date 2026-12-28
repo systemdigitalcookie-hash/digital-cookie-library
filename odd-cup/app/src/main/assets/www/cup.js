@@ -1,10 +1,16 @@
 // Odd Cup, experiment one. Put things in a cup. Give it to somebody. See what happens.
 const cv = document.getElementById('c'), sayEl = document.getElementById('say'), nameEl = document.getElementById('name'), KEY = 'odd-cup-1';
-let W = 187, H = 460, SC = 2, T = 0, CY = 280, COLS = 6, CW = 31, D = 1; // CY: the top of the counter
+let W = 187, H = 460, SC = 2, T = 0, CY = 280, COLS = 6, CW = 31, D = 1; const RH = 38; // the height of one shelf
+let labels = []; // CY: the top of the counter
 let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch { } S ||= { own: START.slice(), real: [], odd: [], tried: {}, n: 0, dry: 0 };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, pick = a => a[Math.floor(Math.random() * a.length)], sin = Math.sin, has = i => who.fx.includes(i);
-function fit() { D = devicePixelRatio || 1; const w = innerWidth * D, h = innerHeight * D; SC = Math.max(1, Math.floor(Math.min(w / 180, h / 318))); W = Math.ceil(w / SC); H = Math.ceil(h / SC); cv.width = W; cv.height = H; cv.style.width = W * SC / D + 'px'; cv.style.height = H * SC / D + 'px'; ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; COLS = Math.min(24, Math.max(6, Math.floor(W / 34))); if (24 % COLS) COLS = COLS > 12 ? 12 : COLS > 8 ? 8 : 6; CW = Math.min(44, W / COLS); CY = H - Math.ceil(24 / COLS) * 31 - 62; }
-const slot = k => { const x = (W - CW * COLS) / 2; return [x + (k % COLS + .5) * CW, CY + 62 + (Math.floor(k / COLS) + .5) * 31 - 1]; };
+function fit() { D = devicePixelRatio || 1; const w = innerWidth * D, h = innerHeight * D; SC = Math.max(1, Math.floor(Math.min(w / 180, h / 330))); W = Math.ceil(w / SC); H = Math.ceil(h / SC); cv.width = W; cv.height = H; cv.style.width = W * SC / D + 'px'; cv.style.height = H * SC / D + 'px'; ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; COLS = Math.min(24, Math.max(6, Math.floor(W / 34))); if (24 % COLS) COLS = COLS > 12 ? 12 : COLS > 8 ? 8 : 6; CW = Math.min(44, W / COLS); CY = H - Math.ceil(24 / COLS) * RH - 62; label(); }
+const LATER_ORDER = [...START, ...LATER];
+const slot = k => { const x = (W - CW * COLS) / 2; return [x + (k % COLS + .5) * CW, CY + 62 + (Math.floor(k / COLS) + .5) * RH - 6]; };
+function label() { // the names, written on the shelf
+  const s = SC / D, box = document.getElementById('tags'); if (!labels.length) labels = LATER_ORDER.map(i => { const e = document.createElement('span'); box.append(e); return e; });
+  labels.forEach((e, k) => { const i = LATER_ORDER[k], [x, y] = slot(k); e.textContent = S.own.includes(i) ? ING[i].tag || ING[i].n : ''; e.style.left = x * s + 'px'; e.style.top = (y + 12) * s + 'px'; e.style.fontSize = Math.max(13, Math.min(20, CW * s * .255)) + 'px'; });
+}
 
 /* ---------- small sounds ---------- */
 let ac; const wake = () => { try { ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state != 'running') ac.resume(); } catch { } };
@@ -23,7 +29,6 @@ function next() {
 }
 const speak = t => { who.line = t; who.lineT = 0; };
 function drop(i) { if (who.st != 'wait' || cup.length + fly.length > 2) return; if (cup.includes(i) || fly.some(f => f.i == i)) return speak(`There is ${ING[i].n} in it already.`); const [x, y] = drag && drag.moved ? [drag.x, drag.y] : slot(LATER_ORDER.indexOf(i)); fly.push({ i, x, y, x0: x, y0: y, t: 0 }); }
-const LATER_ORDER = [...START, ...LATER];
 function landed(i) { cup.push(i); FX.plop(); for (let a = 0; a < 9; a++) bits.push({ x: W / 2, y: CY + 12, vx: (Math.random() - .5) * 2.6, vy: -1.5 - Math.random() * 2, c: ING[i].c, t: 22 }); const k = oddIn(cup), last = oddIn(cup.slice(0, -1)); if (k && !last) { shake = 40; FX.odd(); speak(pick(['Um. Is it meant to do that?', 'It moved. Did you see? It moved.', 'Why is it looking at me?'])); } else if (S.n == 0) speak(cup.length == 1 ? 'And something else.' : 'That will do. Give it here. (Tap the cup.)'); else if (cup.length == 3) speak(pick(['Full! Give it here.', 'Enough. I am ready.', 'Give it to me before I run away.'])); else if (cup.length == 2 && S.n < 3) speak('Give it here. Or one more thing?'); if (navigator.vibrate) try { navigator.vibrate(10); } catch { } }
 function give() {
   if (who.st != 'wait' || fly.length) return; if (cup.length < 2) return speak(cup.length ? 'Only that? Put something else in.' : 'The cup is empty. I can see the bottom.'); who.st = 'sip'; who.t = 0; who.line = ''; FX.sip();
@@ -39,7 +44,7 @@ const title = (a, b) => { nameEl.innerHTML = `${a}${b ? `<small>${b}</small>` : 
 const LONG = () => who.odd ? 230 : who.real ? 210 : 170;
 function step() {
   T++; who.t++; if (who.line) who.lineT++; if (shake) shake--; const st = who.st;
-  if (st == 'in' && who.t > 24) { who.st = 'wait'; who.t = 0; speak(who.say); } if (st == 'sip' && who.t > 38) swallow(); if (st == 'react' && who.t > LONG()) leave(); if (st == 'gift' && who.t > 70) { S.own.push(gift.i); S.new = gift.i; S.newT = T; gift = null; save(); who.st = 'out'; who.t = 0; } if (st == 'out' && who.t > 26) next();
+  if (st == 'in' && who.t > 24) { who.st = 'wait'; who.t = 0; speak(who.say); } if (st == 'sip' && who.t > 38) swallow(); if (st == 'react' && who.t > LONG()) leave(); if (st == 'gift' && who.t > 70) { S.own.push(gift.i); S.new = gift.i; S.newT = T; gift = null; save(); label(); who.st = 'out'; who.t = 0; } if (st == 'out' && who.t > 26) next();
   fly = fly.filter(f => { f.t += 1 / 13; const x = W / 2, y = CY - 4; f.x = f.x0 + (x - f.x0) * f.t; f.y = f.y0 + (y - f.y0) * f.t - sin(Math.min(1, f.t) * 3.14) * 46; if (f.t >= 1) { landed(f.i); return false; } return true; });
   bits = bits.filter(b => { b.x += b.vx; b.y += b.vy; b.vy += b.g ?? .16; return --b.t > 0; });
 }
@@ -106,15 +111,16 @@ function draw() {
   rbox('#8a5a36', -3, CY, W + 6, 62, 1); R('#c4925a', 0, CY + 1, W, 5); R('#a8743f', 0, CY + 6, W, 2); for (let i = 7; i < W; i += 27) R('#7a4e2e', i, CY + 9, 1, 50); keepsakes();
   if (cup.length && who.st == 'wait') { rbox('#8f9ab0', 12, CY + 22, 34, 24, 3); R('#5a6a80', 15, CY + 25, 28, 6); R('#c9d0dc', 26, CY + 14, 4, 12); R('#c9d0dc', 26, CY + 14, 10, 4); R('#5fb0d0', 33, CY + 18, 2, 7); } // the sink, to start again
   if (who.st == 'in' || who.st == 'wait' || who.st == 'out') { const q = shake ? (T % 4 < 2 ? 2 : -2) : 0, b = cup.length > 1 && !fly.length ? Math.abs(sin(T / 9)) * 5 : 0; R('rgba(40,20,30,.35)', cx - 15, CY + 49, 30, 4); glass(who.st == 'out' ? [] : cup, cx + q, CY + 51 - Math.round(b)); if (b && T % 60 < 44) { R('#ffe08a', cx + 24, CY + 22 - b, 3, 12); R('#ffe08a', cx + 22, CY + 24 - b, 7, 2); R('#ffe08a', cx + 21, CY + 26 - b, 9, 2); R('#ffe08a', cx + 23, CY + 22 - b, 5, 2); } if (oddIn(cup)) for (let i = 0; i < 5; i++) { const k = (T * .8 + i * 9) % 46; fade(.8 - k / 50, () => dot(['#b07ad0', '#5fc4b8', '#ffe08a'][i % 3], cx - 9 + i * 5 + sin(k / 5) * 3, CY + 12 - k, 3)); } }
-  R('#4a2f3a', 0, CY + 62, W, H); for (let r = 0; r < Math.ceil(24 / COLS); r++) { const y = CY + 62 + r * 31; R('#5f3f48', 0, y, W, 29); R('#2b2233', 0, y + 29, W, 2); R('#a8743f', 0, y + 27, W, 3); }
+  R('#4a2f3a', 0, CY + 62, W, H); for (let r = 0; r < Math.ceil(24 / COLS); r++) { const y = CY + 62 + r * RH; R('#5f3f48', 0, y, W, RH); R('#a8743f', 0, y + RH - 13, W, 12); R('#c4925a', 0, y + RH - 13, W, 1); R('#2b2233', 0, y + RH - 1, W, 1); }
   LATER_ORDER.forEach((i, k) => { const [x, y] = slot(k), own = S.own.includes(i), used = cup.includes(i) || fly.some(f => f.i == i) || drag?.moved && drag.i == i; if (!own) { rbox('#523640', x - 9, y - 7, 18, 19, 2); R('#6f4d58', x - 1, y, 2, 2); return; } R('rgba(20,10,20,.35)', x - 9, y + 10, 18, 2); if (used) { ctx.globalAlpha = .22; } const n = S.new == i && T - S.newT < 160 ? Math.abs(sin(T / 7)) * 5 : 0; if (n) dot('#ffe08a', x, y, 13); put(i, x, y - n, 1.35); ctx.globalAlpha = 1; });
   if (gift) { const k = Math.min(1, who.t / 40), [x, y] = slot(LATER_ORDER.indexOf(gift.i)), q = who.t > 40 ? (who.t - 40) / 30 : 0; put(gift.i, cx + 20 + (x - cx - 20) * q, CY - 34 + k * 10 + (y - CY + 24) * q - sin(q * 3.14) * 40, 2); }
   bits.forEach(b => R(b.c, b.x, b.y, 3, 3)); fly.forEach(f => put(f.i, f.x, f.y, 1.7)); if (drag?.moved) put(drag.i, drag.x, drag.y - 8, 2); ctx.restore();
+  const hold = document.getElementById('hold'), hh = drag && drag.moved; hold.hidden = !hh; if (hh) { hold.textContent = ING[drag.i].n; hold.style.left = Math.max(60, Math.min(innerWidth - 60, drag.x * SC / D)) + 'px'; hold.style.top = (drag.y - 30) * SC / D + 'px'; }
   const s = SC / D, on = who.line && who.lineT < 190; sayEl.hidden = !on; if (on) { if (sayEl.textContent != who.line) sayEl.textContent = who.line; const w = sayEl.offsetWidth / 2 + 6, hgt = sayEl.offsetHeight + 6; sayEl.style.left = Math.max(w, Math.min(innerWidth - w, W / 2 * s)) + 'px'; sayEl.style.top = Math.max(hgt, (who.st == 'react' ? CY + 58 : CY - 84) * s) + 'px'; } if (!nameEl.hidden) nameEl.style.top = Math.max(70, (CY - 150) * s) + 'px';
 }
 
 /* ---------- fingers ---------- */
-const at = e => { const s = D / SC; return [e.clientX * s, e.clientY * s]; }, under = (x, y) => LATER_ORDER.find((i, k) => { const [a, b] = slot(k); return S.own.includes(i) && Math.abs(a - x) < CW / 2 && Math.abs(b - y) < 16; });
+const at = e => { const s = D / SC; return [e.clientX * s, e.clientY * s]; }, under = (x, y) => LATER_ORDER.find((i, k) => { const [a, b] = slot(k); return S.own.includes(i) && Math.abs(a - x) < CW / 2 && Math.abs(b + 5 - y) < RH / 2; });
 cv.addEventListener('pointerdown', e => { wake(); const [x, y] = at(e), i = under(x, y); try { cv.setPointerCapture(e.pointerId); } catch { } if (i) { drag = { i, x, y, x0: x, y0: y }; return; }
   if (who.st == 'react') { if (who.t > 32) leave(); return; } if (y < 46 + Math.ceil(S.real.length / Math.max(1, Math.floor((W - 12) / 21))) * 25 && y > 20 && who.st == 'wait') { const n = Math.floor((W - 12) / 21), k = S.real[Math.floor((y - 24) / 25) * n + Math.floor((x - 6) / 21)]; if (k) { title(REAL[k].n, `${k.split('+').map(q => ING[q].n).join(', ')}. ${REAL[k].w}`); FX.gift(); clearTimeout(title.t); title.t = setTimeout(() => { if (who.st == 'wait') nameEl.hidden = true; }, 2600); return; } }
   if (y > CY - 100 && y < CY + 62) { if (x < 54 && y > CY + 8 && cup.length && who.st == 'wait') { cup = []; FX.pour(); speak(pick(['Goodbye, drink.', 'The sink looks happy.', 'We do not talk about that one.'])); return; } if (Math.abs(x - W / 2) < 50) give(); } });
