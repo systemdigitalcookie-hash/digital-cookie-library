@@ -51,7 +51,7 @@ const fitCard = k => (fit(k).game ? gameCard(fit(k).game) : '') + menuCard(k);
 let mg = null; const mgFrom = { p: null };
 function mgOpen(id) { const paid = free('g_' + id) && !MG[id].gift; if (paid && tired(15)) return; mgFrom.p = place == 'mg' ? mgFrom.p : place; mg = { id, paid, phase: 'ready', t: 0, pts: 0, max: 10, msg: '' }; place = 'mg'; bubble = null; closeSheet(); MG[id].init(mg); }
 function mgEnd() { const g = MG[mg.id], k = 'g_' + mg.id, q = Math.max(0, Math.min(1, mg.pts / mg.max)); mg.phase = 'done'; mg.q = q; const old = S.best?.[mg.id], v = Math.round(Math.max(0, mg.pts)); mg.rec = v > (old ?? 0); (S.best ||= {})[mg.id] = Math.max(old ?? 0, v); if (mg.paid) { mg.pay = Math.round(topPay(k) * (.3 + q * .7)); S.shift[k] = VT(); S.shifts[k] = shifts(k) + 1; S.coins += mg.pay; S.book.work += mg.pay; tire(15); did('shift'); if (g.long) advance(1); } feed('fun', 14); gain(4 + Math.round(q * 5)); if (g.fact) mg.new = learn(g.fact); if (q > .55 && g.card) mg.card = sightCard(g.card); Sound.fx(q > .4 ? 'happy' : 'coin'); save(); draw(); top0(); }
-const sightCard = id => { if ((S.sc ||= {})[id] || !prints()[id]) return null; S.sc[id] = 1; cardGain(id); return id; };
+const sightCard = id => { if (!unlocked('cards') || (S.sc ||= {})[id] || !prints()[id]) return null; S.sc[id] = 1; cardGain(id); return id; };
 STAGE.mg = {
   title: () => MG[mg.id].title || MG[mg.id].name,
   scene() { const g = MG[mg.id]; if (mg.phase == 'go') { mg.t++; g.step?.(mg); } g.draw(mg); },
@@ -98,7 +98,7 @@ const busDraw = (c, gy) => tripsHere().length && S.tut >= 9 ? [[gy + 8, () => { 
 const busSpot = gy => tripsHere().length && unlocked('bus') ? spotAt(BUSX - 3, gy - 30, 30, 38, 'bus', '', 'Day out', 'van') : '';
 
 /* ---------- the Guidebook ---------- */
-function guidebook() { const ls = Object.keys(LANDS).filter(l => Object.values(GUIDE).some(g => g.land == l)), l = ls.includes(guideAt) ? guideAt : ls.includes(here()) ? here() : ls[0], all = Object.keys(GUIDE).filter(k => GUIDE[k].land == l), got = all.filter(knowsIt); return `${ls.length > 1 ? segs(ls.map(k => [k, LANDS[k].name]), l, 'gbLand') : ''}<p class="big">${got.length} of ${all.length} true things about ${LANDS[l].name}</p>${meter(got.length, all.length)}<p>Shopkeepers teach you some, if you ask. The rest are on signs, and at the end of a job well done.</p>${got.map(k => `<div class="card"><h3>${GUIDE[k].t}</h3><p>${GUIDE[k].p}</p></div>`).join('')}`; }
+function guidebook() { const ls = Object.keys(LANDS).filter(l => Object.values(GUIDE).some(g => g.land == l)), l = ls.includes(guideAt) ? guideAt : ls.includes(here()) ? here() : ls[0], all = Object.keys(GUIDE).filter(k => GUIDE[k].land == l), got = all.filter(knowsIt); return `${ls.length > 1 && !small() ? segs(ls.map(k => [k, LANDS[k].name]), l, 'gbLand') : ''}${small() ? `<p class="big">${got.length} true ${got.length == 1 ? 'thing' : 'things'} about this place</p>` : `<p class="big">${got.length} of ${all.length} true things about ${LANDS[l].name}</p>${meter(got.length, all.length)}`}<p>Shopkeepers teach you some, if you ask. The rest are on signs, and at the end of a job well done.</p>${got.map(k => `<div class="card"><h3>${GUIDE[k].t}</h3><p>${GUIDE[k].p}</p></div>`).join('')}`; }
 let guideAt = '';
 Object.assign(ICON, { guidebook() { rbox('#c9563c', 2, 1, 12, 15, 1); R('#fff6e0', 12, 2, 2, 12); R('#8f3a34', 3, 2, 1, 13); disc('#f2c65a', 8, 7, 3); disc('#4d93a0', 8, 7, 2); R('#8fb865', 7, 6, 2, 2); R('#f2c65a', 5, 12, 6, 1); } });
 

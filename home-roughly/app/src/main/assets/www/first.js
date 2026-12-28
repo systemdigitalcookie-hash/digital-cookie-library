@@ -1,6 +1,8 @@
 // Your first days. George Town is where the van gives up, so it is where you learn how to live. One new thing a day, from the people on the street. The rest waits in other cities.
-const unlocked = k => !S.un || S.tut >= 99 || !!S.un[k], learnt = (...l) => { if (S.un) l.forEach(k => { S.un[k] = 1; }); };
-const APPNEED = { look: 'camera', story: 'mail', myst: 'myst', book: 'bus', binder: 'cards', cards: 'bus' }, appsNow = () => APPS.filter(a => !APPNEED[a[0]] || unlocked(APPNEED[a[0]]));
+// The small game: one city, done well. Everything in AWAY is finished and still here, but put away until the core is good enough to need it.
+const AWAY = { cards: 1, drive: 1, mail: 1, camera: 1, myst: 1, laptop: 1, world: 1, hatch: 1, rides: 1 }, small = () => !!S.small && S.tut < 99;
+const unlocked = k => small() && AWAY[k] ? false : !S.un || S.tut >= 99 || !!S.un[k], learnt = (...l) => { if (S.un) l.forEach(k => { S.un[k] = 1; }); };
+const APPNEED = { look: 'camera', story: 'mail', myst: 'myst', book: 'bus', binder: 'cards', cards: 'bus' }, appsNow = () => APPS.filter(a => !(small() && ['trophies', 'cards'].includes(a[0])) && (!APPNEED[a[0]] || unlocked(APPNEED[a[0]])));
 const CATX = 128, FIRSTHOME = 'my_port', chairIn = () => S.placed.some(p => p.id == 'armchair');
 const atHome = f => tab == 'home' ? f() : toVan(), chamNeeds = () => PETS.my_cham.cozy - stats().cozy;
 // who + lines: somebody has something to tell you. say + at + done: a thing to try. dawn: not before the next morning.
@@ -25,7 +27,8 @@ const FIRSTS = [
   { dawn: 1, who: 'my_hock', say: 'Hock is holding something long and black, like a fish.', lines: ['It came. The belt. My friend put it in last night. He says that the van is fine. He says it the way a doctor says it.', 'So. You can go. I am not saying go. I am saying that you can.', 'And there is a letter in the box by your van. It has been there for two days. I only read the outside.'], btns: ['I will be back'], gives: ['drive', 'mail'], then: 'Of course you will. You owe me for the belt. No. It is a joke. Go.', go: () => { S.coins += 30; gain(20); } },
   { say: 'The road sign by your van is the map, and the red mailbox has a letter. Go when you like. George Town will still be here, and so will your house.', at: () => null, ok: 1, done: () => S.trips > 0 || !!S.trip },
 ];
-const lesson = () => S.un && S.tut < 99 ? FIRSTS[S.step] : null, dawned = q => !q.dawn || today() > (S.stepDay || 0);
+const TOWNLIFE = [0, 1, 2, 3, 4, 5, 6, 7, 13, 14, 10, 11, 15, 16].map(i => FIRSTS[i]).concat({ dawn: 1, who: 'my_hock', say: 'Hock has been on the telephone. He does not look surprised.', lines: ['My friend called. Your belt is on a ship. The ship is in the wrong ocean.', 'It will come. This year. He did not say which end of this year.', 'So you are staying. (He puts a cup in front of you. Nobody ordered it.) Is that so bad?'], btns: ['No. It is not so bad'], gives: [], then: 'Good. You are blocking the light, but good.', go: () => { S.coins += 30; gain(20); } });
+const firsts = () => S.small ? TOWNLIFE : FIRSTS, lesson = () => S.un && S.tut < 99 ? firsts()[S.step] : null, dawned = q => !q.dawn || today() > (S.stepDay || 0);
 const lessonNow = () => { const q = lesson(); return q && dawned(q) && S.office == null && (S.at == FIRSTHOME || q.ok) ? q : null; };
 const lessonText = q => typeof q.say == 'function' ? q.say() : q.who && awayNow(q.who) ? `${PEOPLE[q.who].name} is out. Look again in the evening.` : q.say;
 const lessonAt = q => q.who ? S.trip ? null : onHub(`#spots [data-v="${q.who}"]`) : q.at();
@@ -36,7 +39,7 @@ function lessonTick() { // called with every redraw and a few times a second
 }
 const firstChat = k => { const q = waits(k); if (q.ask) return q.ask(); askIn(k, { lines: [...q.lines], btns: q.btns.map((b, i) => `<button class="${i ? 'plain' : ''}" data-do="firstOk">${b}</button>`).join(''), quiet: 1 }); };
 function openAll() { // for people who have done this before
-  const i = S.step; S.un = null; S.step = FIRSTS.length; if (i < 4 && !chairIn() && !S.bag.includes('armchair')) S.bag.push('armchair'); if ((S.began ?? -1) < 12) S.queue.push('lookout'); hangPots(); newSurprise(); newWants(); findRider(); save();
+  const i = S.step; S.un = S.small ? Object.fromEntries(['work', 'decor', 'house', 'bus', 'odd', 'garden', 'fish', 'stall', 'pets'].map(k => [k, 1])) : null; S.step = firsts().length; if (i < 4 && !chairIn() && !S.bag.includes('armchair')) S.bag.push('armchair'); if (!S.small && (S.began ?? -1) < 12) S.queue.push('lookout'); hangPots(); newSurprise(); newWants(); findRider(); save();
 }
 // What the road teaches, one thing for each new arrival.
 const LATER = [
@@ -46,9 +49,9 @@ const LATER = [
   ['hatch', 'coin', 'A van that sells things', 'The side of your van folds down into a counter. Tap your stall to sell food, cards or curios.'],
   ['rides', 'chat', 'Room for one more', 'People have noticed the empty seat. Sometimes somebody will ask you for a ride.'],
 ];
-const roadLesson = () => { if (!S.un || S.tut >= 99) return ''; const q = LATER.find(l => !S.un[l[0]]); if (!q) return ''; learnt(q[0]); if (q[0] == 'rides') { findRider(); S.un = null; } save(); return `<div class="card flex">${ico(q[1], 40)}<div><small>New</small><h3>${q[2]}</h3><p>${q[3]}</p></div></div>`; };
+const roadLesson = () => { if (!S.un || S.small || S.tut >= 99) return ''; const q = LATER.find(l => !S.un[l[0]]); if (!q) return ''; learnt(q[0]); if (q[0] == 'rides') { findRider(); S.un = null; } save(); return `<div class="card flex">${ico(q[1], 40)}<div><small>New</small><h3>${q[2]}</h3><p>${q[3]}</p></div></div>`; };
 // Cham, before Cham has decided
-const catWaits = () => S.at == FIRSTHOME && !S.trip && !S.pets.includes('my_cham') && !!FIRSTS[S.step]?.at && [15, 16].includes(S.step) && !!lessonNow();
+const catWaits = () => S.at == FIRSTHOME && !S.trip && !S.pets.includes('my_cham') && [FIRSTS[15], FIRSTS[16]].includes(lessonNow());
 const catDraw = (c, gy) => catWaits() ? [[gy + 26, () => pet('my_cham', CATX + 10 - c, gy + 26, T, 'sit', you.x < CATX)]] : [], catSpot = gy => catWaits() ? spotAt(CATX + 4, gy + 4, 30, 26, 'catHi', '', '', 'high2', 'aria-label="A cat"', unlocked('pets') ? '' : 'red') : '';
 const oldGame = () => { try { const s = JSON.parse(localStorage.getItem(KEY + '-old')); return valid(s) ? s : null; } catch { return null; } };
 const FIRST_DO = {
