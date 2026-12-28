@@ -30,7 +30,7 @@ const SHOPPER_SAYS = { market: ['I came for one jar. I have four.', 'Is it rude 
 const PET_SAYS = ['Head bump. You have been approved.', 'A very serious sniff.', 'Tail going like a windmill.', 'They sit on your foot. You live here now.'];
 const shopper = k => strangers()[k == 'market' || k == 'garage' ? 0 : 1].look;
 const wants = () => { const l = landGoods(here()).filter(g => !TOWNS[S.at].goods.includes(g)); return l[Math.floor(hash(VT() * 5 + S.at.length) * l.length)]; };
-const dealOn = k => k == 'market' && S.tut >= 9 && S.deal !== VT(), peeking = k => S.tut >= 9 && S.peek !== VT() && hash(VT() * 9 + k.length * 3) < .35;
+const dealOn = k => k == 'market' && unlocked('drive') && S.deal !== VT(), peeking = k => S.tut >= 9 && S.peek !== VT() && hash(VT() * 9 + k.length * 3) < .35;
 const shopPets = () => Object.keys(PETS).filter(k => PETS[k].town == S.at && !S.pets.includes(k));
 const SHX = k => k == 'shelter' ? W - 86 : W * .36, SAYX = k => ({ sx: k == 'keeper' ? W - 46 : k == 'you' ? inShop.x + 6 : k, sy: SFL() - (k == 'keeper' ? 24 : 14) });
 function shopWalk(x, then) { inShop.tx = Math.max(4, Math.min(W - 92, x)); inShop.then = then || null; bubble = null; if (window.FAST) { inShop.x = inShop.tx; const f = inShop.then; inShop.then = null; f?.(); } }
@@ -107,7 +107,7 @@ function gigPanel() {
 
 /* ---------- surprises in the street ---------- */
 const sur = { x: 0, hop: 0 }, SUR_TAG = { box: '?', cups: 'Game?', hen: 'Bawk!', well: 'Wish?' };
-function newSurprise() { const l = ['box', 'cups', 'hen', 'well'].filter(k => k != S.sur?.k); S.sur = S.tut < 9 ? null : { k: pick(l), x: pick([238, 402, 460]), n: 0 }; sur.x = S.sur?.x || 0; }
+function newSurprise() { const l = ['box', 'cups', 'hen', 'well'].filter(k => k != S.sur?.k); S.sur = !unlocked('odd') ? null : { k: pick(l), x: pick([238, 402, 460]), n: 0 }; sur.x = S.sur?.x || 0; }
 function surpriseItem(gy, c) {
   const s = S.sur; if (!sur.x) sur.x = s.x; const run = Math.abs(s.x - sur.x) > 2; if (run) sur.x += Math.sign(s.x - sur.x) * 3.4; const x = Math.round(sur.x - c), y = gy + 25, hop = run ? Math.abs(Math.sin(T / 2)) * 4 : 0;
   return [y, () => {

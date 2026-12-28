@@ -95,7 +95,7 @@ const EP = {
 const epSeen = () => Object.keys(S.saga).filter(k => EP[k]?.nodes[S.saga[k]]?.end?.news), epEnd = k => EP[k].nodes[S.saga[k]].end;
 const epFits = k => { const e = EP[k]; if (e.when == 'night' ? part() != 3 : part() != 2) return false; return e.town == S.at && !S.saga[k] && (!e.after || S.saga[e.after]) && (!e.love || !S.partner && hearts(e.love) >= e.need) && (!e.flag || S.flags[e.flag]) && (!e.heard || (S.story[e.heard[0]] || 0) >= e.heard[1]) && (!e.pal || hearts(e.pal) >= e.need) && (!e.myst || clueCount(e.myst) == 3); };
 const epPlain = () => S.trips < 2 || S.epAt === VT() ? null : Object.keys(EP).find(k => !EP[k].when && EP[k].town == S.at && !S.saga[k]) || Object.keys(EP).find(k => !EP[k].when && !EP[k].town && !S.saga[k] && S.trips >= EP[k].min) || null;
-const epHere = () => S.tut < 9 || S.trip || partyOn() ? null : (S.nightAt === S.clock ? null : Object.keys(EP).find(k => EP[k].when && epFits(k))) || epPlain();
+const epHere = () => !unlocked('odd') || S.trip || partyOn() ? null : (S.nightAt === S.clock ? null : Object.keys(EP).find(k => EP[k].when && epFits(k))) || epPlain();
 let ep = null; const EPX = 332;
 const payable = c => Object.entries(c).every(([k, n]) => k == 'coins' ? S.coins >= n : (S.goods[k] || 0) >= n);
 const costText = c => Object.entries(c).map(([k, n]) => k == 'coins' ? `${n} coins` : `${n} ${GOODS[k].name.toLowerCase()}`).join(', ');

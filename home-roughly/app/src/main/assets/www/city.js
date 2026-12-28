@@ -89,13 +89,13 @@ STAGE.site = {
   back() { trip1 = null; place = null; return true; },
 };
 const dayCard = id => { const s = DAYTRIPS[id]; return `<div class="card flex"><canvas class="px mini" width="38" height="34" data-view="${s.view || id}"></canvas><div><b>${s.n}</b><p>${s.far}</p></div><button data-do="siteGo" data-v="${id}">Go</button></div>`; };
-const dayList = () => tripsHere().length && S.tut >= 9 ? `<h3>Day out from ${TOWNS[S.at].name}</h3>${tripsHere().map(dayCard).join('')}` : '';
+const dayList = () => tripsHere().length && unlocked('bus') ? `<h3>Day out from ${TOWNS[S.at].name}</h3>${tripsHere().map(dayCard).join('')}` : '';
 const paintViews = () => document.querySelectorAll('canvas[data-view]').forEach(c => { if (c.done) return; c.done = 1; paintOn(c, () => { const v = VIEWS[c.dataset.view]; v ? v.call(VIEWS) : R('#cfe0b8', 0, 0, 38, 34); }); });
 
 /* ---------- the bus stop, where days out begin ---------- */
 const BUSX = 340, busSprite = () => sprite('busstop', 26, 36, () => { R(INK, 3, 4, 2, 32); rbox('#4d93a0', 0, 0, 14, 11, 2); R('#fff6e0', 3, 3, 8, 4); R('#cf5743', 4, 7, 2, 1); R('#cf5743', 8, 7, 2, 1); rbox('#a8743f', 8, 27, 17, 3, 1); R(INK, 10, 30, 2, 6); R(INK, 21, 30, 2, 6); });
 const busDraw = (c, gy) => tripsHere().length && S.tut >= 9 ? [[gy + 8, () => { R('rgba(28,18,48,.28)', BUSX - c, gy + 7, 24, 2); blit(busSprite(), BUSX - c, gy - 28); }]] : [];
-const busSpot = gy => tripsHere().length && S.tut >= 9 ? spotAt(BUSX - 3, gy - 30, 30, 38, 'bus', '', 'Day out', 'van') : '';
+const busSpot = gy => tripsHere().length && unlocked('bus') ? spotAt(BUSX - 3, gy - 30, 30, 38, 'bus', '', 'Day out', 'van') : '';
 
 /* ---------- the Guidebook ---------- */
 function guidebook() { const ls = Object.keys(LANDS).filter(l => Object.values(GUIDE).some(g => g.land == l)), l = ls.includes(guideAt) ? guideAt : ls.includes(here()) ? here() : ls[0], all = Object.keys(GUIDE).filter(k => GUIDE[k].land == l), got = all.filter(knowsIt); return `${ls.length > 1 ? segs(ls.map(k => [k, LANDS[k].name]), l, 'gbLand') : ''}<p class="big">${got.length} of ${all.length} true things about ${LANDS[l].name}</p>${meter(got.length, all.length)}<p>Shopkeepers teach you some, if you ask. The rest are on signs, and at the end of a job well done.</p>${got.map(k => `<div class="card"><h3>${GUIDE[k].t}</h3><p>${GUIDE[k].p}</p></div>`).join('')}`; }

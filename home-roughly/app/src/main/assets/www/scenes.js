@@ -21,6 +21,9 @@ const themAt = () => ep ? { x: EPX, y: GY() - 18 } : atSite && trip1 ? { x: (sit
 const youAt = () => atSite && trip1 ? { x: trip1.x, y: siteFeet() - 24 } : { x: you.x, y: you.y - 33 };
 function popHearts(k, n) { for (let i = 0; i < n; i++) hug.push({ k, t: T + i * 4, x: (Math.random() - .5) * 16 }); }
 const hugs = c => { for (let i = hug.length - 1; i >= 0; i--) { const h = hug[i], q = (T - h.t) / 34; if (q > 1) { hug.splice(i, 1); continue; } if (q < 0) continue; const n = locals().find(n => n.k == h.k); if (!n) continue; ctx.globalAlpha = 1 - q * q; const x = Math.round(n.x + 4 + h.x - c + Math.sin(q * 6 + i) * 2), y = Math.round(GY() - 16 - q * 26); R('#cf5743', x, y, 2, 2); R('#cf5743', x + 3, y, 2, 2); R('#cf5743', x, y + 1, 5, 2); R('#cf5743', x + 1, y + 3, 3, 1); R('#cf5743', x + 2, y + 4); R('#ff9a8a', x, y); ctx.globalAlpha = 1; } };
+let wordsWere = ''; function freshWords() { // only a new line pops up. The same line drawn again stays exactly where it was
+  const e = $('#panel .vn'); if (!e) { wordsWere = ''; return; } const v = vn(), k = chatOver() ? 'o' + talk.lines.length + talk.lines[0] : v.node + ':' + v.line + (v.reply ? 'r' : '') + vnLine().t; placeWords(); if (k != wordsWere) e.classList.add('pop'); wordsWere = k;
+}
 function placeWords() { // called every frame while somebody is talking
   const e = $('#panel .vn'); if (!e) return; const b = cv.getBoundingClientRect(), k = b.width / W, c = atSite && trip1 ? trip1.cam : cam, me = e.classList.contains('me'), tale = e.classList.contains('tale'), a = themAt(), y = youAt(), p = me ? y : a, px = tale ? ((a.x + y.x) / 2 + 6 - c) * k : (p.x + 6 - c) * k, w = e.offsetWidth, h = e.offsetHeight, l = Math.max(10, Math.min(b.width - w - 10, px - w / 2));
   e.style.left = l + 'px'; e.style.top = Math.max(62, (tale ? Math.min(a.y, y.y) : p.y) * k - h - 12) + 'px'; e.style.setProperty('--tail', Math.max(14, Math.min(w - 30, px - l - 8)) + 'px');
@@ -59,7 +62,7 @@ const SCENE_DO = {
 };
 
 /* ---------- mysteries: three clues each, then something comes to meet you ---------- */
-const mystAt = (t = S.at) => S.tut >= 9 && S.trips > 1 ? MYST[t] : null, solved = t => !!S.saga['m_' + t], clues = t => S.myst[t] || [0, 0, 0], clueCount = t => clues(t).filter(Boolean).length;
+const mystAt = (t = S.at) => unlocked('myst') && S.trips > (S.un ? 0 : 1) ? MYST[t] : null, solved = t => !!S.saga['m_' + t], clues = t => S.myst[t] || [0, 0, 0], clueCount = t => clues(t).filter(Boolean).length;
 const clueNow = c => !c.when || (c.when == 'night' ? part() == 3 : c.when == 'dusk' ? part() == 2 : wet());
 const cluesHere = how => { const m = mystAt(); return m && !solved(S.at) ? m.clues.map((c, i) => [c, i]).filter(([c, i]) => c.how == how && !clues(S.at)[i] && clueNow(c)) : []; };
 const whenWord = w => ({ night: 'at night', dusk: 'in the evening', rain: 'when it rains or snows' }[w] || '');

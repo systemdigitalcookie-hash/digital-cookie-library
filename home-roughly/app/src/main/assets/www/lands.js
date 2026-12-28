@@ -1,5 +1,5 @@
 // Countries. Each one is a pack in land_xx.js that calls land('xx', {...}); this file merges it into the game's tables.
-const LANDS = { us: { name: 'USA', port: 'pickle', towns: ['pickle', 'dust', 'maple', 'fizz', 'far'], first: ['pickle', 'dust', 'maple'], blurb: 'Where the van started.', line: QUESTS } };
+const LANDS = { us: { name: 'USA', port: 'pickle', towns: ['pickle', 'dust', 'maple', 'fizz', 'far'], first: ['pickle', 'dust', 'maple'], blurb: 'Where the van came from.', line: QUESTS } };
 const MID = { pickle: ['#6fb0c2', '#4c93b0', '#37789c', '#58a3b0'], dust: ['#ecbd86', '#dca468'], maple: ['#c08a45', '#cfa552'], fizz: ['#c9d9ea', '#eef4f9'], far: ['#8f7fc4', '#8a9a72'] };
 const SMOKE = { pickle: [78, 42], maple: [69, 42], fizz: [71, 46], far: [61, 52] };
 const MYST = {}, FEED = [], CAPS = {}, FANS = {};
