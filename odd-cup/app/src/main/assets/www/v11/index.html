@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Odd Cup: Weight</title>
+<style>
+@font-face{font-family:Jersey;src:url(../jersey20.woff2)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#2a1c33;font:26px/1.05 Jersey,monospace;user-select:none;-webkit-user-select:none}
+canvas{display:block;image-rendering:pixelated;touch-action:none;width:100%;height:100%}
+#say{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:min(340px,90vw);background:#fffdf4;color:#2b2233;border:4px solid #2b2233;padding:5px 14px 9px;text-align:center;pointer-events:none}#say.street{background:#2b2233;color:#ffe08a;border-color:#ffe08a}
+#hint{position:absolute;left:50%;transform:translateX(-50%);max-width:88vw;text-align:center;color:#ffe9ae;background:#2b2233;border:4px solid #ffe9ae;padding:6px 12px 10px;width:max-content;pointer-events:none}
+#card{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 20px;text-align:center;color:#fff8e0;text-shadow:3px 3px 0 #2b2233;pointer-events:none}#card b{font-weight:400;font-size:52px;line-height:.95;animation:pop .3s steps(5)}#card span{max-width:330px;margin-top:10px;font-size:27px}
+@keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.15)}}[hidden]{display:none!important}
+</style></head><body><canvas id="c" aria-label="A bar at night. A cat in a hat is waiting for a drink."></canvas><div id="hint" hidden></div><div id="card" hidden><b></b><span></span></div><div id="say" role="status" hidden></div>
+<script src="art.js"></script><script src="story.js"></script><script src="shake.js"></script><script src="sound.js"></script><script src="water.js"></script><script src="bar.js"></script><script>const VERSION = 11;</script><script src="../tag.js"></script></body></html>
