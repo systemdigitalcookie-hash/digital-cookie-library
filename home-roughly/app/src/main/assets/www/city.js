@@ -58,7 +58,7 @@ STAGE.mg = {
   tap(x, y) { if (mg.phase == 'go') MG[mg.id].tap?.(mg, x, y); },
   drag(x, y) { if (mg.phase == 'go') MG[mg.id].drag?.(mg, x, y); }, up() { if (mg?.phase == 'go') MG[mg.id].up?.(mg); },
   panel() { const g = MG[mg.id];
-    if (mg.phase == 'ready') return `<h2>${g.name}</h2><p>${g.how}</p><button class="wide" data-do="mgGo">Start</button><button class="wide plain" data-do="mgOut">Not now</button>`;
+    if (mg.phase == 'ready') return `<h2>${g.name}</h2><p>${g.how}</p>${mgFrom.p == 'site' ? `<p class="where">${free('g_' + mg.id) ? `Pays up to ${topPay('g_' + mg.id)} coins today` : 'Paid for today. Play for fun'}${S.best?.[mg.id] != null ? `. Your best: ${S.best[mg.id]}` : ''}</p>` : ''}<button class="wide" data-do="mgGo">Start</button><button class="wide plain" data-do="mgOut">Not now</button>`;
     if (mg.phase == 'done') return `<h2>${mg.q > .85 ? pick(['Beautiful.', 'Like a local.']) : mg.q > .5 ? 'Not bad at all.' : 'They have seen worse.'}</h2><p>${g.score ? g.score(mg) : `${Math.round(mg.pts)} of ${mg.max}`}${mg.rec && mg.pts > 0 ? '. Your best yet' : ''}.</p>${mg.paid ? `<p>You earned ${mg.pay} coins.</p>` : ''}${mg.card ? `<div class="card flex">${cardPic ? '' : ''}<div><b>A card, for remembering</b><p>${prints()[mg.card].n} is in your Postmarks binder.</p></div></div>` : ''}${mg.new ? factCard(g.fact) : ''}<button class="wide" data-do="mgOut">Done</button><button class="wide plain" data-do="mgOpen" data-v="${mg.id}">Again, for fun</button>`;
     return `<p class="big">${mg.msg}</p>${g.panel ? g.panel(mg) : ''}`; },
   back() { mgOut(); return true; },
@@ -70,14 +70,14 @@ const every = n => mg.t % n == 0, lerp = (a, b, k) => a + (b - a) * k;
 /* ---------- a day out: sights you walk around ---------- */
 let trip1 = null; // where you stand at a sight
 const tripsHere = () => Object.keys(DAYTRIPS).filter(k => DAYTRIPS[k].near == S.at);
-const site = () => DAYTRIPS[trip1.id], siteFeet = () => Math.min(H - 10, Math.floor(H * .5) + 62);
+const site = () => DAYTRIPS[trip1.id], siteFeet = () => H > 290 ? Math.max(Math.floor(H * .5) + 62, H - 104) : Math.min(H - 10, Math.floor(H * .5) + 62);
 function siteWalk(x, then) { trip1.tx = Math.max(6, Math.min(site().w - 26, x)); trip1.then = then || null; bubble = null; if (window.FAST) { trip1.x = trip1.tx; const f = trip1.then; trip1.then = null; f?.(); } }
 function openSite(id) { if (tired(8)) return; trip1 = { id, x: 20, tx: 34, cam: 0, flip: false, then: null }; place = 'site'; tab = 'town'; dest = null; tire(5); if (!(S.sites ||= {})[id]) { S.sites[id] = today(); gain(12); remember(`Went to see ${DAYTRIPS[id].n}.`); } Sound.fx('go'); }
 STAGE.site = {
   title: () => site().n,
   scene() {
-    const s = site(), q = trip1, d = q.tx - q.x, v = Math.max(2.3, Math.abs(d) / 60), fy = siteFeet(); q.go = Math.abs(d) > v; if (q.go) { q.x += Math.sign(d) * v; q.flip = d < 0; } else { q.x = q.tx; if (q.then) { const f = q.then; q.then = null; f(); } }
-    const want = Math.max(0, Math.min(Math.max(0, s.w - W), q.x - W / 2)); q.cam += (want - q.cam) * .14; const c = Math.round(q.cam); if (tab != 'town' || place != 'site') return; LIGHTS = [];
+    const s = site(), q = trip1, d = q.tx - q.x, dt = pace(q), v = Math.max(2.7, Math.abs(d) / 60, Math.min(4.6, finger.on ? Math.abs(d) / 13 : 0)) * dt, fy = siteFeet(); q.go = Math.abs(d) > Math.max(v, .6); if (q.go) { q.x += Math.sign(d) * v; q.flip = d < 0; } else { q.x = q.tx; if (q.then) { const f = q.then; q.then = null; f(); } }
+    const want = Math.max(0, Math.min(Math.max(0, s.w - W), q.x - W / 2)); q.cam += (want - q.cam) * (1 - Math.pow(.86, dt)); const c = Math.round(q.cam); if (tab != 'town' || place != 'site') return; LIGHTS = [];
     sky(W, fy, T); ctx.drawImage(cached(`site${q.id}${isNight()}${H}`, Math.max(s.w, W), H, () => s.draw(fy, Math.max(s.w, W), H), true), -c, 0); s.live?.(-c, fy, T);
     (s.folk || []).forEach((f, i) => person(f.x - c, fy + (f.y || 0), f.look, T + i * 41, false, q.x < f.x)); (s.boards || []).forEach(([x, id]) => { R('rgba(28,18,48,.28)', x - c, fy - 1, 22, 2); blit(sprite('fact' + knowsIt(id), 22, 26, () => { R('#5a3c30', 4, 12, 2, 13); R('#5a3c30', 15, 12, 2, 13); rbox(knowsIt(id) ? '#4d93a0' : '#1d6349', 0, 0, 21, 14, 2); [4, 7, 10].forEach((j, i) => R('#fff6e0', 3, j - 1, 15 - i * 3, 1)); }), x - c, fy - 25); });
     if (S.pets[0]) pet(S.pets[0], q.x - c + (q.flip ? 18 : -22), fy + 9, T, q.go ? 'walk' : 'sit', q.flip); person(q.x - c, fy + 10, YOU, T, q.go, q.flip); s.fore?.(-c, fy, T); if (isNight()) { R('rgba(24,22,84,.26)', 0, 0, W, H); (s.lamps || []).forEach(([x, y, cl, r]) => glow(x - c, fy - y, r || 30, cl || '#ffd27a', .12)); }
@@ -85,7 +85,7 @@ STAGE.site = {
   },
   tap(x) { siteWalk(x + trip1.cam - 6); },
   spots() { const s = site(), fy = siteFeet(); return (s.boards || []).map(([x, id]) => spotAt(x - 2, fy - 28, 26, 30, 'siteRead', id + ':' + x, knowsIt(id) ? '' : 'Read', '', 'aria-label="Read the sign"')).join('') + (s.folk || []).map((f, i) => spotAt(f.x - 5, fy - 30, 22, 32, 'siteTalk', i, f.tag || '', 'high2', 'aria-label="Talk"')).join('') + (s.acts || []).map((a, i) => spotAt(a.x, fy - a.h, a.w, a.h, 'siteAct', i, a.t, 'van')).join(''); },
-  panel() { const s = site(), b = s.boards || [], n = b.filter(q => knowsIt(q[1])).length; return `<p class="big">${s.say}</p><p class="where">${n} of ${b.length} signs read</p>${(s.games || []).map(gameCard).join('')}<button class="wide plain" data-do="siteHome">Back to ${TOWNS[S.at].name}</button>`; },
+  panel() { const s = site(), b = s.boards || [], n = b.filter(q => knowsIt(q[1])).length; return `<p class="big">${s.say}</p><p class="where">${n} of ${b.length} signs read</p>`; },
   back() { trip1 = null; place = null; return true; },
 };
 const dayCard = id => { const s = DAYTRIPS[id]; return `<div class="card flex"><canvas class="px mini" width="38" height="34" data-view="${s.view || id}"></canvas><div><b>${s.n}</b><p>${s.far}</p></div><button data-do="siteGo" data-v="${id}">Go</button></div>`; };

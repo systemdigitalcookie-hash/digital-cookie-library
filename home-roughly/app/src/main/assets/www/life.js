@@ -30,7 +30,8 @@ function walkTo(x, y, then) {
 // Your feet. Runs between the ordinary steps too, so walking is smooth on fast screens.
 const finger = { down: false, on: false, x: 0, y: 0, x0: 0, y0: 0, at: 0, spot: false, used: false }; let stepAt = 0;
 const walkable = () => $('#sheet').hidden && S.office == null && (tab == 'town' ? !place ? !S.trip || atSea() : place == 'site' || !!SHOPS[place] : tab == 'home' && !edit && !cook && !tv), onFoot = () => tab == 'town' && !place && !S.trip;
-const gliding = () => onFoot() && S.office == null && (you.moving || finger.on || you.pan);
+const gliding = () => onFoot() ? S.office == null && (you.moving || finger.on || you.pan) : tab == 'town' && (place == 'site' ? trip1.go : !place && atSea() && !!sea?.moving);
+const pace = o => { const now = performance.now(), dt = Math.min(2, (now - (o.at || 0)) / 33.3); o.at = now; return dt; }; // how many steps since last time
 function stepYou() {
   const now = performance.now(), dt = Math.min(2, (now - stepAt) / 33.3), k = 1 - Math.pow(.72, dt); stepAt = now;
   if (finger.on || you.gx || you.gy2) { // led by the finger: ease up to speed, ease back down
@@ -81,10 +82,15 @@ function streetSpots() {
   h += busSpot(gy) + cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`, 'red'); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : ''), S.talked[k] === VT() && !favorMark(k) ? 'quiet' : '', `data-npc="${k}"`, favorMark(k) || (freshStory(k) ? 'red' : '')); });
   h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
+function nearby(box, street) { // only the two things closest to you say what they are
+  const px = (street ? you.x : place == 'site' ? trip1.x : seaYou().x) + 6, l = []; box.querySelectorAll('.spot').forEach(e => { if (!e.firstElementChild || e.firstElementChild.tagName != 'SPAN') return; const q = e.style, x = parseFloat(q.left) / 100 * W, w = parseFloat(q.width) / 100 * W, y = (parseFloat(q.top) + parseFloat(q.height)) / 100 * H; l.push([Math.max(0, Math.abs(x + w / 2 - px) - w / 2) + (street ? Math.max(0, Math.abs(y - you.y) - 20) * .4 : 0), e]); });
+  l.sort((a, b) => a[0] - b[0]).forEach(([d, e], i) => e.classList.toggle('near', i < 2 && d < 36));
+}
 function follow() { // keeps the tappable layer, bubble and edge arrow in step with the camera
   const s = cv.getBoundingClientRect().width / W, onStreet = tab == 'town' && !place && !S.trip, box = $('#spots'); if (tab != 'town' || place && place != 'site' || !place && !S.trip?.sea) box.style.transform = onStreet ? `translateX(${-Math.round(cam) * s}px)` : '';
   if (onStreet) strangers().forEach(q => { const e = box.querySelector(`[data-folk="${q.i}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; }); if (onStreet) locals().forEach(q => { const e = box.querySelector(`[data-npc="${q.k}"]`); if (e) e.style.left = (q.x - 5) / W * 100 + '%'; });
   if (onStreet) box.querySelectorAll('.spot[data-npc],.spot[data-folk]').forEach(e => e.classList.toggle('hush', !!talkers?.p.some(q => q.k ? q.k == e.dataset.npc : q.i == e.dataset.folk) || !!bubble && (bubble.who?.k ? bubble.who.k == e.dataset.npc : bubble.who?.i != null && bubble.who.i == e.dataset.folk)));
+  const away = onStreet || tab == 'town' && (place == 'site' || !place && atSea()); box.classList.toggle('shy', away); if (away) nearby(box, onStreet);
   const b = $('#say'); if (bubble && T > bubble.until) bubble = null; const at = bubble && (bubble.who?.sx != null ? SHOPS[place] ? [bubble.who.sx, bubble.who.sy] : null : onStreet && bubble.who !== inn ? [(bubble.who.x ?? you.x) + 6 - cam, GY() - 18] : tab == 'home' && !edit && !cook && !tv && bubble.who === inn ? [room().x + inn.x + 6, inn.sy - 30] : null);
   b.hidden = !at; if (at) { const w = cv.getBoundingClientRect().width; b.style.left = Math.max(100, Math.min(w - 100, at[0] * s)) + 'px'; b.style.top = Math.max(56, at[1] * s) + 'px'; }
   const h = onStreet && $('#spots .hint'), a = $('#arrow'); let side = ''; if (h) { const x = parseFloat(h.style.left) / 100 * W - cam; side = x + parseFloat(h.style.width) / 100 * W < 14 ? 'left' : x > W - 14 ? 'right' : ''; } a.hidden = !side; a.className = side;
