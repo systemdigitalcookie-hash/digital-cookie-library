@@ -65,6 +65,9 @@ const Snd = (() => {
   A.tok = now((t, v) => { tone(190, t, .09, .34 * v, 'sine', 90); tone(620, t, .03, .1 * v, 'triangle', 300); hiss(t, .03, .16 * v, 1300, 1.4); }); // glass on wood
   A.cap = now((t, v, i = 0) => { const f = 2300 + i * 170 + Math.random() * 120; tone(f, t, .1, .075 * v, 'sine'); tone(f * 1.47, t, .07, .05 * v, 'sine'); tone(f * 2.3, t, .03, .025 * v, 'sine'); hiss(t, .014, .12 * v, 4200, 2); }); // thin tin
   A.ring = now((t, v, i = 0) => { tone(2100 + i * 170 + (1 - v) * 700, t, .03, .012 + .035 * v, 'sine'); hiss(t, .008, .05 * v, 3800, 3); }); A.scrape = now((t, v) => hiss(t, .035, .06 * v, 3000, 1.5, 2200)); A.notch = now(t => { hiss(t, .006, .16, 2600, 3); tone(820, t, .01, .04, 'square', 500); });
+  A.leaf = now((t, v) => { hiss(t, .05 + v * .1, .2 * v, 2200 + Math.random() * 900, .8, 5200); if (v > .5) { hiss(t + .05, .04, .16 * v, 900, 1.2); tone(150, t + .05, .05, .1 * v, 'sine', 90); } }); // paper
+  A.leather = now(t => { hiss(t, .16, .14, 700, 1.1, 1500); tone(180, t + .02, .08, .12, 'sine', 120); });
+  A.stamp = now(t => { tone(105, t, .22, .75, 'sine', 42); tone(240, t, .06, .3, 'triangle', 110); hiss(t, .06, .5, 900, .9); hiss(t + .34, .09, .12, 3600, 1.4, 1500); }); // wood, rubber, table. Then the ink lets go
   A.boop = now((t, f) => tone(f, t, .09, .1, 'triangle', f * 1.5));
   A.sneeze = now(t => { hiss(t, .22, .4, 2600, .7, 900); tone(520, t, .2, .16, 'sawtooth', 190); });
   A.creak = now((t, k) => tone(260 + k * 700, t, .09, .05, 'sawtooth', 300 + k * 900));

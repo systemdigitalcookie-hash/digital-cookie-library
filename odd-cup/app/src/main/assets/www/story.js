@@ -40,7 +40,7 @@ return { HELLO, ASK, TELL, ENDS, LIVE, POUR };
 const HELLO = { first: [['Good evening. I am a man with a problem.', 'calm'], ['Margaret wants to paint the kitchen. She asked me for a colour.', 'sad'], ['I said: yes.', 'side']],
   plain: [['Good evening. The kitchen is lovely. The paint man sends his regards.', 'happy']], layers: [['Good evening. Margaret painted stripes. I walk along them.', 'proud']], three: [['Good evening. The kitchen has a new colour every time that I blink.', 'side'], ['So I have stopped blinking.', 'stare', 'stare']], swirl: [['Good evening. I stared at the kitchen until Tuesday.', 'happy']], blend: [['Good evening. Margaret has painted the bathroom, too.', 'calm'], ['And the neighbour.', 'side']], boom: [['Good evening. We eat outside now.', 'cross']] };
 const ASK = [
-  ['Mix me something with a colour in it. I will describe it to her.', 'A colour, please. Something you could cook in.', 'Pour what you like. I will look at it very hard.'],
+  ['First I drink a colour. Then I can describe it to her.', 'I will order from your menu. Something you could cook in.', 'I read your menu through the window. For two days.'],
   ['Between us: I do not really see red. No man in my family does. One more, and I will explain.', 'Another one. I want to talk about red again.', 'One more colour. This one is only for me.'],
   ['She is in the car, with a brush. The kitchen will look exactly like this glass. Take your time.', 'She is in the car again. She has bought a bigger brush. Last glass.', 'Last one. Whatever it is, we will live in it.'],
 ];
