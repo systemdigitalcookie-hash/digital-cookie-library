@@ -26,10 +26,10 @@ const Water = (() => {
     share() { const s = [0, 0, 0]; for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) s[j] += P[j][i]; return s.map(v => v / Math.max(1, N)); }, // how much of every bottle
     apart() { // 1: every bit is still what it was. 0: all of them are the same
       const p = api.share(), one = p.reduce((s, v) => s + v * (1 - v), 0); if (one < .02) return 0; let s = 0; for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) s += (P[j][i] - p[j]) ** 2; return Math.sqrt(s / Math.max(1, N) / one); },
-    map(mw, mh, ux, uy) { // what it looks like when it stands still: a small picture of the colours, from the bottom (row 0) to the top
+    map(mw, mh, ux, uy, raw) { // what it looks like when it stands still: a small picture of the colours, from the bottom (row 0) to the top
       const o = Array.from({ length: N }, (_, i) => i), dep = i => X[i] * ux + Y[i] * uy; o.sort((a, b) => dep(b) - dep(a)); let lo = 1e9, hi = -1e9; const sd = i => X[i] * uy - Y[i] * ux; for (const i of o) { const s = sd(i); lo = Math.min(lo, s); hi = Math.max(hi, s); } const G = Array.from({ length: mw * mh }, () => [0, 0, 0, 0]);
       o.forEach((i, r) => { const u = Math.min(mw - 1, (sd(i) - lo) / (hi - lo + .01) * mw | 0), v = Math.min(mh - 1, r / N * mh | 0); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = u + a, y = v + b; if (x < 0 || y < 0 || x >= mw || y >= mh) continue; const g = G[y * mw + x], w = a || b ? .22 : 1; for (let j = 0; j < 3; j++) g[j] += P[j][i] * w; g[3] += w; } });
-      const p = api.share(); return G.map((g, k) => { if (g[3]) return Paint.key(g[0], g[1], g[2]); const n = G[k + 1]?.[3] ? G[k + 1] : G[k - 1]?.[3] ? G[k - 1] : p; return Paint.key(n[0], n[1], n[2]); }); },
+      const p = api.share(); return G.map((g, k) => { if (raw) return g[3] ? g : (G[k + 1]?.[3] ? G[k + 1] : G[k - 1]?.[3] ? G[k - 1] : p).slice(); if (g[3]) return Paint.key(g[0], g[1], g[2]); const n = G[k + 1]?.[3] ? G[k + 1] : G[k - 1]?.[3] ? G[k - 1] : p; return Paint.key(n[0], n[1], n[2]); }); },
     run(dt, fx, fy, cubes) { acc = Math.min(acc + dt * HZ, 5); while (acc >= 1) { acc--; step(fx, fy, cubes); } }, // fx, fy: the same pull that the ice feels
     load(work, dt) { ms += (work - ms) * .06; sample++; over = ms > Math.min(12, dt * 1000 * .8) ? over + 1 : 0; if (over > 25 && sample > 60) { api.thin(); over = 0; sample = 0; ms = 0; } },
     paint(alpha) { // join the bits into one body of liquid, every place in the colour of what is there, with a bright skin and foam where it was beaten
