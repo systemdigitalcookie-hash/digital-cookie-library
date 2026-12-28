@@ -1,18 +1,18 @@
 // Reads how the phone is moving. Numbers are in m/s2, x to the right of the screen, y to its top, z out of it.
 const Shake = (() => {
   const CALM = 1.5; let g, on = false, cb = {}, q; // q: everything measured since this shake began
-  const fresh = () => ({ t0: performance.now(), mv: 0, n: 0, xx: 0, yy: 0, zz: 0, xy: 0, xz: 0, yz: 0, hot: 0, quiet: 0, hit: 0, m: 0, lev: 0, last: performance.now() }); q = fresh();
+  const fresh = () => ({ t0: performance.now(), mv: 0, n: 0, xx: 0, yy: 0, zz: 0, xy: 0, xz: 0, yz: 0, cx: 0, cy: 0, cz: 0, ca: 0, lx: 0, ly: 0, lz: 0, hot: 0, quiet: 0, hit: 0, m: 0, lev: 0, last: performance.now() }); q = fresh();
   function linear(x, y, z, dt, turn = 0) { // movement without gravity
     if (!on || performance.now() - q.t0 < 450) return; const m = Math.hypot(x, y, z), now = performance.now(); q.last = now; q.m += (m - q.m) * Math.min(1, dt * 14); api.ax = x; api.ay = y + z * Math.sign(q.yz || 1); // up and down on the screen: a phone held at a slope moves through its screen, too
-    { const k = Math.exp(-dt / 2.5); for (const i of ['n', 'xx', 'yy', 'zz', 'xy', 'xz', 'yz']) q[i] *= k; } // what you did last counts most
+    { const k = Math.exp(-dt / 1.5); for (const i of ['n', 'xx', 'yy', 'zz', 'xy', 'xz', 'yz', 'cx', 'cy', 'cz', 'ca']) q[i] *= k; } // what you did last counts most
    
     q.lev += ((now - Hand.live < 60 && Hand.up ? Math.min(m, Hand.push) : m) - q.lev) * Math.min(1, dt / .2); if (q.lev < CALM) { q.quiet += dt; q.hot = Math.max(0, q.hot - dt * .6); } else q.quiet = Math.max(0, q.quiet - dt * 5); // a hand is never quite still: a twitch or a slow tilt does not count, a shake does
-    if (q.lev >= CALM && (m > 1.6 || turn > 2.5)) { q.mv += dt; q.n++; q.xx += x * x; q.yy += y * y; q.zz += z * z; q.xy += x * y; q.xz += x * z; q.yz += y * z; }
+    if (q.lev >= CALM && (m > 1.6 || turn > 2.5)) { q.mv += dt; q.n++; q.xx += x * x; q.yy += y * y; q.zz += z * z; q.xy += x * y; q.xz += x * z; q.yz += y * z; { const s = Math.min(1, dt * 22); const a = q.lx, b = q.ly, c = q.lz; q.lx += (x - a) * s; q.ly += (y - b) * s; q.lz += (z - c) * s; const X = b * q.lz - c * q.ly, Y = c * q.lx - a * q.lz, Z = a * q.ly - b * q.lx; q.cx += X; q.cy += Y; q.cz += Z; q.ca += Math.hypot(X, Y, Z); } } // does the push turn round, always the same way? Then it is a circle
     if (q.m > 7 && kind() != 'swirl') q.hot += dt; if (m > 4 && now - q.hit > 105) { q.hit = now; cb.hit?.(Math.min(1, m / 24), Math.abs(x) > Math.hypot(y, z)); }
   }
   function kind() {
     const t = q.xx + q.yy + q.zz; if (q.mv < .35 || !q.n) return 'still'; const rms = Math.sqrt(t / q.n), line = (q.xx ** 2 + q.yy ** 2 + q.zz ** 2 + 2 * (q.xy ** 2 + q.xz ** 2 + q.yz ** 2)) / (t * t || 1); // 1: back and forth on one line. A half: a circle.
-    if (rms < 3.2 || line < .64 && rms < 10) return 'swirl'; return q.xx > t * .5 ? 'side' : 'up';
+    const round = Math.hypot(q.cx, q.cy, q.cz) / (q.ca || 1); if (round > .6 && line < .8 && rms < 16) return 'swirl'; return q.xx > t * .5 ? 'side' : 'up';
   }
   const api = { ax: 0, ay: 0, gx: 0, gy: 9.8, HOT: 6, kind, linear, get g() { return performance.now() - Hand.live < 300 && Hand.up || g; }, get q() { return q; }, get on() { return on; },
     start(c) { cb = c; q = fresh(); on = true; api.ax = api.ay = 0; }, stop() { on = false; q.m = 0; api.ax = api.ay = 0; },
