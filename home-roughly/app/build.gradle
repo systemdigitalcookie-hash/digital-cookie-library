@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.homeroughly.app'
     compileSdk 34
-    defaultConfig { applicationId 'com.homeroughly.app'; minSdk 26; targetSdk 34; versionCode 17; versionName '0.17' }
+    defaultConfig { applicationId 'com.homeroughly.app'; minSdk 26; targetSdk 34; versionCode 18; versionName '0.18' }
     // A fixed test key, so new builds install over old ones and keep the save. Not for store releases.
     signingConfigs { debug { storeFile file('debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

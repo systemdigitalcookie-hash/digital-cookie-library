@@ -9,12 +9,12 @@ const linesOf = n => (Array.isArray(n.say) ? n.say : [n.say]).map(t => { t = t.r
 const vn = () => ep || talk, vnNode = () => ep ? EP[ep.id].nodes[ep.node] : talk?.scene?.nodes[talk.node], vnWho = () => ep ? EP[ep.id].who : PEOPLE[talk.id];
 const vnLine = () => { const v = vn(), l = linesOf(vnNode()); return l[Math.min(v.line || 0, l.length - 1)]; }, vnLast = () => (vn().line || 0) >= linesOf(vnNode()).length - 1;
 const vnTyped = () => window.FAST || vn().full || T - (vn().from || 0) > vnLine().t.length / 1.7;
-const vnReady = () => vnLast() && vnTyped();
+const vnReady = () => chatOver() ? talk.lines.length < 2 : vnLast() && vnTyped();
 function vnBox() { // one line of the scene. Tap to finish it, tap again for the next
   const l = vnLine(), n = vnWho().name; return `<button class="vn ${l.by || 'tale'}" data-do="vnNext"><span class="name">${l.by == 'me' ? you1() : l.by ? n : ''}</span><span class="line"><span id="typed">${vnTyped() ? l.t : ''}</span><span id="untyped">${vnTyped() ? '' : l.t}</span></span><i class="${vnReady() ? 'off' : ''}"></i></button>`;
 }
 // People talk where they stand. The words go over the head of whoever says them, and the town carries on behind.
-let atSite = false; const hug = []; const chatOver = () => !ep && !!talk && (talk.phase == 'done' || talk.phase == 'ask'), chatReady = () => chatOver() ? talk.lines.length < 2 : vnReady();
+let atSite = false; const hug = []; const chatOver = () => !ep && !!talk && (talk.phase == 'done' || talk.phase == 'ask'), chatReady = () => vnReady();
 const moreAsks = k => typeof townAsks == 'function' ? townAsks(k) : ''; // what else this person has for you: cards, a job on the house
 function askIn(k, o) { closeSheet(); talk = { id: k, pts: 0, phase: 'ask', lines: [], note: '', btns: '', ...o }; atSite = place == 'site' || atSite && !!trip1; place = 'talk'; Sound.fx('tap'); top0(); }
 const themAt = () => ep ? { x: EPX, y: GY() - 18 } : atSite && trip1 ? { x: (site().folk || []).find(f => f.npc == talk.id)?.x ?? trip1.x + 18, y: siteFeet() - 34 } : { x: locals().find(n => n.k == talk.id)?.x ?? you.x + 17, y: GY() - 18 };

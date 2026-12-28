@@ -1,7 +1,7 @@
 // Walking around town, and living in the van: cooking, sleeping, TV, music and small comforts.
 const SIGNY = { market: 62, decor: 68, garage: 62, shelter: 60 }, LOT = 124, SHOPX = 372, SHOPW = 58;
 const shopsHere = () => FITS[S.at] ? Object.keys(FITS[S.at]) : ['market', 'decor', ...(TOWNS[S.at].garage ? ['garage'] : []), 'shelter'];
-const streetW = () => SHOPX + shopsHere().length * SHOPW + 8, LOCALX = [158, 300, 270], RIDERX = 212;
+const streetW = () => SHOPX + shopsHere().length * SHOPW + 8 + extraStreet(), LOCALX = [158, 300, 270], RIDERX = 212;
 const SHOPFRONT = { pickle: ['#e9e0c8', '#8fbcbc', '#d9b27a', '#b9cfa0'], dust: ['#e79a72', '#efd9ae', '#c9a0a0', '#d9b27a'], maple: ['#b98556', '#d9a872', '#a8743f', '#c9a46a'], fizz: ['#e8d2a8', '#bcd3dc', '#c9b3c9', '#e6c0b0'], far: ['#d9d4e4', '#f0e2cc', '#c0bade', '#cfd8c0'] };
 const shopRow = (reg, list) => sprite('row' + reg + list, list.length * SHOPW, 100, () => list.forEach((k, i) => {
   const x = i * SHOPW + 5, wall = SHOPFRONT[reg][i], w = 46;
@@ -63,7 +63,7 @@ function street() {
     const vy = FEET(), vx = 14 - c, top = vy - 80, items = [];
     items.push([vy, () => { R('rgba(24,16,44,.35)', vx + 3, vy - 2, 102, 4); blit(rvSprite(PAINTS[S.paint], stats(), S.rider && RIDERS[S.rider.id], false, S.up), vx, top); [21, 85].forEach(a => wheel(vx + a, vy - 7, 0, 7)); }]);
     LIGHTS = LIGHTS.filter(l => l[0] > vx + 100); RV_LIGHTS.forEach(l => LIGHTS.push([vx + l[0], top + 20 + l[1], l[2], l[3]])); if (S.up.loft) [14, 34, 54].forEach(a => LIGHTS.push([vx + a, top + 22, 10, 5]));
-    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, n.look, T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...park(c), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...busDraw(c, gy), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c));
+    locals().forEach((n, i) => items.push([gy + 17, () => person(n.x - c, gy + 17, lookNow(n.k), T + i * 40, n.go, S.tut < 9 ? you.x < n.x : n.flip)])); items.push(...streetSigns(c, gy), ...nearSide(c, gy), ...park(c), ...leftovers(c, gy), ...epFigure(c, gy), campfire(c, gy), ...(S.tut < 9 ? [] : [stallDraw(c, gy)]), ...busDraw(c, gy), ...cozyStreet(c, gy), ...clueDraw(c, gy), ...familyOut(c), ...townItems(c, gy));
     if (S.offer) { const o = RIDERS[S.offer]; items.push([gy + 21, () => o.raccoon ? raccoon(RIDERX - c, gy + 21, T) : person(RIDERX - c, gy + 21, o.look, T + 70, false, you.x < RIDERX)]); }
     strangers().forEach(s => items.push([gy + 13 + s.i * 9, () => person(s.x - c, gy + 13 + s.i * 9, collector(s.i) == 'zeb' ? PIM.look : s.look, T + s.i * 30, s.go, s.flip)]));
     S.pets.slice(0, 2).forEach((k, i) => { const a = tail[i]; items.push([you.y - 1 - i, () => pet(k, a.x - c, you.y - 1 + i, T + i * 30, a.go ? 'walk' : 'sit', a.go ? a.flip : you.x < a.x)]); });
@@ -80,7 +80,7 @@ function streetSpots() {
   h += spotAt(14, y - top, 106, top, 'home', '', 'Home', 'van'); strangers().forEach(s => { h += spotAt(s.x - 5, gy + 13 + s.i * 9 - 30, 22, 32, 'hello', s.i, collector(s.i) ? ico('binder', 24) : '', 'stranger', `aria-label="Say hello" data-folk="${s.i}"`); });
   h += spotAt(FIREX - 4, fireY(gy) - 16, 26, 22, 'fire', '', S.tut >= 9 ? 'Fire' : '', '', 'aria-label="Campfire"');
   h += busSpot(gy) + cozySpots(gy) + signSpots(gy); if (epHere()) h += spotAt(EPX - 6, gy - 14, 24, 33, 'episode', '', '', 'high2', `aria-label="${EP[epHere()].title}"`, 'red'); townsfolk().forEach((k, i) => { h += spotAt(locals()[i].x - 5, gy - 14, 22, 33, 'chat', k, PEOPLE[k].name + (isBday(k) && S.tut >= 9 ? ' ' + ico('cake', 17) : '') + (hearts(k) ? ` ${ico('heart', 17)}${hearts(k)}` : ''), S.talked[k] === VT() && !favorMark(k) ? 'quiet' : '', `data-npc="${k}"`, favorMark(k) || (freshStory(k) ? 'red' : '')); });
-  h += surSpot(gy) + clueSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
+  h += surSpot(gy) + clueSpots(gy) + townSpots(gy); if (S.offer) h += spotAt(RIDERX - 6, gy - 10, 26, 33, 'rider', '', 'Ride?', 'high'); return h;
 }
 function nearby(box, street) { // only the two things closest to you say what they are
   const px = (street ? you.x : place == 'site' ? trip1.x : seaYou().x) + 6, l = []; box.querySelectorAll('.spot').forEach(e => { if (!e.firstElementChild || e.firstElementChild.tagName != 'SPAN') return; const q = e.style, x = parseFloat(q.left) / 100 * W, w = parseFloat(q.width) / 100 * W, y = (parseFloat(q.top) + parseFloat(q.height)) / 100 * H; l.push([Math.max(0, Math.abs(x + w / 2 - px) - w / 2) + (street ? Math.max(0, Math.abs(y - you.y) - 20) * .4 : 0), e]); });
@@ -134,7 +134,7 @@ function useItem(i) {
   innWalk(u[0] == 'cook' || u[0] == 'tv' ? x - d.w * 4 - 5 : x, deckOf(p), reach(() => {
     inn.flip = false; if (u[0] == 'pot') tendPot(potOf(p.id)); else if (u[0] == 'pc') openPc(); else if (u[0] == 'cook') { cook = { phase: 'menu' }; Sound.fx('lift'); } else if (u[0] == 'tv') { tv = { ch: Math.floor(Math.random() * SHOWS.length) }; feed('fun', 25); did('tv'); Sound.fx('tap'); }
     else if (u[0] == 'music') { const l = myTunes(), n = l.indexOf(S.tune || 'home'); S.tune = l[(n + 1) % l.length]; feed('fun', 12); did('music'); say(`Now playing: ${TUNES[S.tune]}`, inn); }
-    else if (u[0] == 'sleep') { doing = { kind: 'sleep', p, until: T + 130, end: () => { did('sleep'); const go = !S.trip; if (go) toMorning(); S.rest = VT(); feed('rest', 100); S.queue = S.queue.filter(q => q != 'ledger'); save(); draw(); sheet(`<h2>${go ? dateName() : 'A nap on the move'}</h2>${go ? `<p>${weatherLine()}</p>` : ''}<div class="speech">${pick(DREAMS)}</div><p>You are rested, so talking and cooking are easier today.</p>${go ? ledgerHtml() : ''}<button data-do="close">Up you get</button>`); } }; Sound.fx('go2'); }
+    else if (u[0] == 'sleep') { doing = { kind: 'sleep', p, until: T + 130, end: () => { did('sleep'); const go = !S.trip; if (go) toMorning(); S.rest = VT(); feed('rest', 100); S.queue = S.queue.filter(q => q != 'ledger'); save(); draw(); sheet(`<h2>${go ? dateName() : 'A nap on the move'}</h2>${go ? `<p>${weatherLine()}</p>${houseMorning()}` : ''}<div class="speech">${pick(DREAMS)}</div><p>You are rested, so talking and cooking are easier today.</p>${go ? ledgerHtml() : ''}<button data-do="close">Up you get</button>`); } }; Sound.fx('go2'); }
     else if (u[0] == 'wash') { inn.x = inn.tx = x; doing = { kind: 'wash', p, until: T + 120, end: () => { feed('wash', 100); did('wash'); save(); draw(); say(pick(['New person. Same van.', 'The water was warm the whole time. A miracle.', 'I sang both parts.']), inn); } }; Sound.fx('lift'); }
     else { doing = { kind: 'rest', p, until: T + 100 }; say(pick(u[2]), inn); feed('rest', 6); feed('fun', 6); Sound.fx('tap'); }
   }));

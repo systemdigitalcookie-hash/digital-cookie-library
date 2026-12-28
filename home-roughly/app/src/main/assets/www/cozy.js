@@ -1,6 +1,6 @@
 // The cozy side: seasons and weather, a garden that travels with the van, foraging, fishing, gifts and festivals.
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'], SEASON_LEN = 7, FEST_DAY = 5;
-const season = () => Math.floor((today() - 1) / SEASON_LEN) % 4, seasonDay = () => (today() - 1) % SEASON_LEN + 1, dateName = () => `${SEASONS[season()]} ${seasonDay()}`;
+const season = () => Math.floor((today() - 1) / SEASON_LEN) % 4, seasonDay = () => (today() - 1) % SEASON_LEN + 1, dateName = () => `${DAYS7[(today() - 1) % 7]}, ${SEASONS[season()]} ${seasonDay()}`;
 const festToday = () => seasonDay() == FEST_DAY, wet = () => S.office == null && today() > 1 && !festToday() && hash(today() * 3.71) < .27;
 // k: crop, wild or fish. p: what the market pays. s: season. t: town. d: days to grow. c: colors
 const IT = {

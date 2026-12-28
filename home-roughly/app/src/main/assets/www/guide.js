@@ -1,6 +1,7 @@
 // The tutorial, one-time tips, and "Show me" for story goals. All three point at the next thing to tap.
 const btn = (d, v) => `#panel [data-do="${d}"]${v ? `[data-v="${v}"]` : ''}`, hub = () => tab == 'town' && !place;
-const toVan = () => hub() ? '#spots .van' : '#back', onHub = target => hub() ? target : '#back';
+const wayOut = () => !chatting() || !chatOver() ? '#back' : !vnReady() ? '.vn' : $('#panel [data-do="favor"]') ? btn('favor') : btn('leave');
+const toVan = () => hub() ? '#spots .van' : wayOut(), onHub = target => hub() ? target : wayOut();
 const inTown = (p, target) => S.trip ? null : place == p ? target : onHub(`#spots [data-do="enter"][data-v="${p}"]`), driveTo = t => tab == 'drive' ? dest == t ? btn('go', t + ':scenic') : `#spots [data-v="${t}"]` : onHub('#spots [data-do="travel"]');
 const armchairIn = () => S.placed.some(p => p.id == 'armchair');
 const LESSONS = [
@@ -9,7 +10,7 @@ const LESSONS = [
   { say: () => 'Drag the armchair wherever you like. Tap Done when you are happy.', at: () => btn('unsel'), done: () => sel < 0 && !drag },
   { say: () => hub() ? 'The mailbox keeps your story. Something has arrived, so take a look.' : 'That finished your first goal. Tap Back to step outside.', at: () => onHub('#spots [data-do="story"]'), done: () => S.quest > 0 },
   { say: () => !talk ? 'Time to meet someone. Tap Marn and you will walk over.' : talk.phase == 'done' ? 'Talking fills hearts, and hearts open more of their story. You can talk to someone once a day.' : vnReady() && vnNode().opts ? 'Say what you like. There is no wrong answer, but people remember.' : 'Tap the words to read on.',
-    at: () => talk ? talk.phase == 'done' ? btn('leave') : !vnReady() ? '.vn' : vnNode().end ? btn('vnEnd') : null : S.trip ? null : onHub('#spots [data-v="marn"]'), done: () => S.talked.marn !== undefined && !talk },
+    at: () => talk ? chatOver() ? vnReady() ? btn('leave') : '.vn' : !vnReady() ? '.vn' : vnNode().end ? btn('vnEnd') : null : S.trip ? null : onHub('#spots [data-v="marn"]'), done: () => S.talked.marn !== undefined && !talk },
   { say: () => `Goods sell for more in other towns. Buy 3 pickles at the Market, down the street. Hold your thumb to the right to walk there, or tap the arrow. You have ${S.goods.pickles || 0}.`, at: () => inTown('market', btn('buy', 'pickles')), done: () => (S.goods.pickles || 0) >= 3 },
   { say: () => tab != 'drive' ? 'Someone in Flagstaff wants those pickles. Tap the Drive sign next to your van.' : dest ? 'Now pick a road. Longer ones find more things on the way.' : 'This is your map. Tap Flagstaff.', at: () => driveTo('dust'), done: () => S.trip || S.trips > 0 },
   { say: () => 'You are on your way. Watch the road, or tap the van to go inside. Each drive uses up part of the day.', at: () => null, done: () => S.trips > 0 && !S.trip },

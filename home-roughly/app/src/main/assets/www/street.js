@@ -8,8 +8,8 @@ const favorHere = () => favorAt(S.at), favorReady = () => { const f = favorHere(
 const madeIn = g => Object.keys(TOWNS).find(t => TOWNS[t].goods.includes(g));
 const favorMark = k => k == localOf(S.at) && favorHere() && (S.tut >= 9 || favorReady()) ? favorReady() ? 'red' : 'gold' : '';
 const favorLine = () => { const f = favorHere(); return `${Math.min(f.n, S.goods[f.good] || 0)} of ${f.n} ${GOODS[f.good].name.toLowerCase()}, sold in ${TOWNS[madeIn(f.good)].name}. Pays ${f.pay} coins.`; };
-const busySheet = k => askIn(k, { lines: ['Back again? Go on, then. What is it?'], btns: askButton(k) + giftButton(k) + moreAsks(k), bye: 'Just saying hello' });
-function askFavor(k) { const f = favorHere(), p = PEOPLE[k], ready = favorReady(), chat = S.talked[k] !== VT(); askIn(k, { lines: [f.ask], note: favorLine(), btns: `${ready ? '<button data-do="favor">Hand them over</button>' : ''}${chat ? `<button class="plain" data-do="chatNow" data-v="${k}">Just talk</button>` : ''}${askButton(k)}${giftButton(k)}${moreAsks(k)}`, bye: ready ? 'Not yet' : 'I will bring some' }); }
+const busySheet = k => askIn(k, { lines: [momentLine(k) || 'Back again? Go on, then. What is it?'], btns: askButton(k) + giftButton(k) + moreAsks(k), bye: 'Just saying hello' });
+function askFavor(k) { const f = favorHere(), p = PEOPLE[k], ready = favorReady(), chat = S.talked[k] !== VT(); askIn(k, { lines: [!ready && !chat && momentLine(k) || f.ask], note: favorLine(), btns: `${ready ? '<button data-do="favor">Hand them over</button>' : ''}${chat ? `<button class="plain" data-do="chatNow" data-v="${k}">Just talk</button>` : ''}${askButton(k)}${giftButton(k)}${moreAsks(k)}`, bye: ready ? 'Not yet' : 'I will bring some' }); }
 const riderCard = () => { const r = S.rider && RIDERS[S.rider.id]; return r ? `<div class="card flex">${r.raccoon ? ico('odd', 40) : face(r.look, 48)}<div><b>Riding with ${r.name}</b><p>${r.perk}. ${S.rider.left} ${S.rider.left == 1 ? 'trip' : 'trips'} left.</p></div></div>` : ''; };
 const parcelCard = () => S.job ? `<div class="card flex">${ico('parcel', 40)}<div><b>Parcel for ${TOWNS[S.job.to].name}</b><p>Pays ${S.job.pay} coins on arrival</p></div></div>` : '';
 const NOTES = { pickle: ['LOST: one boot, left. FOUND: one boot, left. Not the same boot.', 'Choir practice cancelled. The fog knows why.'], dust: ['For sale: shade. Serious offers only.', 'Whoever returned my ladder: whose ladder is this?'], maple: ['Leaf raking club meets every day, forever.', 'Squirrel seen with a purse. Be alert.'], fizz: ['Please stop warming your socks in bath two.', 'Echo club on Friday. Friday. Friday.'], far: ['Quiet please, the lavender is asleep.', 'Telescope left pointing at my kitchen. Fine. Wave next time.'] };
@@ -19,7 +19,7 @@ function boardSheet() {
 }
 function chatWith(k) {
   const l = k == localOf(S.at) && favorHere() && S.tut >= 9, busy = S.talked[k] === VT(), give = k == localOf(S.at) && favorReady();
-  if (busy && !l && !give && !canGift(k) && !askClue(k) && !moreAsks(k)) return toast(`${PEOPLE[k].name} has things to do. Try again tomorrow.`);
+  if (busy && !l && !give && !canGift(k) && !askClue(k) && !moreAsks(k)) { const t = momentLine(k); if (!t) return toast(`${PEOPLE[k].name} has things to do. Try again tomorrow.`); const m = locals().find(n => n.k == k); m.wait = 200; m.go = false; m.to = m.x; m.flip = you.x < m.x; return walkTo(m.x + (you.x < m.x ? -17 : 17), GY() + 19, reach(() => { say(t, m); Sound.fx('tap'); })); }
   const n = locals()[townsfolk().indexOf(k)]; n.wait = 500; n.go = false; n.to = n.x; n.flip = you.x < n.x; walkTo(n.x + (you.x < n.x ? -17 : 17), GY() + 19, reach(() => give || busy && l ? askFavor(k) : busy && (askClue(k) || moreAsks(k)) ? busySheet(k) : busy ? giftSheet(k) : startTalk(k)));
 }
 const STREET_DO = {
