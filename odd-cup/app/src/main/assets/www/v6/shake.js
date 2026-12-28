@@ -26,11 +26,18 @@ let motionAt = 0; window.onMotion = (x, y, z) => { const now = performance.now()
 
 // Where the hand is, in meters from where it began. The phone feels pushes, not places: add the pushes up to get a speed,
 // add the speeds up to get a place. Small errors pile up in that, so it forgets slowly, and it stops when the hand stops.
-const Hand = { x: 0, y: 0, vx: 0, vy: 0, calm: 0, e: 0, sx: 0, sy: 0, up: null, live: 0,
-  reset() { this.x = this.y = this.vx = this.vy = this.calm = this.e = this.sx = this.sy = 0; },
+const Hand = { x: 0, y: 0, vx: 0, vy: 0, calm: 0, e: 0, sx: 0, sy: 0, bu: 0, bh: 0, known: 0, win: [], up: null, live: 0,
+  reset() { this.x = this.y = this.vx = this.vy = this.calm = this.e = 0; this.win = []; // the error of the sensor is remembered from drink to drink
+    },
   move(ax, ay, az, gx, gy, gz, dt) { // a: the push without gravity. g: gravity, which points up out of the ground
     this.live = performance.now(); this.up = [gx, gy, gz]; const G = Math.hypot(gx, gy, gz) || 9.8, P = Math.hypot(gx, gy), dx = P > 3 ? gx / P : 0, dy = P > 3 ? gy / P : 1; // d: up, as seen on the screen
-    const u = (ax * gx + ay * gy + az * gz) / G, h = ax * dy - ay * dx, q = Math.min(1, dt / .05); this.sx += (h - this.sx) * q; this.sy += (u - this.sy) * q; this.e += (Math.hypot(u, h) - this.e) * Math.min(1, dt / .3); this.calm = Math.hypot(this.sx, this.sy) < .2 ? this.calm + dt : 0; // u: up from the floor, however the phone is held. h: sideways
-    const X = u * dx + h * dy, Y = u * dy - h * dx, still = this.calm > .26, mem = .4 + 2.6 / (1 + (this.e / 2) ** 2), kv = Math.exp(-dt / (still ? .05 : mem)), kp = Math.exp(-dt / (still ? 5 : mem)); // a wild shake is forgotten quickly, a slow move is remembered
+    let u = (ax * gx + ay * gy + az * gz) / G, h = ax * dy - ay * dx; const q = Math.min(1, dt / .05); this.sx += (h - this.sx) * q; this.sy += (u - this.sy) * q; 
+    // Every phone's sensor is a little wrong, always in the same direction, and that would sink the shaker for ever. A hand that is still pushes evenly: whatever is left then is the error.
+    const w = this.win; w.push([this.sx, this.sy, dt]); let T = 0, i = w.length; while (i > 0 && T < .4) T += w[--i][2]; w.splice(0, i); const span = k => Math.max(...w.map(v => v[k])) - Math.min(...w.map(v => v[k])), even = T >= .38 && span(0) < .17 && span(1) < .17 && Math.hypot(this.sx, this.sy) < 1.2;
+    if (even) this.known = 1; const kb = Math.min(1, dt / (even ? .12 : this.known ? 12 : 2.5)); this.bh += (Math.max(-1.2, Math.min(1.2, h)) - this.bh) * kb; this.bu += (Math.max(-1.2, Math.min(1.2, u)) - this.bu) * kb; h -= this.bh; u -= this.bu;
+    this.e += (Math.hypot(u, h) - this.e) * Math.min(1, dt / .3); this.calm = even || Math.hypot(this.sx - this.bh, this.sy - this.bu) < .2 ? this.calm + dt : 0; // u: up from the floor, however the phone is held. h: sideways
+    const X = u * dx + h * dy, Y = u * dy - h * dx, still = even || this.calm > .26, mem = .4 + (this.known ? 7 : 2.6) / (1 + (this.e / 2) ** 2), kv = Math.exp(-dt / (still ? .05 : mem)), kp = Math.exp(-dt / (still ? 5 : mem)); // a wild shake is forgotten quickly, a slow move is remembered
     this.vx = (this.vx + X * dt) * kv; this.vy = (this.vy + Y * dt) * kv; this.x = (this.x + this.vx * dt) * kp; this.y = (this.y + this.vy * dt) * kp; } };
+try { const e = JSON.parse(localStorage.getItem('odd-cup-hand')); if (e && isFinite(e[0]) && isFinite(e[1])) { [Hand.bu, Hand.bh] = e; Hand.known = 1; } } catch { }
+Hand.keep = () => { try { if (Hand.known) localStorage.setItem('odd-cup-hand', JSON.stringify([Hand.bu, Hand.bh])); } catch { } }; // this phone's own error, for the next time
 window.onHand = (ax, ay, az, gx, gy, gz, dt) => Hand.move(ax, ay, az, gx, gy, gz, Math.min(.06, Math.max(.002, dt)));

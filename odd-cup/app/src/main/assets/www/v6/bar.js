@@ -8,7 +8,7 @@ function fit() { D = devicePixelRatio || 1; const w = innerWidth * D, h = innerH
 /* ---------- the night ---------- */
 let mode, m = 0, round = 0, lines = [], li = 0, after, style = null, how = [], sx = 0, sy = 0, vx = 0, vy = 0, pr, score = 0, bits = [], jolt = 0, cat = { face: 'calm', act: '' }, liveAt = 0, liveN = 0, heldAt = 0;
 const phone = window.Phone, set = k => { mode = k; m = 0; }, acts = k => (cat.act || '').split(' ').includes(k);
-function begin() { round = 0; how = []; score = 0; cardEl.hidden = true; const v = HELLO[S.last] && S.nights ? S.last : 'first'; Snd.mood(''); cat = { face: 'calm', act: '' }; set('enter'); lines = [...HELLO[v], [ASK[0][S.nights % 3], 'calm', acts0(v)]]; after = shakeTime; }
+function begin() { if (!Hand.known) try { phone?.motion(true); } catch { } round = 0; how = []; score = 0; cardEl.hidden = true; const v = HELLO[S.last] && S.nights ? S.last : 'first'; Snd.mood(''); cat = { face: 'calm', act: '' }; set('enter'); lines = [...HELLO[v], [ASK[0][S.nights % 3], 'calm', acts0(v)]]; after = shakeTime; }
 const acts0 = v => v == 'side' ? 'two' : '';
 function line() { const [t, face, act = ''] = lines[li], st = t[0] == '>', txt = st ? t.slice(1) : t; cat = { face, act, at: T }; sayEl.textContent = txt; sayEl.className = st ? 'street' : ''; sayEl.hidden = false; set('talk'); const loud = txt == txt.toUpperCase() && /[A-Z]{3}/.test(txt);
   if (st) Snd.street(); else if (txt != '...') Snd.talk(loud); if (loud) jolt = 6; Snd.purr(acts('purr')); if (acts('meow')) Snd.meow(); if (acts('zoom')) Snd.zoom(); if (acts('push')) setTimeout(() => { Snd.crash(); jolt = 7; for (let i = 0; i < 26; i++) bits.push({ x: CX + 62, y: CY - 3, vx: (Math.random() - .4) * 5, vy: -2 - Math.random() * 5, c: i % 3 ? '#dff4f4' : '#ffffff', n: 60 + Math.random() * 40, r: 1 + i % 3 }); }, 620); }
@@ -57,7 +57,7 @@ function pourStep() { // tip the phone; what runs out is what would really run o
   Snd.stream(P.flow, Math.min(1, P.out)); if (P.out > .03) hintEl.hidden = true; if (P.flow > .05 && T % 2) bits.push({ x: GX() + (Math.random() - .5) * 20, y: H - 22 - Math.min(1, P.out) * 70, vx: (Math.random() - .5) * 3, vy: -1.5 - Math.random() * 2, c: HUE[style][1], n: 9, r: 2 });
   P.rest = P.out > .04 && P.flow < .03 ? P.rest + 1 : 0; if (!P.end && (P.rest > (P.tilt < 12 ? 22 : 80) || P.spill > .3 || P.in <= .01 && P.flow < .03)) pourDone();
 }
-function pourDone() { const P = pr, e = P.out - P.line; P.end = T; P.finger = 0; Snd.stream(0, 0); hintEl.hidden = true; try { phone?.motion(false); } catch { } P.verdict = P.spill > .02 ? 'spill' : Math.abs(e) < .055 ? 'right' : e < 0 ? 'less' : 'more'; if (P.verdict == 'right') { score++; Snd.right(); try { phone?.buzz(35); } catch { } for (let i = 0; i < 22; i++) bits.push({ x: GX(), y: H - 24 - P.line * 70, vx: (Math.random() - .5) * 7, vy: -2 - Math.random() * 4, c: i % 2 ? '#ffe08a' : '#fff8e0', n: 26 }); } }
+function pourDone() { const P = pr, e = P.out - P.line; P.end = T; P.finger = 0; Snd.stream(0, 0); Hand.keep(); hintEl.hidden = true; try { phone?.motion(false); } catch { } P.verdict = P.spill > .02 ? 'spill' : Math.abs(e) < .055 ? 'right' : e < 0 ? 'less' : 'more'; if (P.verdict == 'right') { score++; Snd.right(); try { phone?.buzz(35); } catch { } for (let i = 0; i < 22; i++) bits.push({ x: GX(), y: H - 24 - P.line * 70, vx: (Math.random() - .5) * 7, vy: -2 - Math.random() * 4, c: i % 2 ? '#ffe08a' : '#fff8e0', n: 26 }); } }
 const GX = () => CX;
 
 /* ---------- the man (he is a man) ---------- */
