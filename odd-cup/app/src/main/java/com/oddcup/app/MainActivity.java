@@ -25,6 +25,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private WebView web;
     private SensorManager sensors;
     private boolean shaking;
+    private float[] gravity;
+    private long pushAt;
 
     /** What the game may ask of the phone. Movement is read only while a drink is being shaken, and never leaves the phone. */
     private class Phone {
@@ -42,17 +44,29 @@ public class MainActivity extends Activity implements SensorEventListener {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED); // or the screen would turn round in the middle of a shake
             Sensor s = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
             if (s != null) sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
+            // these two come from the gyroscope as well, and they tell a move from a tilt
+            Sensor up = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY), push = sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
+            gravity = null; pushAt = 0;
+            if (up != null && push != null) { sensors.registerListener(this, up, SensorManager.SENSOR_DELAY_GAME); sensors.registerListener(this, push, SensorManager.SENSOR_DELAY_GAME); }
         } else turn(getResources().getConfiguration());
     }
     @Override public void onSensorChanged(SensorEvent e) {
-        float x = e.values[0], y = e.values[1], sx = x, sy = y;
-        switch (getWindowManager().getDefaultDisplay().getRotation()) { // from the phone's own directions to the screen's
-            case Surface.ROTATION_90: sx = -y; sy = x; break;
-            case Surface.ROTATION_180: sx = -x; sy = -y; break;
-            case Surface.ROTATION_270: sx = y; sy = -x; break;
-            default:
+        float[] v = screen(e.values);
+        int kind = e.sensor.getType();
+        if (kind == Sensor.TYPE_GRAVITY) { gravity = v; return; }
+        if (kind == Sensor.TYPE_ACCELEROMETER) { web.evaluateJavascript("window.onMotion&&onMotion(" + v[0] + "," + v[1] + "," + v[2] + ")", null); return; }
+        float dt = pushAt == 0 ? .02f : (e.timestamp - pushAt) / 1e9f;
+        pushAt = e.timestamp;
+        if (gravity != null) web.evaluateJavascript("window.onHand&&onHand(" + v[0] + "," + v[1] + "," + v[2] + "," + gravity[0] + "," + gravity[1] + "," + gravity[2] + "," + dt + ")", null);
+    }
+    /** From the phone's own directions to the screen's. */
+    private float[] screen(float[] v) {
+        switch (getWindowManager().getDefaultDisplay().getRotation()) {
+            case Surface.ROTATION_90: return new float[] { -v[1], v[0], v[2] };
+            case Surface.ROTATION_180: return new float[] { -v[0], -v[1], v[2] };
+            case Surface.ROTATION_270: return new float[] { v[1], -v[0], v[2] };
+            default: return new float[] { v[0], v[1], v[2] };
         }
-        web.evaluateJavascript("window.onMotion&&onMotion(" + sx + "," + sy + "," + e.values[2] + ")", null);
     }
     @Override public void onAccuracyChanged(Sensor s, int accuracy) { }
 
