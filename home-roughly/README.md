@@ -26,8 +26,8 @@ A pixel art life story about leaving a job, buying an old motorhome, and what ha
   - `cards.js`: Postmarks, the trading cards: packs, binder, prices and the match game
   - `laptop.js`, `vanshop.js`: remote work and games on the laptop, and selling from the van
   - `city.js`: the engine for one-of-a-kind shops, sights and the Guidebook
-  - `city_my.js`, `city_sg.js`, `city_jp.js`, `city_hk.js`, `talk_kl.js`: the rebuilt cities of Malaysia, Singapore, Japan and Hong Kong
-  - `play1.js` to `play5.js`: their mini games, one idea each
+  - `city_my.js`, `city_sg.js`, `city_jp.js`, `city_hk.js`, `city_vn.js`, `city_id.js`, `talk_kl.js`: the rebuilt cities of Malaysia, Singapore, Japan, Hong Kong, Vietnam and Indonesia
+  - `play1.js` to `play7.js`: their mini games, one idea each
   - `guide.js`: the tutorial, tips and "Show me" pointers
   - `game.js`: travel, decorating, trading, saving and screens
 - `app/src/main/java/` is a small wrapper that shows the game on Android.
