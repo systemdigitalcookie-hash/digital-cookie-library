@@ -29,6 +29,7 @@ private const val CAT_SIZE = 0.2f // metres
 private const val FRAMES = 3
 private const val ENOUGH_MOVEMENT = 0.3f // metres
 private const val SLOW_SEARCH_MS = 15_000L
+private const val STUCK_MS = 10_000L
 
 /** Draws the camera and the cats. Everything here runs on the GL thread. */
 class CatRenderer(
@@ -49,6 +50,7 @@ class CatRenderer(
     private var geometryDirty = true
     private var lastGuide: Guide? = null
     private var searchStart = 0L
+    private var seenSince = 0L
     private var startPose: Pose? = null
     private var moved = 0
     private var missedTapUntil = 0L
@@ -82,6 +84,7 @@ class CatRenderer(
         marker = null
         geometryDirty = true
         searchStart = 0L
+        seenSince = 0L
         startPose = null
         moved = 0
         taps.clear()
@@ -194,11 +197,10 @@ class CatRenderer(
 
     private fun updateMarker(session: Session, frame: Frame) {
         for (image in frame.getUpdatedTrackables(AugmentedImage::class.java)) {
-            if (image.trackingState != TrackingState.TRACKING ||
-                image.trackingMethod != AugmentedImage.TrackingMethod.FULL_TRACKING
-            ) {
-                continue
-            }
+            if (image.trackingState != TrackingState.TRACKING) continue
+            // A first rough position is enough to start. Later corrections need a clear view.
+            val clear = image.trackingMethod == AugmentedImage.TrackingMethod.FULL_TRACKING
+            if (!clear && marker != null) continue
             // With both markers in view, stay with the one already in use.
             if (image.name != markerImage && marker != null && isFullyTracked(session, markerImage)) continue
             // "wreath" and "wreath_dim" are two photos of one marker, centred on the same spot.
@@ -326,7 +328,12 @@ class CatRenderer(
         // PAUSED means ARCore has recognised the picture but not yet worked out where it is.
         val seen = session.getAllTrackables(AugmentedImage::class.java)
             .any { it.trackingState != TrackingState.STOPPED }
+        if (seen && seenSince == 0L) seenSince = now
         when {
+            seen && now - seenSince > STUCK_MS -> show(
+                "I see it but can't place it. Step back, face it straight on, or use the printed marker",
+                Stage.SEEN, moved,
+            )
             seen -> show("I can see a marker! Keep moving slowly", Stage.SEEN, moved)
             now - searchStart > SLOW_SEARCH_MS -> show(
                 "Still looking. Face it from the front, fill the frame and add light",

@@ -27,6 +27,9 @@ import com.google.ar.core.AugmentedImageDatabase
 import com.google.ar.core.Config
 import com.google.ar.core.Session
 
+// Outer width of the real wreath in metres. An estimate: measure it and change this.
+private const val WREATH_WIDTH = 0.30f
+
 class MainActivity : Activity() {
     private lateinit var glView: GLSurfaceView
     private lateinit var renderer: CatRenderer
@@ -196,8 +199,8 @@ class MainActivity : Activity() {
         val created = Session(this)
         val database = AugmentedImageDatabase(created)
         fun picture(name: String) = assets.open(name).use { BitmapFactory.decodeStream(it) }
-        database.addImage("wreath", picture("wreath.jpg")) // ARCore estimates its size
-        database.addImage("wreath_dim", picture("wreath_dim.jpg"))
+        database.addImage("wreath", picture("wreath.jpg"), WREATH_WIDTH * 1.08f)
+        database.addImage("wreath_dim", picture("wreath_dim.jpg"), WREATH_WIDTH * 0.87f)
         database.addImage("printed", picture("marker.png"), 0.15f) // print it 15 cm wide
         created.configure(
             Config(created).apply {
