@@ -1,6 +1,6 @@
 # Pixel Cats
 
-An Android AR prototype: place anime pixel cats around a printed marker. They are still there when you reopen the app.
+An Android AR prototype: place 3D pixel cats that walk around, anchored to a marker. They are still there when you reopen the app.
 
 ## Play
 
@@ -17,12 +17,13 @@ Needs JDK 17 or newer, Gradle 8.14 and the Android SDK (platform 35).
 
 ```bash
 gradle assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
-python3 art/make_art.py  # redraw the cats and marker (needs Pillow)
+python3 art/make_art.py    # redraw the button icons and printed marker (needs Pillow)
+python3 art/make_model.py  # rebuild the 3D cat
 ```
 
 ## Limits of this version
 
 - `arcoreimg` scores the wreath photos 80 (`wreath.jpg`, bright) and 70 (`wreath_dim.jpg`); 75 is recommended. The app also accepts `marker.png` (scores 100) printed 15 cm wide. Each marker keeps its own cats.
-- Cats sit still (blink and tail only).
+- Cats wander in a small circle. They can walk through each other.
 - Cats are drawn on top of furniture that should hide them (no depth occlusion).
 - Accuracy drifts a little far from the marker. Looking at it again corrects it.

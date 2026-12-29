@@ -1,11 +1,9 @@
 package com.digitalcookie.pixelcats
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
-import android.opengl.GLUtils
 import android.opengl.Matrix
 import android.os.SystemClock
 import com.google.ar.core.Anchor
@@ -17,16 +15,17 @@ import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
+import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 
 val CAT_KINDS = listOf("mochi", "mikan", "yoru", "sakura")
 
-private const val CAT_SIZE = 0.2f // metres
-private const val FRAMES = 3
 private const val ENOUGH_MOVEMENT = 0.3f // metres
 private const val SLOW_SEARCH_MS = 15_000L
 private const val STUCK_MS = 10_000L
@@ -57,15 +56,14 @@ class CatRenderer(
 
     private var cameraTexture = 0
     private var cameraProgram = 0
-    private var spriteProgram = 0
-    private val textures = HashMap<String, Int>()
+    private lateinit var voxels: VoxelCats
+    private val wanders = IdentityHashMap<Cat, Wander>()
+    private var lastDraw = 0L
 
     private val screen = floatBuffer(8).apply {
         put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0)
     }
     private val cameraUv = floatBuffer(8)
-    private val quad = floatBuffer(12)
-    private val quadUv = floatBuffer(8)
 
     fun undo() {
         val last = cats.indexOfLast { it.marker == markerName }
@@ -107,29 +105,7 @@ class CatRenderer(
                 "precision mediump float; uniform samplerExternalOES s; varying vec2 v;" +
                 "void main(){ gl_FragColor = texture2D(s, v); }",
         )
-        spriteProgram = program(
-            "uniform mat4 m; attribute vec3 p; attribute vec2 t; varying vec2 v;" +
-                "void main(){ gl_Position = m * vec4(p, 1.0); v = t; }",
-            "precision mediump float; uniform sampler2D s; varying vec2 v;" +
-                "void main(){ vec4 c = texture2D(s, v); if (c.a < 0.5) discard; gl_FragColor = c; }",
-        )
-        for (kind in CAT_KINDS) textures[kind] = loadTexture("$kind.png")
-    }
-
-    private fun loadTexture(asset: String): Int {
-        val options = BitmapFactory.Options().apply { inScaled = false }
-        val bitmap = context.assets.open(asset).use { BitmapFactory.decodeStream(it, null, options)!! }
-        val ids = IntArray(1)
-        GLES20.glGenTextures(1, ids, 0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, ids[0])
-        // Nearest filtering keeps the pixel art sharp.
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_NEAREST)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
-        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
-        bitmap.recycle()
-        return ids[0]
+        voxels = VoxelCats(context)
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -189,7 +165,7 @@ class CatRenderer(
             camera.getViewMatrix(view, 0)
             camera.getProjectionMatrix(projection, 0, 0.05f, 50f)
             Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0)
-            drawCats(origin.pose, camera.displayOrientedPose, viewProjection)
+            drawCats(origin.pose, viewProjection)
         } catch (e: Exception) {
             android.util.Log.e("PixelCats", "Frame failed", e)
         }
@@ -242,7 +218,8 @@ class CatRenderer(
                 continue
             }
             val local = origin.pose.inverse().compose(hit.hitPose)
-            cats.add(Cat(markerName, selectedKind, local.tx(), local.ty(), local.tz()))
+            val radius = roamRadius(hit.trackable as Plane, hit.hitPose)
+            cats.add(Cat(markerName, selectedKind, local.tx(), local.ty(), local.tz(), radius))
             store.save(cats)
         }
     }
@@ -270,49 +247,31 @@ class CatRenderer(
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
     }
 
-    private fun drawCats(origin: Pose, camera: Pose, viewProjection: FloatArray) {
-        // Cats stand upright and turn to face the phone.
-        val axis = camera.xAxis
-        val length = hypot(axis[0], axis[2])
-        if (length < 0.001f) return
-        val rx = axis[0] / length * CAT_SIZE / 2
-        val rz = axis[2] / length * CAT_SIZE / 2
+    /** The widest circle around [home] that stays on the surface, so cats do not walk off a table. */
+    private fun roamRadius(plane: Plane, home: Pose): Float =
+        floatArrayOf(0.4f, 0.3f, 0.2f, 0.12f, 0.06f).firstOrNull { radius ->
+            (0 until 8).all {
+                val angle = it * Math.PI.toFloat() / 4
+                val x = home.tx() + cos(angle) * radius
+                val z = home.tz() + sin(angle) * radius
+                plane.isPoseInPolygon(Pose.makeTranslation(x, home.ty(), z))
+            }
+        } ?: 0f
 
+    private fun drawCats(origin: Pose, viewProjection: FloatArray) {
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
-        GLES20.glUseProgram(spriteProgram)
-        GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(spriteProgram, "m"), 1, false, viewProjection, 0)
-        val p = GLES20.glGetAttribLocation(spriteProgram, "p")
-        val t = GLES20.glGetAttribLocation(spriteProgram, "t")
-        GLES20.glEnableVertexAttribArray(p)
-        GLES20.glEnableVertexAttribArray(t)
-
         val now = SystemClock.uptimeMillis()
+        val seconds = ((now - lastDraw) / 1000f).coerceIn(0f, 0.1f)
+        lastDraw = now
         cats.forEachIndexed { index, cat ->
             if (cat.marker != markerName) return@forEachIndexed
-            val texture = textures[cat.kind] ?: return@forEachIndexed
-            val (x, y, z) = origin.transformPoint(floatArrayOf(cat.x, cat.y, cat.z))
+            val wander = wanders.getOrPut(cat) { Wander() }
+            wander.update(seconds, cat.radius)
+            val position = origin.transformPoint(floatArrayOf(cat.x, cat.y, cat.z))
+            position[0] += wander.x
+            position[2] += wander.z
             // Offset each cat's timing so they do not move in step.
-            val time = now + index * 730L
-            val sprite = when {
-                time % 3300 < 160 -> 2 // blink
-                time / 600 % 2 == 0L -> 0
-                else -> 1
-            }
-            val left = sprite / FRAMES.toFloat()
-            val right = (sprite + 1) / FRAMES.toFloat()
-            quad.position(0)
-            quad.put(
-                floatArrayOf(
-                    x - rx, y, z - rz, x + rx, y, z + rz,
-                    x - rx, y + CAT_SIZE, z - rz, x + rx, y + CAT_SIZE, z + rz,
-                ),
-            ).position(0)
-            quadUv.position(0)
-            quadUv.put(floatArrayOf(left, 1f, right, 1f, left, 0f, right, 0f)).position(0)
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture)
-            GLES20.glVertexAttribPointer(p, 3, GLES20.GL_FLOAT, false, 0, quad)
-            GLES20.glVertexAttribPointer(t, 2, GLES20.GL_FLOAT, false, 0, quadUv)
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+            voxels.draw(cat.kind, position, wander, now + index * 730L, viewProjection)
         }
     }
 
