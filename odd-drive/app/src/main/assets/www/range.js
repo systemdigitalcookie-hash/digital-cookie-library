@@ -1,7 +1,7 @@
 // The field at dusk, drawn from behind the ball. The camera flies after it.
 const FOG = '#93a585', SKYROWS = ['#16262c', '#1d3438', '#294a4a', '#3a625a', '#557d69', '#7a987a', '#a3ae88', '#c2b48c'];
 const View = (() => {
-  const cam = { x: .56, y: 2.4, z: -2.6, hor: 200 }; let F = 170, sky, at = ''; const store = new Map(), fogs = {};
+  const cam = { x: 0, y: 2.3, z: -2.1, hor: 200 }; let F = 170, sky, at = ''; const store = new Map(), fogs = {};
   const size = () => { F = W * .95; cam.hor = Math.round(H * .4); };
   const fog = d => Math.min(.82, Math.max(0, (d - 20) / 260)), far = (c, d) => { const k = Math.round(fog(d) * 12), i = c + k; return fogs[i] ||= mix(c, FOG, k / 12); };
   const spot = (x, y, z) => { const d = z - cam.z, s = F / Math.max(.4, d); return [W / 2 + (x - cam.x) * s, cam.hor + (cam.y - y) * s, s, d]; };
