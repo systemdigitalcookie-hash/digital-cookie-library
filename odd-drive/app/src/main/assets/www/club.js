@@ -1,20 +1,25 @@
 // The phone is the club. It reads only two things: which way is down, and how fast the phone turns.
-// Point it at the floor and hold still: that is the ball. Swing away and come back: where the phone passes the ball again, it hits.
+// If the phone points down, more or less, you may swing. No holding still, no exact spot: where the swing passes its lowest point, it hits.
 const Club = (() => {
-  const c = { state: 'up', live: -1e9, angle: 0, speed: 0, face: 0, on: {} }; // up: not at the ball. still: nearly. ready. back: on the way
-  let q, u0, calm = 0, high = 0, fast = 0, top = 0, trail = [], since = 0, low = 9, slow = 0, peek = 0;
+  const c = { state: 'up', live: -1e9, angle: 0, speed: 0, seen: 0, hang: 0, on: {} }; // up: not pointing down. ready. back: on the way
+  const DOWN = 1.13, PASS = 1.3; // 65 degrees from straight down is down enough, and a swing may pass 75 degrees beside it
+  let u = null, q = null, u0 = null, held = 0, top = 0, base = 9, rise = 0, low = 9, trail = [], time = 0, slow = 0, peek = 0;
+  const unit = v => { const r = Math.hypot(...v) || 1; return v.map(n => n / r); };
   const turnBy = (q, x, y, z, dt) => { const [w, a, b, d] = q, r = Math.hypot(x, y, z) * dt; if (r < 1e-7) return q; const s = Math.sin(r / 2) / r * dt, W = Math.cos(r / 2), X = x * s, Y = y * s, Z = z * s; return [w * W - a * X - b * Y - d * Z, w * X + a * W + b * Z - d * Y, w * Y - a * Z + b * W + d * X, w * Z + a * Y - b * X + d * W]; };
-  const spun = (q, [x, y, z]) => { const [w, a, b, d] = q, X = 2 * (b * z - d * y), Y = 2 * (d * x - a * z), Z = 2 * (a * y - b * x); return [x + w * X + b * Z - d * Y, y + w * Y + d * X - a * Z, z + w * Z + a * Y - b * X]; };
-  const say = (k, ...a) => c.on[k]?.(...a), here = up => { q = [1, 0, 0, 0]; u0 = up; top = 0; trail = []; since = 0; low = 9; slow = 0; peek = 0; };
-  c.reset = () => { c.state = 'up'; calm = 0; };
+  const say = (k, ...a) => c.on[k]?.(...a);
+  c.reset = () => { u = null; c.state = 'up'; held = 0; q = null; top = 0; base = 9; rise = 0; low = 9; peek = slow = 0; };
   c.move = (x, y, z, gx, gy, gz, dt) => {
-    c.live = performance.now(); if (!(dt > 0) || dt > .1) dt = .005; const w = Math.hypot(x, y, z), G = Math.hypot(gx, gy, gz) || 9.8; c.speed = w; const down = -gy / G; // 1: the top of the phone points straight at the floor
-    if (c.state == 'up' || c.state == 'still') { if (down > .72 && w < .7) { calm += dt; c.state = 'still'; if (calm > .38) { here([gx / G, gy / G, gz / G]); c.state = 'ready'; say('ready'); } } else { calm = 0; c.state = 'up'; } c.angle = 0; return; }
-    q = turnBy(q, x, y, z, dt); since += dt; const n = spun(q, u0), cs = n[0] * u0[0] + n[1] * u0[1] + n[2] * u0[2], th = Math.acos(Math.max(-1, Math.min(1, cs))); c.angle = th; if (th > top) { top = th; low = 9; } trail.push([since, w]); while (trail[0][0] < since - .12) trail.shift();
-    if (c.state == 'ready') { if (th < .2 && w < .25) { calm += dt; if (calm > .4) { here([gx / G, gy / G, gz / G]); calm = 0; } } else calm = 0; if (th > .42) { c.state = 'back'; low = 9; } }
-    else { if (th < top - .2) low = Math.min(low, th); const by = th < .2 || low < 1 && th > low + .05; // it passes the ball, or passes near it
-      if (top > .5 && th < top - .2 && by) { const p = Math.max(...trail.map(t => t[1])); if (p > 2.2 && !(peek > .3 && p < 7)) { const t = 2 * Math.atan2(q[1] * u0[0] + q[2] * u0[1] + q[3] * u0[2], q[0]), f = Math.atan2(Math.sin(t), Math.cos(t)); c.face = -f; c.state = 'up'; calm = 0; say('hit', p, -f); return; } if (th < .2 && w < 1.2 || peek > .3 && p < 7) { c.state = 'ready'; here([gx / G, gy / G, gz / G]); return; } } }
-    if (w < .9 && down < -.3) peek += dt; slow = w < .9 ? slow + dt : 0; if (slow > .9 && down < .3 || since > 9 && down < 0) { c.state = 'up'; calm = 0; say('lift'); } // you are looking at the screen
+    c.live = performance.now(); if (!(dt > 0) || dt > .1) dt = .005; time += dt; const w = Math.hypot(x, y, z), g = unit([gx, gy, gz]); c.speed = w;
+    if (!u) u = g; else { const [a, b, d] = u; u = [a - (y * d - z * b) * dt, b - (z * a - x * d) * dt, d - (x * b - y * a) * dt]; const k = Math.min(1, dt * (w < 1 ? 10 : w < 3 ? 1.5 : 0)); u = unit(u.map((n, i) => n + (g[i] - n) * k)); } // slow: trust the pull of the earth. Fast: trust the turning
+    const th = Math.acos(Math.max(-1, Math.min(1, -u[1]))); if (w < 1 && th > 1.2) c.seen += dt; c.hang = th < 1.05 ? c.hang + dt : 0; /* have you looked, and are you pointing down again? */ trail.push([time, w]); while (trail[0][0] < time - .14) trail.shift(); if (q) q = turnBy(q, x, y, z, dt);
+    if (th < DOWN && w < 1.5) { q = [1, 0, 0, 0]; u0 = u; } // how you hold it when you start is straight
+    if (c.state == 'up') { held = th < DOWN ? held + dt : 0; if (held > .12 && w < 9) { c.state = 'ready'; top = base = th; rise = 0; low = 9; slow = peek = 0; say('ready'); } }
+    base = Math.min(base, th); if (th > top) { top = th; rise = th - base; low = 9; } else if (th < top - .2) low = Math.min(low, th);
+    c.angle = c.state == 'up' ? 0 : Math.max(0, th - .1); if (c.state == 'ready' && th > .7) c.state = 'back'; else if (c.state == 'back' && th < .5 && w < 1) c.state = 'ready';
+    if (top - low > .38 && low < PASS && (th > low + .04 || th < .12)) { // it came down and passes the lowest point
+      const p = Math.max(...trail.map(t => t[1])), real = c.state == 'up' ? w > 8 : w > 1.8 && p > 2.8 && !(peek > .3 && p < 7) && (rise > .36 || p > 17); top = base = th; rise = 0; low = 9; peek = 0; // going back past the ball is not a hit: first away, then through
+      if (real) { let f = 0; if (q) { const t = 2 * Math.atan2(q[1] * u0[0] + q[2] * u0[1] + q[3] * u0[2], q[0]); f = -Math.atan2(Math.sin(t), Math.cos(t)); } c.reset(); say('hit', p, f); return; } }
+    if (w < .9 && th > 1.9) peek += dt; slow = w < .9 && th > DOWN ? slow + dt : 0; if (slow > .9 && c.state != 'up') { c.reset(); say('lift'); } // you are looking at the screen
   };
   return c;
 })();

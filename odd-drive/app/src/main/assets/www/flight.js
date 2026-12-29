@@ -7,7 +7,7 @@ const Ball = (() => {
   const say = (k, ...a) => b.on[k]?.(...a), wet = (x, z) => ((x - POND.x) / POND.rx) ** 2 + ((z - POND.z) / POND.rz) ** 2 < 1;
   b.tee = () => { Object.assign(b, { x: 0, y: .12, z: 0, vx: 0, vy: 0, vz: 0, t: 0, go: false, hops: 0, skips: 0, hit: '', sunk: false, trail: [] }); };
   b.shoot = (p, face) => { // p: 0 to 1. face: how far the club was turned, in radians. Small mistakes are forgiven
-    const f = Math.sign(face) * Math.max(0, Math.abs(face) - .1), s = Math.tanh(f / .75), v = 9 + 57 * p, up = (20 - 5 * p) * Math.PI / 180, dir = s * .1; b.tee(); b.go = true; b.p = p; b.s = s; b.vz = v * Math.cos(up) * Math.cos(dir); b.vx = v * Math.cos(up) * Math.sin(dir); b.vy = v * Math.sin(up); b.spin = 1; b.side = s; };
+    const f = Math.sign(face) * Math.max(0, Math.abs(face) - .2), s = Math.tanh(f / .75), v = 9 + 57 * p, up = (20 - 5 * p) * Math.PI / 180, dir = s * .1; b.tee(); b.go = true; b.p = p; b.s = s; b.vz = v * Math.cos(up) * Math.cos(dir); b.vx = v * Math.cos(up) * Math.sin(dir); b.vy = v * Math.sin(up); b.spin = 1; b.side = s; };
   b.run = dt => { // small steps
     if (!b.go) return; b.t += dt; const v = Math.hypot(b.vx, b.vy, b.vz), flat = Math.hypot(b.vx, b.vz), air = b.y > .13 || b.vy > .3;
     if (air) { const D = .0032 * v, L = .003 * b.spin * Math.exp(-b.t / 9) * v, S = .0024 * b.side * v; b.vx += (-D * b.vx + S * b.vz) * dt; b.vz += (-D * b.vz - L * b.vy * (b.vz > 0)) * dt; b.vy += (-9.8 - D * b.vy + L * flat) * dt; }
