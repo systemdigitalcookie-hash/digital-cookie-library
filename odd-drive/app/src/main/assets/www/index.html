@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Odd Drive</title>
+<style>
+@font-face{font-family:Jersey;src:url(jersey20.woff2)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#15161d;font:26px/1.05 Jersey,monospace;user-select:none;-webkit-user-select:none}
+canvas{display:block;image-rendering:pixelated;touch-action:none}[hidden]{display:none!important}
+div{pointer-events:none}
+#say,#hint{position:absolute;left:14px;right:14px;top:50px;max-width:460px;margin:auto;background:#14181df2;color:#f6ead0;border:2px solid #a9cfc6;box-shadow:0 0 0 3px #14181d;padding:17px 16px 13px}
+#say::before{content:'Gary';position:absolute;left:12px;top:-17px;background:#a9cfc6;color:#14181d;padding:1px 11px 4px;font-size:23px}
+#say{top:102px}#hint{border-color:#ffd9a0;color:#ffd9a0;text-align:center;padding:11px 14px 14px;font-size:28px}
+#word{position:absolute;left:0;right:0;top:19%;text-align:center;color:#fff8e0;text-shadow:3px 3px 0 #15161d,-2px 0 0 #15161d,0 -2px 0 #15161d;font-size:66px;line-height:.95;animation:pop .28s steps(5)}
+#far{position:absolute;left:0;right:0;top:20px;text-align:center;color:#ffe08a;text-shadow:3px 3px 0 #15161d,-2px 0 0 #15161d;font-size:54px}
+#test{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#a9cfc6;text-shadow:2px 2px 0 #15161d;font-size:22px}
+@keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.15)}}
+</style></head><body><canvas id="c" aria-label="A golf ball on a tee at dusk. A cat in a hat is watching."></canvas><div id="far" hidden></div><div id="word" hidden></div><div id="hint" hidden></div><div id="say" role="status" hidden></div><div id="test" hidden></div>
+<script src="art.js"></script><script src="feel.js"></script><script src="look.js"></script><script src="club.js"></script><script src="sound.js"></script><script src="flight.js"></script><script src="range.js"></script><script src="game.js"></script></body></html>
