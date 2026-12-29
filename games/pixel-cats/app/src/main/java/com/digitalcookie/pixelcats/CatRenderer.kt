@@ -42,6 +42,7 @@ class CatRenderer(
 
     private val cats = store.load()
     private var marker: Anchor? = null
+    private var markerName = ""
     private var width = 0
     private var height = 0
     private var geometryDirty = true
@@ -64,7 +65,8 @@ class CatRenderer(
     private val quadUv = floatBuffer(8)
 
     fun undo() {
-        if (cats.isNotEmpty()) cats.removeAt(cats.lastIndex)
+        val last = cats.indexOfLast { it.marker == markerName }
+        if (last >= 0) cats.removeAt(last)
         store.save(cats)
     }
 
@@ -167,13 +169,13 @@ class CatRenderer(
                 return
             }
             if (origin.trackingState != TrackingState.TRACKING) {
-                show("Lost my place. Look at the wreath again", Stage.SEARCHING)
+                show("Lost my place. Look at the marker again", Stage.SEARCHING)
                 return
             }
             val message = if (SystemClock.uptimeMillis() < missedTapUntil) {
                 "No surface found there. Point at the floor, move around, then tap"
             } else {
-                "Found it! Tap the floor or a table (${cats.size} placed)"
+                "Found it! Tap the floor or a table (${cats.count { it.marker == markerName }} placed)"
             }
             show(message, Stage.FOUND)
 
@@ -196,7 +198,10 @@ class CatRenderer(
             ) {
                 continue
             }
-            val current = marker?.pose
+            // With both markers in view, stay with the one already in use.
+            if (image.name != markerName && marker != null && isFullyTracked(session, markerName)) continue
+            val current = if (image.name == markerName) marker?.pose else null
+            markerName = image.name
             // Re-anchor only when the estimate has moved, so the cats do not jitter.
             if (current == null || differs(current, image.centerPose)) {
                 marker?.detach()
@@ -204,6 +209,12 @@ class CatRenderer(
             }
         }
     }
+
+    private fun isFullyTracked(session: Session, name: String) =
+        session.getAllTrackables(AugmentedImage::class.java).any {
+            it.name == name && it.trackingState == TrackingState.TRACKING &&
+                it.trackingMethod == AugmentedImage.TrackingMethod.FULL_TRACKING
+        }
 
     private fun differs(a: Pose, b: Pose): Boolean {
         val distance = hypot(hypot(a.tx() - b.tx(), a.ty() - b.ty()), a.tz() - b.tz())
@@ -225,7 +236,7 @@ class CatRenderer(
                 continue
             }
             val local = origin.pose.inverse().compose(hit.hitPose)
-            cats.add(Cat(selectedKind, local.tx(), local.ty(), local.tz()))
+            cats.add(Cat(markerName, selectedKind, local.tx(), local.ty(), local.tz()))
             store.save(cats)
         }
     }
@@ -271,6 +282,7 @@ class CatRenderer(
 
         val now = SystemClock.uptimeMillis()
         cats.forEachIndexed { index, cat ->
+            if (cat.marker != markerName) return@forEachIndexed
             val texture = textures[cat.kind] ?: return@forEachIndexed
             val (x, y, z) = origin.transformPoint(floatArrayOf(cat.x, cat.y, cat.z))
             // Offset each cat's timing so they do not move in step.
@@ -311,16 +323,16 @@ class CatRenderer(
         val seen = session.getAllTrackables(AugmentedImage::class.java)
             .any { it.trackingState != TrackingState.STOPPED }
         when {
-            seen -> show("I can see the wreath! Keep moving slowly", Stage.SEEN, moved)
+            seen -> show("I can see a marker! Keep moving slowly", Stage.SEEN, moved)
             now - searchStart > SLOW_SEARCH_MS -> show(
-                "Still looking. Face the wreath from the front, fill the frame and add light",
+                "Still looking. Face it from the front, fill the frame and add light",
                 Stage.SEARCHING, moved,
             )
             moved < 100 -> show(
-                "Put the wreath in the frame, then move the phone left and right",
+                "Put the wreath or printed marker in the frame, then move left and right",
                 Stage.SEARCHING, moved,
             )
-            else -> show("Good movement. Now hold the wreath in the frame", Stage.SEARCHING, moved)
+            else -> show("Good movement. Now hold the marker in the frame", Stage.SEARCHING, moved)
         }
     }
 
