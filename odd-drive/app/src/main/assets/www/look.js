@@ -22,4 +22,7 @@ class Pic {
 const twin = (pts, c = 60) => [...pts, ...pts.slice().reverse().filter(p => p[0] != c).map(([x, y, s]) => [c * 2 - x, y, s])], flip = (pts, c) => pts.map(([x, y, s]) => [c * 2 - x, y, s]);
 const oval = (x, y, a, b) => [[x, y - b], [x + a * .72, y - b * .72], [x + a, y], [x + a * .72, y + b * .72], [x, y + b], [x - a * .72, y + b * .72], [x - a, y], [x - a * .72, y - b * .72]];
 const NEON = '#ff8fb4', TEAL = '#a8d8c4', DARK = '#15161d', keepPic = new Map(), kept = (k, fn) => { let c = keepPic.get(k); if (!c) { if (keepPic.size > 160) keepPic.clear(); keepPic.set(k, c = fn().canvas); } return c; };
-
+// A smooth ribbon through points [x, y, width]. It is strongest at the first point
+function band(P, c, a0, a1 = 0) { const L = []; for (const p of P) { const q = L[L.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.5) L.push(p); } if (L.length < 2) return; const n = L.length, A = [], B = []; for (let i = 0; i < n; i++) { const [x, y, w] = L[i], p = L[Math.max(0, i - 1)], q = L[Math.min(n - 1, i + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = (p[1] - q[1]) / l * w / 2, v = (q[0] - p[0]) / l * w / 2; A.push([x + u, y + v]); B.unshift([x - u, y - v]); }
+  const g = ctx.createLinearGradient(L[0][0], L[0][1], L[n - 1][0], L[n - 1][1]), C = rgb(c).join(); g.addColorStop(0, `rgba(${C},${a0})`); g.addColorStop(1, `rgba(${C},${a1})`); const side = S => { for (let i = 1; i < S.length - 1; i++) ctx.quadraticCurveTo(S[i][0], S[i][1], (S[i][0] + S[i + 1][0]) / 2, (S[i][1] + S[i + 1][1]) / 2); ctx.lineTo(...S[S.length - 1]); };
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...A[0]); side(A); ctx.lineTo(...B[0]); side(B); ctx.closePath(); ctx.fill(); }

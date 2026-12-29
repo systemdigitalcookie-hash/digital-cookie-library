@@ -44,7 +44,7 @@ const Ball = (() => {
     const want = b.steer * 21 - bend(b.z) * b.v * b.v * .33; b.lat += (want - b.lat) * Math.min(1, dt * (b.ice ? 2.6 : 6.5)); if (b.out) b.lat = Math.max(-4, Math.min(4, b.lat)); b.u += b.lat * dt; b.z += b.v * dt; if (Math.abs(b.u) > WIDE + 9) { b.u = Math.sign(b.u) * (WIDE + 9); b.lat *= -.5; }
     if (b.y > LOW || b.vy > 0) { b.vy -= 9.2 * dt; b.y += b.vy * dt; } if (b.y <= LOW && b.vy <= 0) { const v = b.vy, soft = under(b.z, b.u); if (v < -3) { say('land', -v, !b.down); b.down = true; } b.vy = 0; if (!soft && v < -4) { b.vy = -v * .5; b.y = LOW + .01; } else b.y += (LOW - b.y) * Math.min(1, dt * 9); } b.x = mid(b.z) + b.u;
     for (let i = Math.max(0, Math.floor(z0 / C) - 2); i <= Math.floor((b.z + 40) / C); i++) for (const o of chunk(i)) { if (o.z > z0 && o.z <= b.z && !b.out) meet(o, b.u - o.u); if (o.open) { if (o.open < 1) o.open = Math.min(1, o.open + dt * 4.5); } else if (o.k == 'bloom' && b.down | o.air && o.z - b.z < 9 + b.v * .34 - hash(o.u) * 7 && Math.abs(b.u - o.u) < 8) o.open = .01; /* they feel you coming */ if (o.shake > .01) o.shake *= 1 - 3 * dt; if (o.vy || o.y > 0) { o.vy -= 14 * dt; o.y += o.vy * dt; if (o.y < 0) { o.y = 0; o.vy = 0; } } if (o.wow > 0) o.wow -= dt; }
-    b.trail.push([b.x, b.y, b.z]); if (b.trail.length > 70) b.trail.shift(); };
+    b.trail.push([b.x, b.y, b.z]); if (b.trail.length > 100) b.trail.shift(); };
   const hueAt = (x, z) => { const h = hash(Math.floor((z + Math.sin(x / 7) * 6) / 26) * 5.3 + Math.floor((x + Math.sin(z / 9) * 3) / 11) * 2.1); return h * 6 | 0; }; // the sea of flowers has patches
   b.tee(); return Object.assign(b, { zone, blend, share, hueAt, BARE, mid, slope, bend, way, WIDE, chunk, spots, wide, under, hard });
 })();
