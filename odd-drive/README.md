@@ -4,7 +4,7 @@ The phone is a golf club. Point it at the floor, swing, and look up: the ball fl
 
 The forest gives way to a sea of flowers, then to snow, and around again. Flowers part around the ball and spring back. Turn hard and petals or powder fly. Each flower plays a note, and its petals come along: the more petals, the faster you go and the more music there is.
 
-You are not alone out there. Sheep, bouncy mushrooms, clouds of butterflies, penguins that stand like bowling pins, and polar bears on the ice: bump into them, and they fly ahead of you.
+You are not alone out there. The ball bounces off sheep, off the bellies of polar bears, and very high off little mushrooms: the harder it lands, the higher it goes. Butterflies come along for a while, and penguins stand like bowling pins.
 
 Petals protect you. A tree knocks half of them off, and a tree with almost none left ends the flight. Point the phone down for the next ball.
 
