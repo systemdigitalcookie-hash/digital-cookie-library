@@ -23,7 +23,7 @@ const Poke = (() => {
     if (k == 'ear') { const on = q.rub > 0; q.rub = Math.min(80, q.rub + 34); if (on) { q.until = Math.max(q.until, T + 40); return; } }
     if (k == 'whisker') { q.tw = 7; Feel.hit(.25); Snd.boop(880); } if (k == 'nose') { Feel.hit(.3); Snd.boop(620); } if (k == 'lip') { Feel.hit(.2); q.tw = 2; } if (k == 'tie') { q.tie = 1; Feel.hit(.55); Snd.boop(180); } if (k == 'paw') { q.paw = 1; Feel.hit(.3); Snd.boop(260); }
     if (k == 'glass') { q.ring = 1; const f = leftNow(); Feel.hit(.4); Snd.ding(drink == 'ice' ? 1500 - f * 500 : 1150 - f * 480); if (q.k == 'glass' && T < q.until) { q.until = T + 50; return; } } // the emptier the glass, the higher it sings
-    const n = say(k); if (k == 'whisker' && n % 3 == 0) q.sneeze = T + 26; }
+    const n = say(k, k == 'glass' && Mood.notes.length ? Mood.notes : null); if (k == 'whisker' && n % 3 == 0) q.sneeze = T + 26; }
   return { q, zone, touch, say, SAY, free, back,
     get face() { return q.sneeze && T < q.sneeze ? 'shut' : q.rub > 0 ? 'love' : T < q.until ? q.f || FACE[q.k] : null; }, get talking() { return T < q.at + 26 && T < q.until && q.k != 'glass' && q.k != 'air' && T % 8 < 4; },
     clear() { q.until = 0; q.k = null; q.rub = 0; q.hold = null; q.fly = false; q.hy = q.hv = q.hr = q.hs = 0; q.sneeze = 0; q.tw = 0; },
