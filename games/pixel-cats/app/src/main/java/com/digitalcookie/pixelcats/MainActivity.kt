@@ -23,8 +23,6 @@ import com.google.ar.core.AugmentedImageDatabase
 import com.google.ar.core.Config
 import com.google.ar.core.Session
 
-private const val MARKER_WIDTH = 0.15f // metres, as printed
-
 class MainActivity : Activity() {
     private lateinit var glView: GLSurfaceView
     private lateinit var renderer: CatRenderer
@@ -150,8 +148,8 @@ class MainActivity : Activity() {
         }
         val created = Session(this)
         val database = AugmentedImageDatabase(created)
-        val marker = assets.open("marker.png").use { BitmapFactory.decodeStream(it) }
-        database.addImage("garden", marker, MARKER_WIDTH)
+        val marker = assets.open("wreath.jpg").use { BitmapFactory.decodeStream(it) }
+        database.addImage("garden", marker) // ARCore estimates its size
         created.configure(
             Config(created).apply {
                 augmentedImageDatabase = database

@@ -146,11 +146,11 @@ class CatRenderer(
 
             val origin = marker
             if (origin == null) {
-                status("Point the camera at the marker")
+                status("Point at the wreath and move a little side to side")
                 return
             }
             if (origin.trackingState != TrackingState.TRACKING) {
-                status("Lost my place. Look at the marker again")
+                status("Lost my place. Look at the wreath again")
                 return
             }
             status("Tap the floor or a table to place a cat (${cats.size} placed)")
