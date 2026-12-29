@@ -8,15 +8,19 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.AugmentedImageDatabase
@@ -27,6 +31,9 @@ class MainActivity : Activity() {
     private lateinit var glView: GLSurfaceView
     private lateinit var renderer: CatRenderer
     private lateinit var status: TextView
+    private lateinit var aimFrame: View
+    private lateinit var movement: ProgressBar
+    private var stage = Stage.SEARCHING
     private var session: Session? = null
     private var installRequested = false
     private var permissionRequested = false
@@ -36,7 +43,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        renderer = CatRenderer(this, CatStore(this)) { text -> runOnUiThread { status.text = text } }
+        renderer = CatRenderer(this, CatStore(this)) { guide -> runOnUiThread { showGuide(guide) } }
         glView = GLSurfaceView(this).apply {
             preserveEGLContextOnPause = true
             setEGLContextClientVersion(2)
@@ -61,9 +68,20 @@ class MainActivity : Activity() {
         }
         buildToolbar(toolbar)
 
+        aimFrame = View(this)
+        movement = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        val density = resources.displayMetrics.density
+        val frameSize = (260 * density).toInt()
+
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(status, LinearLayout.LayoutParams(-1, -2))
+            addView(movement, LinearLayout.LayoutParams(-1, -2))
+        }
         val overlay = FrameLayout(this).apply {
             fitsSystemWindows = true
-            addView(status, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+            addView(aimFrame, FrameLayout.LayoutParams(frameSize, frameSize, Gravity.CENTER))
+            addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
             addView(toolbar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         }
         setContentView(
@@ -72,6 +90,35 @@ class MainActivity : Activity() {
                 addView(overlay)
             },
         )
+        showGuide(Guide("Starting up", Stage.SEARCHING))
+    }
+
+    /** White frame: searching. Yellow: recognised. Green flash and a buzz: found. */
+    private fun showGuide(guide: Guide) {
+        status.text = guide.text
+        movement.progress = guide.moved
+        val found = guide.stage == Stage.FOUND
+        movement.visibility = if (found) View.GONE else View.VISIBLE
+        if (found && stage == Stage.FOUND) return
+
+        val color = when (guide.stage) {
+            Stage.SEARCHING -> Color.WHITE
+            Stage.SEEN -> Color.YELLOW
+            Stage.FOUND -> Color.GREEN
+        }
+        aimFrame.background = GradientDrawable().apply {
+            setStroke((4 * resources.displayMetrics.density).toInt(), color)
+            cornerRadius = 24f
+        }
+        aimFrame.animate().cancel()
+        aimFrame.alpha = 1f
+        if (found) {
+            aimFrame.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            aimFrame.animate().alpha(0f).setStartDelay(800).setDuration(500).start()
+        } else {
+            aimFrame.animate().setStartDelay(0)
+        }
+        stage = guide.stage
     }
 
     private fun buildToolbar(toolbar: LinearLayout) {

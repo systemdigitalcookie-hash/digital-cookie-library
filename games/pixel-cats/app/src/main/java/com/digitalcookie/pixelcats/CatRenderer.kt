@@ -15,6 +15,7 @@ import com.google.ar.core.Frame
 import com.google.ar.core.Plane
 import com.google.ar.core.Pose
 import com.google.ar.core.Session
+import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import java.util.concurrent.ConcurrentLinkedQueue
 import javax.microedition.khronos.egl.EGLConfig
@@ -26,12 +27,14 @@ val CAT_KINDS = listOf("mochi", "mikan", "yoru", "sakura")
 
 private const val CAT_SIZE = 0.2f // metres
 private const val FRAMES = 3
+private const val ENOUGH_MOVEMENT = 0.3f // metres
+private const val SLOW_SEARCH_MS = 15_000L
 
 /** Draws the camera and the cats. Everything here runs on the GL thread. */
 class CatRenderer(
     private val context: Context,
     private val store: CatStore,
-    private val onStatus: (String) -> Unit,
+    private val onGuide: (Guide) -> Unit,
 ) : GLSurfaceView.Renderer {
     @Volatile var session: Session? = null
     @Volatile var selectedKind = CAT_KINDS.first()
@@ -42,7 +45,11 @@ class CatRenderer(
     private var width = 0
     private var height = 0
     private var geometryDirty = true
-    private var lastStatus = ""
+    private var lastGuide: Guide? = null
+    private var searchStart = 0L
+    private var startPose: Pose? = null
+    private var moved = 0
+    private var missedTapUntil = 0L
 
     private var cameraTexture = 0
     private var cameraProgram = 0
@@ -71,6 +78,9 @@ class CatRenderer(
         marker?.detach()
         marker = null
         geometryDirty = true
+        searchStart = 0L
+        startPose = null
+        moved = 0
         taps.clear()
     }
 
@@ -138,7 +148,14 @@ class CatRenderer(
             val camera = frame.camera
             if (camera.trackingState != TrackingState.TRACKING) {
                 taps.clear()
-                status("Move your phone slowly")
+                val problem = when (camera.trackingFailureReason) {
+                    TrackingFailureReason.INSUFFICIENT_LIGHT -> "Too dark. Turn on a light"
+                    TrackingFailureReason.EXCESSIVE_MOTION -> "Too fast. Move more slowly"
+                    TrackingFailureReason.INSUFFICIENT_FEATURES ->
+                        "I can't see enough detail. Don't point at a plain wall"
+                    else -> "Starting up. Move your phone slowly"
+                }
+                show(problem, Stage.SEARCHING)
                 return
             }
             updateMarker(session, frame)
@@ -146,14 +163,19 @@ class CatRenderer(
 
             val origin = marker
             if (origin == null) {
-                status("Point at the wreath and move a little side to side")
+                search(session, camera.displayOrientedPose)
                 return
             }
             if (origin.trackingState != TrackingState.TRACKING) {
-                status("Lost my place. Look at the wreath again")
+                show("Lost my place. Look at the wreath again", Stage.SEARCHING)
                 return
             }
-            status("Tap the floor or a table to place a cat (${cats.size} placed)")
+            val message = if (SystemClock.uptimeMillis() < missedTapUntil) {
+                "No surface found there. Point at the floor, move around, then tap"
+            } else {
+                "Found it! Tap the floor or a table (${cats.size} placed)"
+            }
+            show(message, Stage.FOUND)
 
             val view = FloatArray(16)
             val projection = FloatArray(16)
@@ -197,7 +219,11 @@ class CatRenderer(
             val hit = frame.hitTest(x, y).firstOrNull {
                 val plane = it.trackable as? Plane
                 plane != null && plane.isPoseInPolygon(it.hitPose)
-            } ?: continue
+            }
+            if (hit == null) {
+                missedTapUntil = SystemClock.uptimeMillis() + 2500
+                continue
+            }
             val local = origin.pose.inverse().compose(hit.hitPose)
             cats.add(Cat(selectedKind, local.tx(), local.ty(), local.tz()))
             store.save(cats)
@@ -272,10 +298,37 @@ class CatRenderer(
         }
     }
 
-    private fun status(text: String) {
-        if (text != lastStatus) {
-            lastStatus = text
-            onStatus(text)
+    private fun search(session: Session, camera: Pose) {
+        val now = SystemClock.uptimeMillis()
+        if (searchStart == 0L) searchStart = now
+        val start = startPose ?: camera.also { startPose = it }
+        // Sideways distance from where the search began, measured along the phone's x axis.
+        val local = start.inverse().compose(camera)
+        val percent = (abs(local.tx()) / ENOUGH_MOVEMENT * 100).toInt().coerceAtMost(100)
+        moved = maxOf(moved, percent / 5 * 5)
+
+        // PAUSED means ARCore has recognised the picture but not yet worked out where it is.
+        val seen = session.getAllTrackables(AugmentedImage::class.java)
+            .any { it.trackingState != TrackingState.STOPPED }
+        when {
+            seen -> show("I can see the wreath! Keep moving slowly", Stage.SEEN, moved)
+            now - searchStart > SLOW_SEARCH_MS -> show(
+                "Still looking. Face the wreath from the front, fill the frame and add light",
+                Stage.SEARCHING, moved,
+            )
+            moved < 100 -> show(
+                "Put the wreath in the frame, then move the phone left and right",
+                Stage.SEARCHING, moved,
+            )
+            else -> show("Good movement. Now hold the wreath in the frame", Stage.SEARCHING, moved)
+        }
+    }
+
+    private fun show(text: String, stage: Stage, moved: Int = 0) {
+        val guide = Guide(text, stage, moved)
+        if (guide != lastGuide) {
+            lastGuide = guide
+            onGuide(guide)
         }
     }
 }
