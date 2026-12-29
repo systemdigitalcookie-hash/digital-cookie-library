@@ -197,6 +197,7 @@ class MainActivity : Activity() {
         val database = AugmentedImageDatabase(created)
         fun picture(name: String) = assets.open(name).use { BitmapFactory.decodeStream(it) }
         database.addImage("wreath", picture("wreath.jpg")) // ARCore estimates its size
+        database.addImage("wreath_dim", picture("wreath_dim.jpg"))
         database.addImage("printed", picture("marker.png"), 0.15f) // print it 15 cm wide
         created.configure(
             Config(created).apply {

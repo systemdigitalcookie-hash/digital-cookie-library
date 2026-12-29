@@ -22,7 +22,7 @@ python3 art/make_art.py  # redraw the cats and marker (needs Pillow)
 
 ## Limits of this version
 
-- The wreath scores 55 of 100 in `arcoreimg` (75 is recommended), so detection may be unreliable. The app also accepts `marker.png` (scores 100) printed 15 cm wide. Each marker keeps its own cats.
+- `arcoreimg` scores the wreath photos 80 (`wreath.jpg`, bright) and 70 (`wreath_dim.jpg`); 75 is recommended. The app also accepts `marker.png` (scores 100) printed 15 cm wide. Each marker keeps its own cats.
 - Cats sit still (blink and tail only).
 - Cats are drawn on top of furniture that should hide them (no depth occlusion).
 - Accuracy drifts a little far from the marker. Looking at it again corrects it.

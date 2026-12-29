@@ -43,6 +43,7 @@ class CatRenderer(
     private val cats = store.load()
     private var marker: Anchor? = null
     private var markerName = ""
+    private var markerImage = "" // which reference picture placed the anchor
     private var width = 0
     private var height = 0
     private var geometryDirty = true
@@ -199,9 +200,12 @@ class CatRenderer(
                 continue
             }
             // With both markers in view, stay with the one already in use.
-            if (image.name != markerName && marker != null && isFullyTracked(session, markerName)) continue
-            val current = if (image.name == markerName) marker?.pose else null
-            markerName = image.name
+            if (image.name != markerImage && marker != null && isFullyTracked(session, markerImage)) continue
+            // "wreath" and "wreath_dim" are two photos of one marker, centred on the same spot.
+            val name = image.name.substringBefore('_')
+            val current = if (name == markerName) marker?.pose else null
+            markerName = name
+            markerImage = image.name
             // Re-anchor only when the estimate has moved, so the cats do not jitter.
             if (current == null || differs(current, image.centerPose)) {
                 marker?.detach()
