@@ -1,6 +1,6 @@
 # Odd Drive
 
-The phone is a golf club. Point it at the floor, swing, and look up: the ball flies through a forest. Lean the phone to steer. Tilt it down and the ball gets heavy: dive into the downhills for speed. Tilt it up and it glides.
+The phone is a golf club. Point it at the floor, swing, and look up: the ball flies through a forest. Lean the phone to steer. Hold a lean through a corner and the ball drifts. The sparks go white, green, pink, and then it shoots out.
 
 The forest gives way to a sea of flowers, then to snow, and around again. Flowers part around the ball and spring back. Turn hard and petals or powder fly. Each flower plays a note, and its petals come along: the more petals, the faster you go and the more music there is.
 
