@@ -14,6 +14,7 @@ const Snd = (() => {
   A.close = now((t, n) => { const k = Math.min(10, n); tone(740 * 2 ** (k / 12 * 2), t, .09, .2, 'triangle'); tone(1110 * 2 ** (k / 12 * 2), t + .05, .16, .16, 'triangle'); });
   A.boost = now(t => { tone(220, t, .34, .26, 'sawtooth', 880, .02); hiss(t, .5, .4, 700, .9, 4200, 'bandpass', .04); tone(90, t, .2, .5, 'sine', 160); });
   A.jump = now(t => { tone(300, t, .45, .24, 'triangle', 1300, .02); hiss(t, .6, .3, 1200, .8, 3000, 'bandpass', .05); });
+  A.sand = now(t => { hiss(t, .5, .7, 2600, .5, 500, 'bandpass', .01); tone(120, t, .16, .5, 'sine', 50); });
   A.rustle = now(t => hiss(t, .22, .25, 4600, .6, 2600));
   A.ready = now(t => { tone(660, t, .06, .16, 'triangle'); tone(990, t + .1, .14, .16, 'triangle'); });
   A.crack = now((t, p) => { hiss(t, .05, .5 + .5 * p, 3200, .8, 1400); hiss(t, .012, .9, 6000, .7); tone(1500 + 900 * p, t, .16 + .3 * p, .22 + .2 * p, 'triangle', 1150 + 700 * p); tone(190, t, .1, .7, 'sine', 70); }); // tock. The better the hit, the longer it rings
