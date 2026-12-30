@@ -156,8 +156,15 @@ def piano(note, length, loud):
     t = seconds(length + 1.2); f = hertz(note)
     bite = 1.5 * loud * np.exp(-3.5 * t) + 0.25
     x = np.sin(2 * np.pi * f * t + bite * np.sin(2 * np.pi * f * t)) + 0.10 * np.sin(2 * np.pi * f * 7 * t) * np.exp(-14 * t)
-    release = np.where(t < length, 1, np.exp(-(t - length) * 5))
+    release = np.where(t < length, 1, np.exp(-(t - length) * 4))
     return loud * x * np.exp(-0.9 * t) * release * np.minimum(1, t / 0.006)
+
+
+def pad(note, length, loud):
+    """A soft held note, two voices slightly apart, that swells and fades under everything else."""
+    t = seconds(length + 1.5); f = hertz(note)
+    x = sum(np.sin(2 * np.pi * f * d * t) + 0.18 * np.sin(4 * np.pi * f * d * t) for d in (0.9975, 1.0025))
+    return loud * x * np.minimum(1, t / 0.9) * np.where(t < length, 1, np.exp(-(t - length) * 2.6))
 
 
 def kalimba(note, loud):
@@ -198,9 +205,10 @@ def music():
         for bar, name in enumerate(names):
             low, notes = CHORDS[name]; b = start + bar * 4
             for i, n in enumerate(notes):
-                put(b + 0.02 * i, piano(n, 1.6 * BEAT, 0.105 * loud), -0.35 + 0.23 * i)
-                put(b + 2.5 + 0.02 * i, piano(n, 1.1 * BEAT, 0.075 * loud), -0.35 + 0.23 * i)
-            put(b, bass(low, 1.7 * BEAT, 0.20 * loud)); put(b + 2.5, bass(low + (7 if bar % 2 else 0), 0.9 * BEAT, 0.14 * loud))
+                put(b + 0.02 * i, piano(n, 2.4 * BEAT, 0.105 * loud), -0.35 + 0.23 * i)
+                put(b + 2.5 + 0.02 * i, piano(n, 1.5 * BEAT, 0.075 * loud), -0.35 + 0.23 * i)
+            for i, n in enumerate(notes[:3]): put(b, pad(n, 3.7 * BEAT, 0.022 * loud), -0.5 + 0.5 * i)
+            put(b, bass(low, 1.7 * BEAT, 0.19 * loud)); put(b + 2.5, bass(low + (7 if bar % 2 else 0), 1.2 * BEAT, 0.17 * loud))
 
     def drums(start, bars):
         kick = slide(0.22, 105, 44, 15, 0.4) * 0.34
@@ -212,14 +220,14 @@ def music():
             for beat in (1, 3): put(b + beat, brush, 0.15)
             for half in range(8): put(b + half / 2, shake * (1 if half % 2 else 0.55), -0.4)
 
-    def tune(start, notes, loud=0.15):
+    def tune(start, notes, loud=0.19):
         for beat, n in notes: put(start + beat, kalimba(n, loud * rng.uniform(0.85, 1.05)), 0.3)
 
     chords(0, ["C", "Gs"], 0.8)
     chords(8, VERSE, 0.95); drums(8, 8)
     chords(40, VERSE, 1); drums(40, 8); tune(40, TUNE)
-    chords(72, CHORUS, 1); drums(72, 8); tune(72, LIFT, 0.13)
-    chords(104, VERSE, 0.95); drums(104, 7); tune(104, TUNE[:12], 0.12)
+    chords(72, CHORUS, 1); drums(72, 8); tune(72, LIFT, 0.17)
+    chords(104, VERSE, 0.95); drums(104, 7); tune(104, TUNE[:12], 0.16)
     chords(136, ["F", "Fm"], 0.8); tune(136, [(0, 81), (1, 79), (2, 76), (4, 80), (5, 79), (6, 75)], 0.10)
     put(144, sum(piano(n, 3.5 * BEAT, 0.09) for n in (36, 55, 59, 62, 64))); tune(144, [(0.5, 76), (1, 79), (1.5, 84)], 0.09)
 

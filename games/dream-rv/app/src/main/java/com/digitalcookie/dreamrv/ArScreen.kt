@@ -196,6 +196,7 @@ class ArScreen(
         val camera = frame.camera
         if (camera.trackingState != TrackingState.TRACKING) {
             hands.eye = null
+            candidate = null
             // A short loss, as when the phone moves fast, is bridged with the last view, so the RV doesn't blink.
             val now = System.nanoTime()
             if (lostSince == 0L) lostSince = now

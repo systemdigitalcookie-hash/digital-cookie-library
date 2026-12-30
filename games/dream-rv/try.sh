@@ -4,11 +4,16 @@ set -x
 mkdir -p out
 shot() { adb exec-out screencap -p > out/$1.png; }
 tap() { adb shell input tap $1 $2; sleep ${3:-1.5}; }
-adb install -r games/dream-rv/app/build/outputs/apk/debug/app-debug.apk
 adb shell wm size 904x2316; adb shell wm density 420
+# Build something in the first version, then install the new one over it.
+git fetch -q --depth 1 origin claude/dream-rv-out && git show FETCH_HEAD:app-debug.apk > /tmp/old.apk
+adb install -r /tmp/old.apk
+adb shell am start -W -n com.digitalcookie.dreamrv/.MainActivity --ez no_camera true; sleep 12
+tap 374 2100; shot 0-old-version
+adb install -r games/dream-rv/app/build/outputs/apk/debug/app-debug.apk | tee out/install.txt
 adb logcat -c
 adb shell am start -W -n com.digitalcookie.dreamrv/.MainActivity --ez no_camera true
-sleep 12
+sleep 12; shot 0-upgraded
 adb shell dumpsys audio | grep -iE 'dreamrv|state:started' | head -20 > out/audio.txt
 adb shell dumpsys media.player | grep -iE 'client|ogg|state' | head >> out/audio.txt
 tap 283 1897; tap 132 2100; shot 1-sink-added
