@@ -1,10 +1,6 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="27" android:viewportHeight="27">
-    <path android:fillColor="#294A4A" android:pathData="M0,0h27v27h-27z"/>
-    <path android:fillColor="#E4E3BD" android:pathData="M16,6h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>
-    <path android:fillColor="#4F8A5A" android:pathData="M0,17h27v10h-27z"/>
-    <path android:fillColor="#5F9C62" android:pathData="M9,17h9v10h-9z"/>
-    <path android:fillColor="#15161D" android:pathData="M11,14h5v1h1v5h-1v1h-5v-1h-1v-5h1z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M11,15h5v5h-5z"/>
-    <path android:fillColor="#A9B4AE" android:pathData="M14,18h2v2h-2zM12,16h1v1h-1z"/>
-    <path android:fillColor="#FF8FB4" android:pathData="M13,21h1v3h-1z"/>
-</vector>
+<!-- Drawn with the game's own code. 180 by 180 dots, and the launcher shows the 120 in the middle. mipMap keeps it clean when it is small. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background><bitmap android:src="@drawable/icon_back" android:mipMap="true" /></background>
+    <foreground><bitmap android:src="@drawable/icon_front" android:mipMap="true" /></foreground>
+    <monochrome><bitmap android:src="@drawable/icon_one_colour" android:mipMap="true" /></monochrome>
+</adaptive-icon>
