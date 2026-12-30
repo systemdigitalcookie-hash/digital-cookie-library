@@ -11,6 +11,7 @@ import com.google.ar.core.AugmentedImage
 import com.google.ar.core.Coordinates2d
 import com.google.ar.core.Frame
 import com.google.ar.core.Plane
+import com.google.ar.core.Point
 import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
@@ -48,6 +49,7 @@ class CatRenderer(
     private val garden = gardenStore.load()
     private lateinit var plantModels: PlantModels
     val taps = ConcurrentLinkedQueue<Pair<Float, Float>>()
+    @Volatile var useRing = false // the button: act on whatever the ring is over
     @Volatile var capturing = false // the player is lining up a new marker
     @Volatile var captureAim: FloatArray? = null // set when they press Capture
     private var notice = ""
@@ -235,12 +237,12 @@ class CatRenderer(
 
             val origin = marker
             if (origin == null) {
-                taps.clear()
+                ignoreTaps()
                 search(session, camera.displayOrientedPose)
                 return
             }
             if (origin.trackingState != TrackingState.TRACKING) {
-                taps.clear()
+                ignoreTaps()
                 show("Lost my place. Look at the marker again", Stage.SEARCHING)
                 return
             }
@@ -250,22 +252,34 @@ class CatRenderer(
             camera.getViewMatrix(view, 0)
             camera.getProjectionMatrix(projection, 0, 0.05f, 50f)
             Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0)
+            if (useRing) {
+                useRing = false
+                taps.add(width / 2f to height / 2f)
+            }
             handleTaps(frame, viewProjection)
+            val target = surfaceAt(frame, width / 2f, height / 2f)
 
             val thirsty = garden.plants.count { it.marker == markerName && it.needsWater(today()) }
             val message = when {
-                SystemClock.uptimeMillis() < missedTapUntil ->
-                    "No surface found there. Point at the floor, move around, then tap"
+                SystemClock.uptimeMillis() < missedTapUntil || target == null ->
+                    "Looking for the floor. Point down and move the phone around slowly"
                 thirsty > 0 -> "$thirsty plant(s) need water. Tap one"
-                selectedCrop != null -> "Tap the floor or a table to plant"
-                else -> "Tap the floor or a table to place a cat"
+                selectedCrop != null -> "Aim the ring, then press the button to plant"
+                else -> "Aim the ring, then press the button to place a cat"
             }
             show(message, Stage.FOUND)
             drawGarden(origin.pose, viewProjection)
             drawCats(origin.pose, viewProjection)
+            if (target != null) drawRing(target.first, viewProjection)
         } catch (e: Exception) {
             android.util.Log.e("PixelCats", "Frame failed", e)
         }
+    }
+
+    private fun ignoreTaps() {
+        if (taps.isNotEmpty() || useRing) tell("Find the marker first, then tap")
+        taps.clear()
+        useRing = false
     }
 
     private fun updateMarker(session: Session, frame: Frame) {
@@ -313,23 +327,20 @@ class CatRenderer(
                 saveGarden()
                 continue
             }
-            val hit = frame.hitTest(x, y).firstOrNull {
-                val plane = it.trackable as? Plane
-                plane != null && plane.type == Plane.Type.HORIZONTAL_UPWARD_FACING &&
-                    plane.isPoseInPolygon(it.hitPose)
-            }
-            if (hit == null) {
+            val surface = surfaceAt(frame, x, y)
+            if (surface == null) {
                 missedTapUntil = SystemClock.uptimeMillis() + 2500
                 continue
             }
-            val local = origin.pose.inverse().compose(hit.hitPose)
+            val (place, plane) = surface
+            val local = origin.pose.inverse().compose(place)
             val crop = selectedCrop
             if (crop != null) {
                 tell(garden.plant(markerName, crop, local.tx(), local.ty(), local.tz()))
                 saveGarden()
                 continue
             }
-            val radius = roamRadius(hit.trackable as Plane, hit.hitPose)
+            val radius = if (plane == null) 0.06f else roamRadius(plane, place)
             cats.add(Cat(markerName, selectedKind, local.tx(), local.ty(), local.tz(), radius))
             store.save(cats)
         }
@@ -337,7 +348,7 @@ class CatRenderer(
 
     /** The index of the plant drawn closest to the tap, or -1 if none is near enough. */
     private fun plantAt(x: Float, y: Float, origin: Pose, viewProjection: FloatArray): Int {
-        val reach = 40 * context.resources.displayMetrics.density
+        val reach = 64 * context.resources.displayMetrics.density
         var best = -1
         var bestDistance = reach
         val clip = FloatArray(4)
@@ -376,6 +387,39 @@ class CatRenderer(
                 position, viewProjection,
             )
         }
+    }
+
+    /** The floor or table under a screen point, and its plane if one has been mapped there. */
+    private fun surfaceAt(frame: Frame, x: Float, y: Float): Pair<Pose, Plane?>? {
+        val hits = frame.hitTest(x, y)
+        fun upward(plane: Plane) = plane.type == Plane.Type.HORIZONTAL_UPWARD_FACING
+        // Best: inside a mapped surface. Next: just past its edge. Last: a point that looks flat.
+        for (hit in hits) {
+            val plane = hit.trackable as? Plane ?: continue
+            if (upward(plane) && plane.isPoseInPolygon(hit.hitPose)) return hit.hitPose to plane
+        }
+        for (hit in hits) {
+            val plane = hit.trackable as? Plane ?: continue
+            if (upward(plane) && plane.isPoseInExtents(hit.hitPose)) return hit.hitPose to null
+        }
+        for (hit in hits) {
+            val point = hit.trackable as? Point ?: continue
+            if (point.orientationMode == Point.OrientationMode.ESTIMATED_SURFACE_NORMAL &&
+                hit.hitPose.yAxis[1] > 0.85f // facing up
+            ) {
+                return hit.hitPose to null
+            }
+        }
+        return null
+    }
+
+    private fun drawRing(at: Pose, viewProjection: FloatArray) {
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+        val blocks = List(12) {
+            val angle = it * Math.PI.toFloat() / 6
+            Block(cos(angle) * 5 - 0.7f, 0.2f, sin(angle) * 5 - 0.7f, 1.4f, 0.3f, 1.4f, "white")
+        }
+        voxels.draw(blocks, at.translation, viewProjection)
     }
 
     private fun drawCamera(frame: Frame) {

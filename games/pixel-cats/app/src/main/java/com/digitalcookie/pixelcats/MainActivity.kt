@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var markerButton: Button
     private lateinit var captureBar: LinearLayout
     private lateinit var wallet: TextView
+    private lateinit var actionButton: Button
     private val choices = mutableListOf<View>()
     private var session: Session? = null
     private var installRequested = false
@@ -76,6 +77,11 @@ class MainActivity : Activity() {
         val toolbar = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             setBackgroundColor(0xAA000000.toInt())
+        }
+        actionButton = Button(this).apply {
+            text = "Use ring"
+            textSize = 18f
+            setOnClickListener { renderer.useRing = true }
         }
         val seeds = LinearLayout(this).apply {
             gravity = Gravity.CENTER
@@ -123,7 +129,9 @@ class MainActivity : Activity() {
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.END
+            val height = (64 * resources.displayMetrics.density).toInt()
             addView(markerButton, LinearLayout.LayoutParams(-2, -2))
+            addView(actionButton, LinearLayout.LayoutParams(-1, height))
             addView(captureBar, LinearLayout.LayoutParams(-1, -2))
             addView(walletBar, LinearLayout.LayoutParams(-1, -2))
             addView(seeds, LinearLayout.LayoutParams(-1, -2))
@@ -148,6 +156,7 @@ class MainActivity : Activity() {
     private fun showGuide(guide: Guide) {
         status.text = guide.text
         movement.progress = guide.moved
+        actionButton.visibility = if (guide.stage == Stage.FOUND) View.VISIBLE else View.GONE
         // The renderer leaves capture mode by itself once a photo is saved.
         if (guide.stage != Stage.CAPTURE && !renderer.capturing) showCaptureControls(false)
         val found = guide.stage == Stage.FOUND
@@ -207,6 +216,7 @@ class MainActivity : Activity() {
     }
 
     private fun select(button: View, crop: Crop?, kind: String) {
+        actionButton.text = if (crop != null) "Plant / water / harvest" else "Place cat"
         renderer.selectedCrop = crop
         renderer.selectedKind = kind
         choices.forEach { it.setBackgroundColor(if (it === button) 0x88FFFFFF.toInt() else 0) }
