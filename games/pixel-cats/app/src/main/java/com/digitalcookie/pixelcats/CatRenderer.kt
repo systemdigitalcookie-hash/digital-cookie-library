@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.abs
+import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -31,6 +32,8 @@ import kotlin.math.sin
 val CAT_KINDS = listOf("mochi", "mikan", "yoru", "sakura")
 
 private const val ENOUGH_MOVEMENT = 0.3f // metres
+private const val PICK_UP_RANGE = 0.45f // how close the phone must come to a plant, in metres
+private const val LET_GO_RANGE = 0.75f // further than this and it is no longer the target
 private const val SLOW_SEARCH_MS = 15_000L
 private const val STUCK_MS = 10_000L
 
@@ -41,15 +44,13 @@ class CatRenderer(
     private val markers: Markers,
     private val onGuide: (Guide) -> Unit,
     private val onWallet: (coins: Int, skippedDays: Int) -> Unit,
-    private val onFinger: (tip: FloatArray?, progress: Float) -> Unit,
 ) : GLSurfaceView.Renderer {
     @Volatile var session: Session? = null
     @Volatile var selectedKind = CAT_KINDS.first()
     @Volatile var selectedCrop: Crop? = Crop.RADISH // null while placing cats
     private val gardenStore = GardenStore(context)
-    private val hand = HandTracker(context)
-    private val dwell = Dwell()
-    private var fingerShown = false
+    private val can = WateringCan()
+    private var held: Plant? = null // the plant the phone is close to
     private val garden = gardenStore.load()
     private lateinit var plantModels: PlantModels
     val taps = ConcurrentLinkedQueue<Pair<Float, Float>>()
@@ -83,8 +84,6 @@ class CatRenderer(
         put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0)
     }
     private val cameraUv = floatBuffer(8)
-
-    fun close() = hand.close()
 
     fun skipDay() {
         garden.skippedDays++
@@ -263,67 +262,33 @@ class CatRenderer(
                 taps.add(width / 2f to height / 2f)
             }
             handleTaps(frame, viewProjection)
-            followFinger(frame, origin.pose, viewProjection)
+            useCan(camera.displayOrientedPose, origin.pose, viewProjection)
             val target = surfaceAt(frame, width / 2f, height / 2f)
 
             val thirsty = garden.plants.count { it.marker == markerName && it.needsWater(today()) }
+            val near = held
             val message = when {
+                near != null && near.isRipe(today()) -> "Ripe! Lift your phone to harvest"
+                near != null && can.poured > 0 -> "Pouring..."
+                near != null && near.needsWater(today()) -> "Tilt your phone sideways to pour"
                 SystemClock.uptimeMillis() < missedTapUntil || target == null ->
                     "Looking for the floor. Point down and move the phone around slowly"
                 thirsty > 0 -> "$thirsty plant(s) need water. Tap one"
                 selectedCrop != null -> "Aim the ring, then press the button to plant"
                 else -> "Aim the ring, then press the button to place a cat"
             }
-            show(message, Stage.FOUND)
+            show(message, Stage.FOUND, (can.poured * 20).toInt() * 5)
             drawGarden(origin.pose, viewProjection)
             drawCats(origin.pose, viewProjection)
+            if (can.poured > 0) drawWater(origin.pose, viewProjection)
             if (target != null) drawRing(target.first, viewProjection)
         } catch (e: Exception) {
             android.util.Log.e("PixelCats", "Frame failed", e)
         }
     }
 
-    /** Watching for a fingertip held over a plant. Only runs while there is something to tend. */
-    private fun followFinger(frame: Frame, origin: Pose, viewProjection: FloatArray) {
-        if (garden.plants.none { it.marker == markerName }) {
-            hideFinger()
-            return
-        }
-        if (hand.wantsImage()) {
-            try {
-                frame.acquireCameraImage().use { hand.look(it) }
-            } catch (e: NotYetAvailableException) {
-                // No image yet; the next frame will do.
-            }
-        }
-        val inImage = hand.fingertip()
-        if (inImage == null) {
-            hideFinger()
-            return
-        }
-        val tip = FloatArray(2)
-        frame.transformCoordinates2d(Coordinates2d.IMAGE_NORMALIZED, inImage, Coordinates2d.VIEW, tip)
-        val index = plantAt(tip[0], tip[1], origin, viewProjection)
-        // A plant that is already watered has nothing to do.
-        val plant = garden.plants.getOrNull(index)?.takeIf { it.isRipe(today()) || it.needsWater(today()) }
-        if (dwell.update(plant, SystemClock.uptimeMillis())) {
-            tell(garden.tend(index, today()))
-            saveGarden()
-        }
-        fingerShown = true
-        onFinger(tip, dwell.progress)
-    }
-
-    private fun hideFinger() {
-        dwell.update(null, 0)
-        if (fingerShown) {
-            fingerShown = false
-            onFinger(null, 0f)
-        }
-    }
-
     private fun ignoreTaps() {
-        hideFinger()
+        held = null
         if (taps.isNotEmpty() || useRing) tell("Find the marker first, then tap")
         taps.clear()
         useRing = false
@@ -394,8 +359,13 @@ class CatRenderer(
     }
 
     /** The index of the plant drawn closest to the tap, or -1 if none is near enough. */
-    private fun plantAt(x: Float, y: Float, origin: Pose, viewProjection: FloatArray): Int {
-        val reach = 64 * context.resources.displayMetrics.density
+    private fun plantAt(
+        x: Float,
+        y: Float,
+        origin: Pose,
+        viewProjection: FloatArray,
+        reach: Float = 64 * context.resources.displayMetrics.density,
+    ): Int {
         var best = -1
         var bestDistance = reach
         val clip = FloatArray(4)
@@ -458,6 +428,46 @@ class CatRenderer(
             }
         }
         return null
+    }
+
+    /** Picks the plant the phone is close to and looking at, then pours or harvests. */
+    private fun useCan(phone: Pose, origin: Pose, viewProjection: FloatArray) {
+        fun positionOf(plant: Plant) = origin.transformPoint(floatArrayOf(plant.x, plant.y, plant.z))
+        fun distanceTo(plant: Plant): Float {
+            val p = positionOf(plant)
+            return hypot(hypot(p[0] - phone.tx(), p[1] - phone.ty()), p[2] - phone.tz())
+        }
+        // Keep hold of the same plant while the phone tilts or lifts.
+        var target = held?.takeIf { it in garden.plants && it.marker == markerName && distanceTo(it) < LET_GO_RANGE }
+        if (target == null) {
+            val index = plantAt(width / 2f, height / 2f, origin, viewProjection, width / 2f)
+            target = garden.plants.getOrNull(index)?.takeIf { distanceTo(it) < PICK_UP_RANGE }
+        }
+        held = target
+
+        val day = today()
+        val tilt = Math.toDegrees(asin(phone.xAxis[1].coerceIn(-1f, 1f).toDouble())).toFloat()
+        val above = if (target == null) 0f else phone.ty() - positionOf(target)[1]
+        val action = can.update(
+            target, target?.isRipe(day) == true, target?.needsWater(day) == true,
+            tilt, above, SystemClock.uptimeMillis(),
+        )
+        if (action != null && target != null) {
+            tell(garden.tend(garden.plants.indexOf(target), day))
+            saveGarden()
+            held = null // tending changes the plant
+        }
+    }
+
+    /** Drops falling onto the plant while pouring. */
+    private fun drawWater(origin: Pose, viewProjection: FloatArray) {
+        val plant = held ?: return
+        val now = SystemClock.uptimeMillis()
+        val drops = List(6) {
+            val fall = (now + it * 90) % 540 / 540f
+            Block((it % 3 - 1) * 1.8f - 0.4f, 20 - 18 * fall, (it / 3) * 2f - 1.4f, 0.8f, 1.6f, 0.8f, "water")
+        }
+        voxels.draw(drops, origin.transformPoint(floatArrayOf(plant.x, plant.y, plant.z)), viewProjection)
     }
 
     private fun drawRing(at: Pose, viewProjection: FloatArray) {

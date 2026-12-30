@@ -4,7 +4,7 @@ An Android AR prototype: place 3D pixel cats that walk around, anchored to a mar
 
 ## Play
 
-1. Install the APK on an ARCore-supported Android phone (Android 9 or newer, 64-bit).
+1. Install the APK on an ARCore-supported Android phone (Android 8 or newer).
 2. The marker is the Christmas wreath in `app/src/main/assets/wreath.jpg`. Leave it where it is.
 3. Open the app, point the camera at the wreath and move a little side to side until it is recognised.
 4. Pick a cat, then tap the floor or a table. **Undo** removes the last cat, **Clear** removes all.
@@ -21,7 +21,7 @@ Pick a seed and tap the floor to plant it. Tap a plant to water it (blue marker)
 | Carrot | 5 | 12 | 2 |
 | Sunflower | 10 | 28 | 3 |
 
-You can also hold your index fingertip over a plant for about a second to water or harvest it. This compares positions on screen only, not how far away your hand is. Hand tracking uses MediaPipe and its `hand_landmarker.task` model, both from Google (Apache 2.0), and the app is built for 64-bit (arm64) phones only.
+Your phone is the watering can: bring it close to a plant (under 45 cm) and tilt it sideways to pour. For a ripe plant, bring it close and lift it. The ring and button do the same without moving.
 
 **Skip a day** is a testing button. Run the rule tests with `gradle testDebugUnitTest`.
 

@@ -40,7 +40,6 @@ class MainActivity : Activity() {
     private lateinit var captureBar: LinearLayout
     private lateinit var wallet: TextView
     private lateinit var actionButton: Button
-    private lateinit var finger: FingerView
     private val choices = mutableListOf<View>()
     private var session: Session? = null
     private var installRequested = false
@@ -56,7 +55,6 @@ class MainActivity : Activity() {
             this, CatStore(this), markers,
             onGuide = { guide -> runOnUiThread { showGuide(guide) } },
             onWallet = { coins, skipped -> runOnUiThread { wallet.text = "Coins: $coins    Day +$skipped" } },
-            onFinger = { tip, progress -> runOnUiThread { finger.show(tip, progress) } },
         )
         glView = GLSurfaceView(this).apply {
             preserveEGLContextOnPause = true
@@ -139,7 +137,6 @@ class MainActivity : Activity() {
             addView(seeds, LinearLayout.LayoutParams(-1, -2))
             addView(toolbar, LinearLayout.LayoutParams(-1, -2))
         }
-        finger = FingerView(this)
         val overlay = FrameLayout(this).apply {
             fitsSystemWindows = true
             addView(aimFrame, FrameLayout.LayoutParams(frameSize, frameSize, Gravity.CENTER))
@@ -149,7 +146,6 @@ class MainActivity : Activity() {
         setContentView(
             FrameLayout(this).apply {
                 addView(glView)
-                addView(finger)
                 addView(overlay)
             },
         )
@@ -164,7 +160,7 @@ class MainActivity : Activity() {
         // The renderer leaves capture mode by itself once a photo is saved.
         if (guide.stage != Stage.CAPTURE && !renderer.capturing) showCaptureControls(false)
         val found = guide.stage == Stage.FOUND
-        movement.visibility = if (found || guide.stage == Stage.CAPTURE) View.GONE else View.VISIBLE
+        movement.visibility = if (found && guide.moved == 0 || guide.stage == Stage.CAPTURE) View.GONE else View.VISIBLE
         if (found && stage == Stage.FOUND) return
 
         val color = when (guide.stage) {
@@ -333,7 +329,6 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        renderer.close()
         session?.close()
         session = null
         super.onDestroy()

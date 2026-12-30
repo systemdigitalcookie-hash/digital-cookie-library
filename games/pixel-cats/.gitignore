@@ -3,4 +3,3 @@ build/
 app/build/
 local.properties
 *.apk
-app/src/main/assets/hand_landmarker.task
