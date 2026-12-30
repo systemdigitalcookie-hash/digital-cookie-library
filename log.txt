@@ -1,0 +1,48 @@
+12-30 12:59:57.880   514   890 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.digitalcookie.dreamrv/.MainActivity (has extras)} from uid 2000
+12-30 12:59:58.103  1040  1040 D MediaPlayerList: Name of package changed: com.digitalcookie.dreamrv
+12-30 12:59:58.139   514   809 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='com.digitalcookie.dreamrv'}
+12-30 12:59:58.357   514   550 I ActivityManager: Start proc 2788:com.digitalcookie.dreamrv/u0a174 for next-top-activity {com.digitalcookie.dreamrv/com.digitalcookie.dreamrv.MainActivity}
+12-30 12:59:58.373  2788  2788 I lcookie.dreamrv: Late-enabling -Xcheck:jni
+12-30 12:59:58.477  2788  2788 I lcookie.dreamrv: Using CollectorTypeCC GC.
+12-30 12:59:58.478  2788  2788 W lcookie.dreamrv: Unexpected CPU variant for x86: x86_64.
+12-30 12:59:58.478  2788  2788 W lcookie.dreamrv: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-30 12:59:58.566  2788  2788 W ziparchive: Unable to open '/data/app/~~KqCl4acB4kcBJwnHbKTWeA==/com.digitalcookie.dreamrv-2Yf_vHWaGFX_p7FPmF4Qdg==/base.dm': No such file or directory
+12-30 12:59:58.566  2788  2788 W ziparchive: Unable to open '/data/app/~~KqCl4acB4kcBJwnHbKTWeA==/com.digitalcookie.dreamrv-2Yf_vHWaGFX_p7FPmF4Qdg==/base.dm': No such file or directory
+12-30 12:59:58.598  2788  2788 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~KqCl4acB4kcBJwnHbKTWeA==/com.digitalcookie.dreamrv-2Yf_vHWaGFX_p7FPmF4Qdg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~KqCl4acB4kcBJwnHbKTWeA==/com.digitalcookie.dreamrv-2Yf_vHWaGFX_p7FPmF4Qdg==/lib/x86_64:/data/app/~~KqCl4acB4kcBJwnHbKTWeA==/com.digitalcookie.dreamrv-2Yf_vHWaGFX_p7FPmF4Qdg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.digitalcookie.dreamrv
+12-30 12:59:58.621  2788  2788 V GraphicsEnvironment: ANGLE Developer option for 'com.digitalcookie.dreamrv' set to: 'default'
+12-30 12:59:58.622  2788  2788 V GraphicsEnvironment: ANGLE GameManagerService for com.digitalcookie.dreamrv: false
+12-30 12:59:58.880   514  2409 I MediaFocusControl: requestAudioFocus() from uid/pid 10174/2788 AA=USAGE_GAME/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@d66227ccom.digitalcookie.dreamrv.ArAudio$$ExternalSyntheticLambda0@ae6a705 callingPack=com.digitalcookie.dreamrv req=1 flags=0x0 sdk=35
+12-30 12:59:58.952  1078  1078 D CarrierSvcBindHelper: onPackageAdded: com.digitalcookie.dreamrv
+12-30 12:59:59.403   514  1302 D CoreBackPreview: Window{7b0d8d2 u0 com.digitalcookie.dreamrv/com.digitalcookie.dreamrv.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d2229d0, mPriority=0}
+12-30 13:00:00.226  1078  1078 D ImsResolver: maybeAddedImsService, packageName: com.digitalcookie.dreamrv
+12-30 13:00:00.358  2788  2909 W lcookie.dreamrv: Verification of java.util.List kotlin.collections.ArraysKt___ArraysKt.map(char[], kotlin.jvm.functions.Function1) took 320.209ms (140.53 bytecodes/s) (2288B approximate peak alloc)
+12-30 13:00:02.397  2788  2811 I lcookie.dreamrv: Background concurrent copying GC freed 270832(6746KB) AllocSpace objects, 27(2836KB) LOS objects, 49% free, 9214KB/17MB, paused 47us,11us total 350.253ms
+12-30 13:00:02.738  2788  2811 I lcookie.dreamrv: Background young concurrent copying GC freed 290892(7228KB) AllocSpace objects, 34(4180KB) LOS objects, 50% free, 9192KB/17MB, paused 15us,11us total 140.243ms
+12-30 13:00:03.552   514   541 W WindowManager: Force clearing orientation change: Window{7b0d8d2 u0 com.digitalcookie.dreamrv/com.digitalcookie.dreamrv.MainActivity}
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{36f0091 com.google.android.youtube/10140} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{9959bf6 com.google.android.googlequicksearchbox/10120} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{7c8bf7 com.google.android.as/10118} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{fb70a64 com.google.android.gm/10145} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{37214cd com.google.android.dialer/10110} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{d778182 com.google.android.contacts/10121} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{1e3f093 com.google.android.apps.youtube.music/10124} BLOCKED
+12-30 13:00:03.734   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{60c68d0 com.google.android.inputmethod.latin/10135} BLOCKED
+12-30 13:00:13.733  1656  1656 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.digitalcookie.dreamrv fieldId=-1 fieldName=null extras=null}, false)
+12-30 13:00:14.195   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{3577daf com.google.android.apps.messaging/10113} BLOCKED
+12-30 13:00:14.196   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{8e605bc com.google.android.gm/10145} BLOCKED
+12-30 13:00:14.196   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{b17e945 com.google.android.partnersetup/10104} BLOCKED
+12-30 13:00:14.894  1656  1656 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.digitalcookie.dreamrv fieldId=-1 fieldName=null extras=null}, true)
+12-30 13:00:17.981  2788  2810 I lcookie.dreamrv: Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-30 13:00:24.499   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{3495f44 com.google.android.apps.messaging/10113} BLOCKED
+12-30 13:00:29.457  4075  4075 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 13:00:29.520  4075  4075 I AndroidRuntime: Using default boot image
+12-30 13:00:29.521  4075  4075 I AndroidRuntime: Leaving lock profiling enabled
+12-30 13:00:31.505  4075  4075 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 13:00:32.380  1099  1139 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.digitalcookie.dreamrv/com.digitalcookie.dreamrv.MainActivity}
+12-30 13:00:33.886  1392  3945 I BlockstoreStorage: Clearing Blockstore Data for package com.digitalcookie.dreamrv [CONTEXT service_id=258 ]
+12-30 13:00:34.648   514   574 I AppsFilter: interaction: PackageSetting{390fab8 com.digitalcookie.dreamrv/10174} -> PackageSetting{a2d98b9 com.android.remoteprovisioner/10151} BLOCKED
+12-30 13:00:36.149  4075  4075 D AndroidRuntime: Shutting down VM
+12-30 13:00:38.123   514  1485 I MediaFocusControl: abandonAudioFocus() from uid/pid 10174/2788 clientId=android.media.AudioManager@d66227ccom.digitalcookie.dreamrv.ArAudio$$ExternalSyntheticLambda0@ae6a705
+12-30 13:00:40.695   514   625 I InputDispatcher: 7b0d8d2 com.digitalcookie.dreamrv/com.digitalcookie.dreamrv.MainActivity (server) spent 2249ms processing FocusEvent(hasFocus=true)
+12-30 13:00:41.062  1656  1656 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.digitalcookie.dreamrv fieldId=-1 fieldName=null extras=null}, false)
+12-30 13:00:43.137   514  2402 I MediaFocusControl: abandonAudioFocus() from uid/pid 10174/2788 clientId=android.media.AudioManager@d66227ccom.digitalcookie.dreamrv.ArAudio$$ExternalSyntheticLambda0@ae6a705
