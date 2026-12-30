@@ -9,7 +9,7 @@ enum class Zone(val low: V3, val high: V3) {
     FLOOR(V3(RvModel.BED_DECK_FRONT + 0.02f, RvModel.FLOOR, -1.05f), V3(RvModel.CAB - 0.07f, 2.70f, 1.05f)),
     BED_DECK(V3(RvModel.BACK + 0.10f, RvModel.BED_DECK, -1.05f), V3(RvModel.BED_DECK_FRONT, 2.70f, 1.05f)),
     LOFT(V3(RvModel.CAB + 0.04f, RvModel.LOFT, -1.05f), V3(2.17f, 2.72f, 1.05f)),
-    TRUNK(V3(RvModel.BACK + 0.07f, RvModel.TRUNK_FLOOR, -1.05f), V3(RvModel.BED_DECK_FRONT - 0.07f, 1.36f, 1.05f)),
+    TRUNK(V3(RvModel.BACK + 0.07f, RvModel.TRUNK_FLOOR, -0.80f), V3(RvModel.BED_DECK_FRONT - 0.07f, 1.36f, 0.80f)),
     DECK(V3(RvModel.SIDE_BACK + 0.03f, RvModel.DECK, 1.20f), V3(RvModel.SIDE_FRONT - 0.03f, 2.60f, 2.98f)),
     GROUND(V3(-4.6f, 0f, -4.6f), V3(4.6f, 9f, 4.6f));
 

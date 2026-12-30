@@ -66,7 +66,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
         addView(putBack, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
-    private val bottom = LinearLayout(activity).apply {
+    private val below = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         clipChildren = false
@@ -90,7 +90,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
     val root = FrameLayout(activity).apply {
         addView(picture)
         addView(above, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
-        addView(bottom, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+        addView(below, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         setOnApplyWindowInsetsListener { _, insets ->
             val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             above.setPadding(dp(12) + safe.left, dp(10) + safe.top, dp(12) + safe.right, 0)
@@ -101,7 +101,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
 
     init {
         tray.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val top = (tray.top + bottom.top).toFloat()
+            val top = (tray.top + below.top).toFloat()
             screen.run { _, hands -> hands.trayTop = top }
         }
         touches()

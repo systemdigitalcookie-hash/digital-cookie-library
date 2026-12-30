@@ -71,7 +71,7 @@ fun main() {
     val home = furnished()
     shot(toon, home, "home", 12f, 40f, 12f)
     shot(toon, home, "inside", 5f, 52f, 6.5f, V3(-0.4f, 1.1f, 0f))
-    shot(toon, home, "trunk", -65f, 24f, 11f)
+    shot(toon, home, "trunk", -72f, 9f, 9f)
     home.toggle(Part.AWNING); home.toggle(Part.DOOR); home.toggle(Part.CAB_NEAR); home.toggle(Part.ROOF); home.step(1f)
     shot(toon, home, "patio", 30f, 20f, 12f)
     tray(toon)
