@@ -13,7 +13,12 @@ private class Box(val from: FloatArray, val size: FloatArray, val colour: String
 private fun rgb(r: Int, g: Int, b: Int) = floatArrayOf(r / 255f, g / 255f, b / 255f, 1f)
 
 // Must match the colours in art/make_art.py.
-private val SHARED = mapOf("ink" to rgb(58, 36, 58), "white" to rgb(255, 255, 255), "pink" to rgb(255, 143, 171))
+private val SHARED = mapOf(
+    "ink" to rgb(58, 36, 58), "white" to rgb(255, 255, 255), "pink" to rgb(255, 143, 171),
+    "soil" to rgb(160, 115, 78), "wet" to rgb(92, 62, 48), "seed" to rgb(105, 70, 45),
+    "stem" to rgb(80, 150, 70), "leaf" to rgb(100, 190, 90), "red" to rgb(232, 76, 100),
+    "orange" to rgb(255, 145, 55), "yellow" to rgb(255, 208, 60), "water" to rgb(70, 170, 255),
+)
 private val COATS = mapOf(
     "mochi" to mapOf("fur" to rgb(255, 250, 240), "patch" to rgb(255, 214, 170), "iris" to rgb(86, 160, 255)),
     "mikan" to mapOf("fur" to rgb(255, 172, 82), "patch" to rgb(226, 122, 48), "iris" to rgb(70, 190, 120)),
@@ -57,6 +62,33 @@ class VoxelCats(context: Context) {
         face(1f, 2, 3, 7, 6)
         face(0.7f, 0, 2, 6, 4)
         face(0.94f, 1, 5, 7, 3)
+    }
+
+    /** Draws still blocks, such as plants. */
+    fun draw(blocks: List<Block>, position: FloatArray, viewProjection: FloatArray) {
+        GLES20.glUseProgram(program)
+        val p = GLES20.glGetAttribLocation(program, "p")
+        val s = GLES20.glGetAttribLocation(program, "s")
+        val m = GLES20.glGetUniformLocation(program, "m")
+        val c = GLES20.glGetUniformLocation(program, "c")
+        cube.position(0)
+        GLES20.glVertexAttribPointer(p, 3, GLES20.GL_FLOAT, false, 16, cube)
+        cube.position(3)
+        GLES20.glVertexAttribPointer(s, 1, GLES20.GL_FLOAT, false, 16, cube)
+        GLES20.glEnableVertexAttribArray(p)
+        GLES20.glEnableVertexAttribArray(s)
+        for (block in blocks) {
+            Matrix.setIdentityM(model, 0)
+            Matrix.translateM(model, 0, position[0], position[1], position[2])
+            Matrix.scaleM(model, 0, UNIT, UNIT, UNIT)
+            Matrix.translateM(model, 0, block.x, block.y, block.z)
+            Matrix.scaleM(model, 0, block.w, block.h, block.d)
+            Matrix.multiplyMM(mvp, 0, viewProjection, 0, model, 0)
+            GLES20.glUniformMatrix4fv(m, 1, false, mvp, 0)
+            GLES20.glUniform4fv(c, 1, SHARED.getValue(block.colour), 0)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 36)
+        }
+        GLES20.glDisableVertexAttribArray(s)
     }
 
     fun draw(kind: String, position: FloatArray, wander: Wander, time: Long, viewProjection: FloatArray) {

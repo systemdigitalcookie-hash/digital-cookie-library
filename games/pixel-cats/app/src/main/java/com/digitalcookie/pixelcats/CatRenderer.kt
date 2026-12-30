@@ -17,6 +17,7 @@ import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import com.google.ar.core.exceptions.ImageInsufficientQualityException
 import com.google.ar.core.exceptions.NotYetAvailableException
+import java.time.LocalDate
 import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import javax.microedition.khronos.egl.EGLConfig
@@ -38,9 +39,14 @@ class CatRenderer(
     private val store: CatStore,
     private val markers: Markers,
     private val onGuide: (Guide) -> Unit,
+    private val onWallet: (coins: Int, skippedDays: Int) -> Unit,
 ) : GLSurfaceView.Renderer {
     @Volatile var session: Session? = null
     @Volatile var selectedKind = CAT_KINDS.first()
+    @Volatile var selectedCrop: Crop? = Crop.RADISH // null while placing cats
+    private val gardenStore = GardenStore(context)
+    private val garden = gardenStore.load()
+    private lateinit var plantModels: PlantModels
     val taps = ConcurrentLinkedQueue<Pair<Float, Float>>()
     @Volatile var capturing = false // the player is lining up a new marker
     @Volatile var captureAim: FloatArray? = null // set when they press Capture
@@ -71,6 +77,24 @@ class CatRenderer(
         put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0)
     }
     private val cameraUv = floatBuffer(8)
+
+    fun skipDay() {
+        garden.skippedDays++
+        saveGarden()
+        tell("A new day. Watered plants have grown")
+    }
+
+    fun clearGarden() {
+        garden.plants.clear()
+        saveGarden()
+    }
+
+    private fun today() = garden.today(LocalDate.now().toEpochDay())
+
+    private fun saveGarden() {
+        gardenStore.save(garden)
+        onWallet(garden.coins, garden.skippedDays)
+    }
 
     fun undo() {
         val last = cats.indexOfLast { it.marker == markerName }
@@ -109,6 +133,8 @@ class CatRenderer(
                     markers.saveCustom(session, captured.picture, captured.width)
                     cats.removeAll { it.marker == "custom" } // they belonged to the old photo
                     store.save(cats)
+                    garden.plants.removeAll { it.marker == "custom" }
+                    saveGarden()
                     capturing = false
                     useNewMarkers()
                     tell("New marker saved, about ${(captured.width * 100).toInt()} cm wide")
@@ -158,6 +184,8 @@ class CatRenderer(
                 "void main(){ gl_FragColor = texture2D(s, v); }",
         )
         voxels = VoxelCats(context)
+        plantModels = PlantModels(context)
+        onWallet(garden.coins, garden.skippedDays)
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -204,30 +232,36 @@ class CatRenderer(
                 return
             }
             updateMarker(session, frame)
-            handleTaps(frame)
 
             val origin = marker
             if (origin == null) {
+                taps.clear()
                 search(session, camera.displayOrientedPose)
                 return
             }
             if (origin.trackingState != TrackingState.TRACKING) {
+                taps.clear()
                 show("Lost my place. Look at the marker again", Stage.SEARCHING)
                 return
             }
-            val message = if (SystemClock.uptimeMillis() < missedTapUntil) {
-                "No surface found there. Point at the floor, move around, then tap"
-            } else {
-                "Found it! Tap the floor or a table (${cats.count { it.marker == markerName }} placed)"
-            }
-            show(message, Stage.FOUND)
-
             val view = FloatArray(16)
             val projection = FloatArray(16)
             val viewProjection = FloatArray(16)
             camera.getViewMatrix(view, 0)
             camera.getProjectionMatrix(projection, 0, 0.05f, 50f)
             Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0)
+            handleTaps(frame, viewProjection)
+
+            val thirsty = garden.plants.count { it.marker == markerName && it.needsWater(today()) }
+            val message = when {
+                SystemClock.uptimeMillis() < missedTapUntil ->
+                    "No surface found there. Point at the floor, move around, then tap"
+                thirsty > 0 -> "$thirsty plant(s) need water. Tap one"
+                selectedCrop != null -> "Tap the floor or a table to plant"
+                else -> "Tap the floor or a table to place a cat"
+            }
+            show(message, Stage.FOUND)
+            drawGarden(origin.pose, viewProjection)
             drawCats(origin.pose, viewProjection)
         } catch (e: Exception) {
             android.util.Log.e("PixelCats", "Frame failed", e)
@@ -268,11 +302,17 @@ class CatRenderer(
         return distance > 0.01f || dot < 0.9996f // about 1 cm or 3 degrees
     }
 
-    private fun handleTaps(frame: Frame) {
+    private fun handleTaps(frame: Frame, viewProjection: FloatArray) {
         while (true) {
             val (x, y) = taps.poll() ?: return
             val origin = marker ?: continue
-            if (origin.trackingState != TrackingState.TRACKING) continue
+            // Tapping a plant tends it, whatever is selected.
+            val plant = plantAt(x, y, origin.pose, viewProjection)
+            if (plant >= 0) {
+                tell(garden.tend(plant, today()))
+                saveGarden()
+                continue
+            }
             val hit = frame.hitTest(x, y).firstOrNull {
                 val plane = it.trackable as? Plane
                 plane != null && plane.type == Plane.Type.HORIZONTAL_UPWARD_FACING &&
@@ -283,9 +323,58 @@ class CatRenderer(
                 continue
             }
             val local = origin.pose.inverse().compose(hit.hitPose)
+            val crop = selectedCrop
+            if (crop != null) {
+                tell(garden.plant(markerName, crop, local.tx(), local.ty(), local.tz()))
+                saveGarden()
+                continue
+            }
             val radius = roamRadius(hit.trackable as Plane, hit.hitPose)
             cats.add(Cat(markerName, selectedKind, local.tx(), local.ty(), local.tz(), radius))
             store.save(cats)
+        }
+    }
+
+    /** The index of the plant drawn closest to the tap, or -1 if none is near enough. */
+    private fun plantAt(x: Float, y: Float, origin: Pose, viewProjection: FloatArray): Int {
+        val reach = 40 * context.resources.displayMetrics.density
+        var best = -1
+        var bestDistance = reach
+        val clip = FloatArray(4)
+        garden.plants.forEachIndexed { index, plant ->
+            if (plant.marker != markerName) return@forEachIndexed
+            val p = origin.transformPoint(floatArrayOf(plant.x, plant.y, plant.z))
+            Matrix.multiplyMV(clip, 0, viewProjection, 0, floatArrayOf(p[0], p[1] + 0.05f, p[2], 1f), 0)
+            if (clip[3] <= 0) return@forEachIndexed // behind the camera
+            val distance = hypot((clip[0] / clip[3] + 1) / 2 * width - x, (1 - clip[1] / clip[3]) / 2 * height - y)
+            if (distance < bestDistance) {
+                best = index
+                bestDistance = distance
+            }
+        }
+        return best
+    }
+
+    private fun drawGarden(origin: Pose, viewProjection: FloatArray) {
+        GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+        val day = today()
+        val bob = sin(SystemClock.uptimeMillis() / 250f)
+        for (plant in garden.plants) {
+            if (plant.marker != markerName) continue
+            val position = origin.transformPoint(floatArrayOf(plant.x, plant.y, plant.z))
+            var blocks = plantModels.boxes(plant.crop, plant.stage(day))
+            // Watered soil looks darker.
+            if (plant.wateredDay == day) {
+                blocks = blocks.map { if (it.colour == "soil") Block(it.x, it.y, it.z, it.w, it.h, it.d, "wet") else it }
+            }
+            voxels.draw(blocks, position, viewProjection)
+            // A bobbing marker: blue means thirsty, yellow means ready to harvest.
+            val colour = if (plant.isRipe(day)) "yellow" else if (plant.needsWater(day)) "water" else continue
+            val top = blocks.maxOf { it.y + it.h } + 4 + bob
+            voxels.draw(
+                listOf(Block(-1.2f, top, -1.2f, 2.4f, 2.4f, 2.4f, colour), Block(-0.5f, top + 2.4f, -0.5f, 1f, 1.2f, 1f, colour)),
+                position, viewProjection,
+            )
         }
     }
 

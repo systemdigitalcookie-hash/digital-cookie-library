@@ -11,6 +11,18 @@ An Android AR prototype: place 3D pixel cats that walk around, anchored to a mar
 
 Cat positions are saved on the phone, measured from the marker. Moving the printout moves the cats with it.
 
+## Garden
+
+Pick a seed and tap the floor to plant it. Tap a plant to water it (blue marker) or harvest it (yellow marker). A watered plant grows one step when the day changes; a dry one waits.
+
+| Crop | Seed | Sells for | Watered days |
+|---|---|---|---|
+| Radish | free | 3 | 1 |
+| Carrot | 5 | 12 | 2 |
+| Sunflower | 10 | 28 | 3 |
+
+**Skip a day** is a testing button. Run the rule tests with `gradle testDebugUnitTest`.
+
 ## Your own marker
 
 Tap **Marker**, then **Take a photo of a new marker**. Fill the frame with a flat, detailed object and press **Capture**. The app measures its size from the camera. Your photo stays on the phone and replaces the built-in markers until you switch back.

@@ -38,6 +38,8 @@ class MainActivity : Activity() {
     private lateinit var markers: Markers
     private lateinit var markerButton: Button
     private lateinit var captureBar: LinearLayout
+    private lateinit var wallet: TextView
+    private val choices = mutableListOf<View>()
     private var session: Session? = null
     private var installRequested = false
     private var permissionRequested = false
@@ -48,7 +50,11 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         markers = Markers(this)
-        renderer = CatRenderer(this, CatStore(this), markers) { guide -> runOnUiThread { showGuide(guide) } }
+        renderer = CatRenderer(
+            this, CatStore(this), markers,
+            onGuide = { guide -> runOnUiThread { showGuide(guide) } },
+            onWallet = { coins, skipped -> runOnUiThread { wallet.text = "Coins: $coins    Day +$skipped" } },
+        )
         glView = GLSurfaceView(this).apply {
             preserveEGLContextOnPause = true
             setEGLContextClientVersion(2)
@@ -71,7 +77,19 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setBackgroundColor(0xAA000000.toInt())
         }
+        val seeds = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            setBackgroundColor(0xAA000000.toInt())
+        }
+        for (crop in Crop.values()) {
+            val price = if (crop.cost == 0) "free" else "${crop.cost}"
+            val button = textButton("${crop.label} $price") {}
+            button.setOnClickListener { select(button, crop, renderer.selectedKind) }
+            choices.add(button)
+            seeds.addView(button)
+        }
         buildToolbar(toolbar)
+        choices.first().performClick()
 
         aimFrame = View(this)
         movement = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
@@ -91,11 +109,24 @@ class MainActivity : Activity() {
             addView(textButton("Cancel") { setCapturing(false) })
             addView(textButton("Capture") { captureNow() })
         }
+        wallet = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            setPadding(24, 0, 24, 0)
+        }
+        val walletBar = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(0xAA000000.toInt())
+            addView(wallet, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(textButton("Skip a day") { glView.queueEvent { renderer.skipDay() } })
+        }
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.END
             addView(markerButton, LinearLayout.LayoutParams(-2, -2))
             addView(captureBar, LinearLayout.LayoutParams(-1, -2))
+            addView(walletBar, LinearLayout.LayoutParams(-1, -2))
+            addView(seeds, LinearLayout.LayoutParams(-1, -2))
             addView(toolbar, LinearLayout.LayoutParams(-1, -2))
         }
         val overlay = FrameLayout(this).apply {
@@ -146,7 +177,6 @@ class MainActivity : Activity() {
 
     private fun buildToolbar(toolbar: LinearLayout) {
         val size = (44 * resources.displayMetrics.density).toInt()
-        val buttons = mutableListOf<ImageButton>()
         for (kind in CAT_KINDS) {
             val sheet = assets.open("$kind.png").use { BitmapFactory.decodeStream(it) }
             val icon = Bitmap.createScaledBitmap(
@@ -157,36 +187,49 @@ class MainActivity : Activity() {
                 contentDescription = kind
                 setPadding(8, 8, 8, 8)
             }
-            button.setOnClickListener {
-                renderer.selectedKind = kind
-                buttons.forEach { it.setBackgroundColor(if (it === button) 0x88FFFFFF.toInt() else 0) }
-            }
-            buttons.add(button)
+            button.setOnClickListener { select(button, null, kind) }
+            choices.add(button)
             toolbar.addView(button)
         }
-        buttons.first().performClick()
 
         toolbar.addView(textButton("Undo") { glView.queueEvent { renderer.undo() } })
         toolbar.addView(
             textButton("Clear") {
                 AlertDialog.Builder(this)
-                    .setMessage("Remove all cats?")
-                    .setPositiveButton("Remove") { _, _ -> glView.queueEvent { renderer.clear() } }
-                    .setNegativeButton("Keep", null)
+                    .setTitle("Remove what?")
+                    .setItems(arrayOf("All cats", "All plants")) { _, choice ->
+                        glView.queueEvent { if (choice == 0) renderer.clear() else renderer.clearGarden() }
+                    }
+                    .setNegativeButton("Keep everything", null)
                     .show()
             },
         )
+    }
+
+    private fun select(button: View, crop: Crop?, kind: String) {
+        renderer.selectedCrop = crop
+        renderer.selectedKind = kind
+        choices.forEach { it.setBackgroundColor(if (it === button) 0x88FFFFFF.toInt() else 0) }
     }
 
     private fun chooseMarker() {
         val options = mutableListOf("Take a photo of a new marker")
         if (markers.isCustom) options.add("Go back to the wreath and printed marker")
         AlertDialog.Builder(this)
-            .setTitle(if (markers.isCustom) "Marker: your photo" else "Marker: wreath or printed")
+            .setTitle(
+                (if (markers.isCustom) "Marker: your photo" else "Marker: wreath or printed") +
+                    "\nDepth sensing: " + depthSupport(),
+            )
             .setItems(options.toTypedArray()) { _, choice ->
                 if (choice == 0) setCapturing(true) else glView.queueEvent { renderer.resetMarker() }
             }
             .show()
+    }
+
+    private fun depthSupport() = when (session?.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
+        true -> "supported"
+        false -> "not supported"
+        null -> "unknown"
     }
 
     private fun setCapturing(on: Boolean) {
