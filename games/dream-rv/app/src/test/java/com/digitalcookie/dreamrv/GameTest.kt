@@ -73,6 +73,20 @@ class GameTest {
         assertTrue(tree.z >= 1.22f + 0.44f)
     }
 
+    @Test fun `nothing on the ground hides under the deck`() {
+        fun clear(p: Placed) = p.z - p.item.deep / 2 > 2.95f || p.x + p.item.wide / 2 < -1.4f || p.x - p.item.wide / 2 > 0.1f
+        val game = Game()
+        game.toggle(Part.SIDE)
+        game.dragIn("campfire", V3(-0.5f, 0f, 3.1f))
+        assertEquals(Zone.GROUND, game.rv.things[0].zone)
+        assertTrue("${game.rv.things[0]}", clear(game.rv.things[0]))
+
+        val shut = Game()
+        shut.dragIn("campfire", V3(-0.5f, 0f, 2.2f))
+        shut.toggle(Part.SIDE)
+        assertTrue("moved out of the way: ${shut.rv.things[0]}", clear(shut.rv.things[0]))
+    }
+
     @Test fun `tall things don't go in the trunk`() {
         assertNull(Rv().settle(Placed(1, item("surfboard"), Zone.TRUNK, null, -2f, 0f, 0)))
         assertNotNull(Rv().settle(Placed(1, item("cooler"), Zone.TRUNK, null, -2f, 0f, 0)))

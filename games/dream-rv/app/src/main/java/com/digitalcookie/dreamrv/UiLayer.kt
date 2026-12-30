@@ -123,7 +123,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
         tray.shown(playing)
         putBack.shown(next.holding)
         undo.shown(playing && next.status?.canUndo == true && !next.holding)
-        size.shown(playing || next.stage == Stage.READY_TO_PARK)
+        size.shown(playing && camera.withCamera || next.stage == Stage.READY_TO_PARK)
         size.text = next.status?.let { sizeText(it.scale) } ?: ""
         pickedBar.shown(playing && next.status?.picked != null)
         pickedName.text = next.status?.picked ?: ""

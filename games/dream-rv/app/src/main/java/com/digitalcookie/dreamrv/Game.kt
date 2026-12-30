@@ -69,7 +69,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
     fun undo() {
         val old = undo.removeLastOrNull() ?: return
         val deck = if (old.things.any { it.zone == Zone.DECK }) setOf(Part.SIDE) else emptySet()
-        rv = old.copy(open = rv.open + deck)
+        rv = old.withOpen(rv.open + deck)
         picked = null
     }
 
@@ -116,7 +116,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
             hint = "Clear the deck first, then fold it up"
             return
         }
-        rv = rv.copy(open = if (part in rv.open) rv.open - part else rv.open + part)
+        rv = rv.withOpen(if (part in rv.open) rv.open - part else rv.open + part)
     }
 
     fun turnPicked() {
@@ -152,7 +152,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
         picked = null
     }
 
-    private fun openUp() { rv = rv.copy(open = rv.open + Part.ROOF + Part.SIDE) }
+    private fun openUp() { rv = rv.withOpen(rv.open + Part.ROOF + Part.SIDE) }
 
     fun drag(ray: Ray) {
         val h = held ?: return

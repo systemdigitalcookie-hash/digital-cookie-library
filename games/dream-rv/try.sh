@@ -15,7 +15,7 @@ tap 651 1897; adb shell input swipe 132 2100 300 1480 900; sleep 1; shot 3-chair
 tap 839 1897; shot 4-paint
 tap 600 2130; shot 5-painted
 tap 839 1897; shot 6-tray-folded
-adb shell input tap 150 190; sleep 2; shot 7-room-size
+adb shell input tap 450 700; sleep 1; shot 7-tap-sky
 adb shell wm size 1812x2176; sleep 4; shot 8-wide
 adb shell wm size 2176x1812; sleep 4; shot 9-landscape
 adb logcat -d | grep -E "AndroidRuntime|DreamRV|FATAL|GLSurface|System.err" | tail -80 > out/log.txt

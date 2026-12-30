@@ -151,6 +151,8 @@ class ArScreen(
 
     private fun drawOnBackdrop(game: Game): Stage {
         backdrop.drawPlain()
+        // Any bigger and the RV would swallow the eye, which can't step back here.
+        if (game.stand.scale > Stand.ROOM) game.stand = game.stand.copy(scale = Stand.ROOM)
         // Far enough back that the open RV fits, whichever way the screen is the smaller.
         val aspect = width / height.toFloat()
         val far = maxOf(0.30f / aspect, 0.42f) / 0.364f

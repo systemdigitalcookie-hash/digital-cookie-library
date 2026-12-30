@@ -47,6 +47,13 @@ data class Rv(
     /** Puts [p] in, in place of any thing with the same key. */
     fun with(p: Placed) = copy(things = things.filter { it.key != p.key } + p)
 
+    /** Opens and closes parts. What stands where the deck comes down moves out of its way. */
+    fun withOpen(parts: Set<Part>): Rv {
+        val next = copy(open = parts)
+        if (Part.SIDE !in parts || Part.SIDE in open) return next
+        return things.filter { it.zone == Zone.GROUND && it.on == null }.fold(next) { rv, p -> rv.settle(p)?.let(rv::with) ?: rv }
+    }
+
     /** Takes a thing out, together with whatever stands on it. */
     fun without(key: Int) = copy(things = things.filter { it.key != key && it.on != key })
 
@@ -76,7 +83,7 @@ data class Rv(
         if (p.item.flat && p.zone != Zone.GROUND) return q
         val others = things.filter { it.key != p.key && it.zone == p.zone && it.on == p.on && !it.item.flat && !p.item.flat }
             .map { Footprint(it.x, it.z, it.item.wide, it.item.deep, it.turn) }
-        val solid = if (p.zone == Zone.GROUND && p.on == null) others + VAN else others
+        val solid = if (p.zone == Zone.GROUND && p.on == null) others + VAN + (if (Part.SIDE in open) listOf(DECK) else emptyList()) else others
         repeat(12) {
             val hit = solid.map { overlap(Footprint(q.x, q.z, q.item.wide, q.item.deep, q.turn), it) }
                 .maxByOrNull { (dx, dz) -> dx * dx + dz * dz }
@@ -139,6 +146,7 @@ data class Rv(
     companion object {
         private const val SLACK = 0.004f
         private val VAN = Footprint(0f, 0f, 5.45f, 2.44f, 0)
+        private val DECK = Footprint(-0.65f, 2.1f, 1.7f, 1.86f, 0)
 
         /** Reads a saved RV. Lines it doesn't know, for example from a newer version, are left out. */
         fun load(text: String): Rv = text.lines().fold(Rv()) { rv, line ->
