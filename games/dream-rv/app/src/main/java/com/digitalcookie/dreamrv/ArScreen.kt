@@ -34,6 +34,7 @@ enum class Stage { LOADING, SEARCHING, READY_TO_PARK, PLAYING }
  */
 class ArScreen(
     private val store: Store,
+    private val audio: ArAudio,
     private val dp: Float,
     private val onScene: (Scene) -> Unit,
     private val onPictures: (Map<String, Bitmap>) -> Unit,
@@ -59,6 +60,12 @@ class ArScreen(
     private var messageUntil = 0L
 
     private var anchor: Anchor? = null
+    private var surface: Plane? = null
+    private val steady = Steady()
+    private var spot: Spot? = null
+    private var pictureTime = 0L
+    private var lastView: View3? = null
+    private var lostSince = 0L
     private var candidate: Pair<Trackable, V3>? = null
     private var ghost: V3? = null
     private var facing = 0f
@@ -72,6 +79,7 @@ class ArScreen(
         if (game == null) {
             val g = Game(store.loadRv(), Stand(scale = store.loadScale()))
             hands = Hands(g, dp).also { it.onTilt = { moved -> tilt = (tilt + moved * 90).coerceIn(6f, 75f) } }
+            g.play = audio::play
             game = g
         }
         val pictures = HashMap<String, Bitmap>()
@@ -99,9 +107,16 @@ class ArScreen(
 
     /** Leaves the RV where the middle of the screen points. */
     fun park() = run { game, _ ->
-        val (surface, at) = candidate ?: return@run
-        anchor = surface.createAnchor(Pose.makeTranslation(at.x, at.y, at.z))
+        val (trackable, at) = candidate ?: return@run
+        // Anchored to the room and not to the surface: a surface's anchor moves each time ARCore redraws that surface,
+        // which it does all the time while the phone moves. That made the RV shake.
+        anchor = session?.createAnchor(Pose.makeTranslation(at.x, at.y, at.z)) ?: return@run
+        surface = trackable as? Plane
+        steady.reset()
+        spot = null
+        pictureTime = 0L
         facing = game.stand.turn
+        audio.play(Sound.PARK, 1f)
         say("Tap the roof, doors, trunk or awning to open them")
     }
 
@@ -109,6 +124,8 @@ class ArScreen(
     fun unpark() {
         anchor?.detach()
         anchor = null
+        surface = null
+        lastView = null
         candidate = null
         ghost = null
     }
@@ -179,6 +196,11 @@ class ArScreen(
         val camera = frame.camera
         if (camera.trackingState != TrackingState.TRACKING) {
             hands.eye = null
+            // A short loss, as when the phone moves fast, is bridged with the last view, so the RV doesn't blink.
+            val now = System.nanoTime()
+            if (lostSince == 0L) lostSince = now
+            val last = lastView
+            if (last != null && now - lostSince < 600_000_000) { draw(game, last); return Stage.PLAYING }
             trouble = when (camera.trackingFailureReason) {
                 TrackingFailureReason.INSUFFICIENT_LIGHT -> "It's too dark to see the room. Turn on a light"
                 TrackingFailureReason.EXCESSIVE_MOTION -> "Move the phone more slowly"
@@ -187,6 +209,7 @@ class ArScreen(
             }
             return Stage.SEARCHING
         }
+        lostSince = 0L
         val light = frame.lightEstimate
         if (light.state == com.google.ar.core.LightEstimate.State.VALID)
             bright += ((light.pixelIntensity / 0.45f).pow(0.35f).coerceIn(0.72f, 1.04f) - bright) * minOf(1f, seconds * 2)
@@ -196,8 +219,14 @@ class ArScreen(
         val parked = anchor
         if (parked != null) {
             if (parked.trackingState == TrackingState.STOPPED) { unpark(); trouble = "I lost the spot. Let's park again"; return Stage.SEARCHING }
-            val at = parked.pose
-            play(game, View3(view, projection, Mat.mul(Mat.move(at.tx(), at.ty(), at.tz()), game.stand.matrix()), width, height))
+            if (frame.timestamp != pictureTime || spot == null) {
+                val passed = if (pictureTime == 0L) 0f else ((frame.timestamp - pictureTime) / 1e9f).coerceIn(0f, 0.2f)
+                pictureTime = frame.timestamp
+                spot = steady.follow(parked.pose.run { Spot(V3(tx(), ty(), tz()), turnOf(zAxis)) }, height(), view, passed)
+            }
+            val eye = View3(view, projection, Mat.mul(spot!!.matrix(), game.stand.matrix()), width, height)
+            lastView = eye
+            play(game, eye)
             return Stage.PLAYING
         }
 
@@ -220,6 +249,14 @@ class ArScreen(
         draw(game, View3(view, projection, Mat.mul(Mat.move(at.x, at.y, at.z), game.stand.matrix()), width, height))
         return Stage.READY_TO_PARK
     }
+
+    /** How high the surface under the RV is now, following ARCore when it joins two surfaces into one. */
+    private fun height(): Float? {
+        while (true) surface = surface?.subsumedBy ?: break
+        return surface?.takeIf { it.trackingState == TrackingState.TRACKING }?.centerPose?.ty()
+    }
+
+    private fun turnOf(z: FloatArray) = Math.toDegrees(atan2(z[0], z[2]).toDouble()).toFloat()
 
     private fun play(game: Game, view: View3) {
         hands.eye = view

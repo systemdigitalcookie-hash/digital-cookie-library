@@ -8,6 +8,8 @@ import kotlin.math.sin
 sealed interface Tag
 data class PartTag(val part: Part) : Tag
 data class ThingTag(val key: Int) : Tag
+/** A part of the RV that stays put, and the sound it makes. */
+data class BodyTag(val sound: Sound) : Tag
 
 /** Where the model stands on the table or floor, and how big: [scale] 1 is a real RV. */
 data class Stand(val scale: Float = TABLE, val turn: Float = -28f, val x: Float = 0f, val z: Float = 0f) {
@@ -37,6 +39,9 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
         private set
     var picked: Int? = null
         private set
+
+    /** Plays a sound; the number raises or lowers it. */
+    var play: (Sound, Float) -> Unit = { _, _ -> }
 
     /** A message for the player, taken once by the screen. */
     var hint: String? = null
@@ -74,7 +79,10 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
     }
 
     fun startOver() = change(Rv(open = rv.open - Part.SIDE, paint = rv.paint))
-    fun paint(slot: Slot, colour: Int) = change(rv.copy(paint = rv.paint.toMutableList().also { it[slot.ordinal - 1] = colour }))
+    fun paint(slot: Slot, colour: Int) {
+        change(rv.copy(paint = rv.paint.toMutableList().also { it[slot.ordinal - 1] = colour }))
+        play(Sound.PAINT, 0.9f + 0.06f * slot.ordinal)
+    }
 
     /** Grows or shrinks to the next set size: table, room, real. */
     fun nextSize() {
@@ -89,34 +97,45 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
 
     // ---- Tapping
 
-    /** The first of [rays] that lands on a thing or a part that moves; the first ray is the finger's middle. */
+    /** What [rays] land on, best guess first: the first ray is the finger's middle. */
     fun touched(rays: List<Ray>): Tag? {
         val first = nearest(rays[0])
-        if (first?.tag is ThingTag) return first.tag
-        // Small things are hard to hit, so look a little around the finger, but not behind what it is on.
-        for (ray in rays.drop(1)) nearest(ray)?.tag?.let { if (it is ThingTag) return it }
-        return first?.tag
+        if (first is ThingTag) return first
+        // Small things are hard to hit, so look a little around the finger.
+        for (ray in rays.drop(1)) nearest(ray)?.let { if (it is ThingTag) return it }
+        return first
     }
 
-    private fun nearest(ray: Ray): Draw? = draws().mapNotNull { d ->
-        // Undoes the size of a squashed awning or a popping thing too, so the distance stays comparable.
+    private fun nearest(ray: Ray): Tag? = draws().mapNotNull { d ->
         d.mesh.hit(Mat.ray(Mat.inverse(d.local), ray))?.let { d to it }
-    }.minByOrNull { it.second }?.first
+    }.minByOrNull { it.second.distance }?.let { (d, hit) -> d.tag ?: BodyTag(RvModel.sound(hit, ray.at(hit.distance).x)) }
 
+    /** Everything in the RV answers a tap: parts move, things get picked, and the rest makes its sound. */
     fun tap(rays: List<Ray>) {
-        when (val tag = touched(rays)) {
-            is ThingTag -> picked = if (picked == tag.key) null else tag.key
-            is PartTag -> if (picked != null) picked = null else toggle(tag.part)
-            null -> picked = null
+        val tag = touched(rays)
+        val was = picked
+        picked = null
+        when (tag) {
+            is ThingTag -> {
+                if (was != tag.key) picked = tag.key
+                pops[tag.key] = 0f
+                play(rv.find(tag.key)!!.item.touch, 1f)
+            }
+            is PartTag -> toggle(tag.part)
+            is BodyTag -> play(tag.sound, 1f)
+            null -> {}
         }
     }
 
     fun toggle(part: Part) {
         if (part == Part.SIDE && Part.SIDE in rv.open && rv.things.any { it.zone == Zone.DECK }) {
             hint = "Clear the deck first, then fold it up"
+            play(Sound.NO, 1f)
             return
         }
-        rv = rv.withOpen(if (part in rv.open) rv.open - part else rv.open + part)
+        val opens = part !in rv.open
+        rv = rv.withOpen(if (opens) rv.open + part else rv.open - part)
+        play(Sound.of(part, opens), 1f)
     }
 
     fun turnPicked() {
@@ -126,12 +145,14 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
             val q = rv.settle(p.copy(turn = turn)) ?: continue
             if (q.turn != turn) continue
             change(rv.with(q))
+            play(Sound.TURN, 1f)
             return
         }
         hint = "No room to turn it here"
+        play(Sound.NO, 1f)
     }
 
-    fun removePicked() = picked?.let { change(rv.without(it)) }
+    fun removePicked() = picked?.let { change(rv.without(it)); play(Sound.AWAY, 1f) }
 
     // ---- Moving things
 
@@ -143,6 +164,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
         val finger = ray.at(t)
         held = Held(p.item, key, p, p.turn, (at.x - finger.x).coerceIn(-0.5f, 0.5f), (at.z - finger.z).coerceIn(-0.5f, 0.5f)).also { it.now = p; it.fits = true }
         picked = null
+        play(Sound.LIFT, 1f)
     }
 
     /** Starts dragging a new item in from the tray. The RV opens up for anything that belongs inside. */
@@ -150,6 +172,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
         if (item.shelf != Shelf.OUTSIDE) openUp()
         held = Held(item, rv.nextKey(), null, 0, 0f, 0f)
         picked = null
+        play(Sound.LIFT, 1f)
     }
 
     private fun openUp() { rv = rv.withOpen(rv.open + Part.ROOF + Part.SIDE) }
@@ -168,9 +191,9 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
         held = null
         val now = h.now
         when {
-            away -> if (h.from != null) change(rv.without(h.key))
-            now != null && h.fits -> { change(rv.with(now)); pops[h.key] = 0f }
-            h.from == null -> hint = "It doesn't fit there"
+            away -> { if (h.from != null) change(rv.without(h.key)); play(Sound.AWAY, 1f) }
+            now != null && h.fits -> { change(rv.with(now)); landed(now) }
+            else -> { if (h.from == null) hint = "It doesn't fit there"; play(Sound.NO, 1f) }
         }
     }
 
@@ -179,11 +202,18 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
     /** Puts a new item in the first free place. */
     fun add(item: Item) {
         val spot = rv.roomFor(item)
-        if (spot == null) { hint = "No room left. Move or remove something first"; return }
+        if (spot == null) { hint = "No room left. Move or remove something first"; play(Sound.NO, 1f); return }
         if (item.shelf != Shelf.OUTSIDE) openUp()
         change(rv.with(spot))
-        pops[spot.key] = 0f
+        landed(spot)
         picked = spot.key
+    }
+
+    /** A soft thud with the thing's own sound on top, a little lower for bigger things. */
+    private fun landed(p: Placed) {
+        pops[p.key] = 0f
+        play(Sound.LAND, 1.25f - 0.3f * minOf(1f, p.item.wide * p.item.deep))
+        play(p.item.touch, 0.94f)
     }
 
     /** Which surface the finger points at. */

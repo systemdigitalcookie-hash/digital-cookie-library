@@ -11,6 +11,9 @@ class Store(context: Context) {
     fun loadRv() = Rv.load(kept.getString("rv", "")!!).also { savedRv = it }
     fun loadScale() = kept.getFloat("scale", Stand.TABLE).coerceIn(Stand.SMALLEST, 1f).also { savedScale = it }
 
+    fun loadSwitch(name: String) = kept.getBoolean(name, true)
+    fun saveSwitch(name: String, on: Boolean) = kept.edit().putBoolean(name, on).apply()
+
     /** Cheap to call every frame: it only writes when something changed. */
     fun save(rv: Rv, scale: Float) {
         if (rv === savedRv && scale == savedScale) return

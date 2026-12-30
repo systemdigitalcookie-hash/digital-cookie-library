@@ -28,12 +28,13 @@ class Mesh(val vertices: FloatArray, val indices: IntArray) {
         low = V3(lo[0], lo[1], lo[2]); high = V3(hi[0], hi[1], hi[2])
     }
 
-    /** Distance along [ray] to the nearest triangle, or null. Plain numbers only, because a tap checks every triangle in reach. */
-    fun hit(ray: Ray): Float? {
+    /** The nearest triangle along [ray], or null. Plain numbers only, because a tap checks every triangle in reach. */
+    fun hit(ray: Ray): Hit? {
         if (boxHit(ray, low, high) == null) return null
         val (ox, oy, oz) = ray.from
         val (dx, dy, dz) = ray.dir
         var best = Float.MAX_VALUE
+        var corner = 0
         for (i in indices.indices step 3) {
             val a = indices[i] * FLOATS; val b = indices[i + 1] * FLOATS; val c = indices[i + 2] * FLOATS
             val ax = vertices[a]; val ay = vertices[a + 1]; val az = vertices[a + 2]
@@ -44,17 +45,26 @@ class Mesh(val vertices: FloatArray, val indices: IntArray) {
             if (abs(det) < 1e-12f) continue
             val sx = ox - ax; val sy = oy - ay; val sz = oz - az
             val u = (sx * px + sy * py + sz * pz) / det
-            if (u < 0 || u > 1) continue
+            if (u < -EDGE || u > 1 + EDGE) continue
             val qx = sy * uz - sz * uy; val qy = sz * ux - sx * uz; val qz = sx * uy - sy * ux
             val v = (dx * qx + dy * qy + dz * qz) / det
-            if (v < 0 || u + v > 1) continue
+            if (v < -EDGE || u + v > 1 + EDGE) continue
             val t = (vx * qx + vy * qy + vz * qz) / det
-            if (t > 0 && t < best) best = t
+            if (t > 0 && t < best) { best = t; corner = a }
         }
-        return best.takeIf { it < Float.MAX_VALUE }
+        if (best == Float.MAX_VALUE) return null
+        fun channel(i: Int) = (vertices[corner + 9 + i] * 255).roundToInt()
+        return Hit(best, channel(0) * 65536 + channel(1) * 256 + channel(2), Slot.entries[vertices[corner + 12].roundToInt()])
     }
 
-    companion object { const val FLOATS = 13 }
+    /** How far away a ray landed, and what colour and paint it landed on. */
+    class Hit(val distance: Float, val colour: Int, val slot: Slot)
+
+    companion object {
+        const val FLOATS = 13
+        /** A little overlap, so no ray slips through between two triangles. */
+        private const val EDGE = 1e-4f
+    }
 }
 
 /** Where [ray] is inside the box, as entry and exit distance, or null if it misses. */

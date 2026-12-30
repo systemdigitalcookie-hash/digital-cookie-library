@@ -24,7 +24,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Everything on top of the picture: the hint, the buttons and the tray. */
-class UiLayer(private val activity: Activity, private val screen: ArScreen, private val picture: View, private val camera: CameraSwitch) {
+class UiLayer(private val activity: Activity, private val screen: ArScreen, private val audio: ArAudio, private val picture: View, private val camera: CameraSwitch) {
     interface CameraSwitch {
         val withCamera: Boolean
         fun switchCamera()
@@ -164,7 +164,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
             setPadding(dp(14), 0, dp(14), 0)
             if (name == tab) { setTypeface(typeface, Typeface.BOLD); setTextColor(ACCENT_DARK) }
             // Tapping the open tab folds the tray away, for a clear view.
-            setOnClickListener { tab = name.takeIf { it != tab }; fillTabs(); fillCards(); cardScroll.scrollTo(0, 0) }
+            setOnClickListener { audio.play(Sound.TICK, 1f); tab = name.takeIf { it != tab }; fillTabs(); fillCards(); cardScroll.scrollTo(0, 0) }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT))
     }
 
@@ -247,6 +247,8 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
             fun item(label: String, action: () -> Unit) = menu.add(label).setOnMenuItemClickListener { action(); true }
             if (camera.withCamera && scene.stage == Stage.PLAYING) item("Park somewhere else") { screen.parkAgain() }
             item(if (camera.withCamera) "Play without the camera" else "Park it in my room") { camera.switchCamera() }
+            item(if (audio.music) "Turn music off" else "Turn music on") { audio.music = !audio.music }
+            item(if (audio.sounds) "Turn sounds off" else "Turn sounds on") { audio.sounds = !audio.sounds }
             item("How to play", ::help)
             item("Start over") {
                 AlertDialog.Builder(activity).setMessage("Take everything out of the RV? Undo brings it back.")
@@ -260,7 +262,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
     private fun help() {
         AlertDialog.Builder(activity).setTitle("How to play").setMessage(
             """
-            Tap the roof, the side wall, a door, the trunk or the awning to open or close it.
+            Tap the roof, the side wall, a door, the trunk or the awning to open or close it. Tap anything else to hear it.
 
             Drag things up from the tray. Small things can stand on tables and counters. Tap a card to add it without dragging.
 
@@ -268,7 +270,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
 
             Drag anywhere else to spin the RV. With two fingers, pinch to resize it, twist to turn it and slide to move it.
 
-            The button at the top left switches between table, room and real size.
+            The button at the top left switches between table, room and real size. Music and sounds can be turned off in the menu.
             """.trimIndent(),
         ).setPositiveButton("OK", null).show()
     }
@@ -284,7 +286,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
         minWidth = dp(44)
         setPadding(dp(16), dp(8), dp(16), dp(8))
         background = pill(PAPER)
-        setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); action(it) }
+        setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); audio.play(Sound.TICK, 1f); action(it) }
     }
 
     private fun pill(colour: Int, radius: Int = 24) = GradientDrawable().apply { setColor(colour); cornerRadius = dp(radius).toFloat(); setStroke(dp(2), INK) }

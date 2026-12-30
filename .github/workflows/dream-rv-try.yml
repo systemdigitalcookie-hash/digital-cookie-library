@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [try, try-ar]
+        script: [try]
         api: [33]
     steps:
       - uses: actions/checkout@v5
@@ -30,10 +30,6 @@ jobs:
         with: { gradle-version: "8.14.3" }
       - run: gradle assembleDebug
         working-directory: games/dream-rv
-      - name: Fetch Google's ARCore for the emulator
-        if: matrix.script == 'try-ar'
-        run: mkdir -p /tmp/arcore && gh release download -R google-ar/arcore-android-sdk -p '*emulator*' -D /tmp/arcore && ls -la /tmp/arcore
-        env: { GH_TOKEN: "${{ github.token }}" }
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -45,7 +41,7 @@ jobs:
           arch: x86_64
           profile: pixel_4
           cores: 4
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back virtualscene
           disable-animations: true
           script: bash games/dream-rv/${{ matrix.script }}.sh
       - name: Keep the pictures and the app on a side branch

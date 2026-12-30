@@ -5,6 +5,9 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.media.AudioManager
+import android.opengl.EGL14
+import android.opengl.EGLExt
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.util.Log
@@ -13,11 +16,15 @@ import android.widget.Toast
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
+import javax.microedition.khronos.egl.EGL10
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.egl.EGLDisplay
 
 class MainActivity : Activity(), UiLayer.CameraSwitch {
     private lateinit var glView: GLSurfaceView
     private lateinit var screen: ArScreen
     private lateinit var ui: UiLayer
+    private lateinit var audio: ArAudio
     private var session: Session? = null
     private var installRequested = false
     private var permissionRequested = false
@@ -34,8 +41,11 @@ class MainActivity : Activity(), UiLayer.CameraSwitch {
         window.attributes = window.attributes.apply { preferredRefreshRate = 60f }
         withCamera = !intent.getBooleanExtra("no_camera", false)
 
+        volumeControlStream = AudioManager.STREAM_MUSIC
+        val store = Store(this)
+        audio = ArAudio(this, store)
         screen = ArScreen(
-            Store(this), resources.displayMetrics.density,
+            store, audio, resources.displayMetrics.density,
             onScene = { runOnUiThread { ui.show(it) } },
             onPictures = { runOnUiThread { ui.showPictures(it) } },
         )
@@ -45,12 +55,13 @@ class MainActivity : Activity(), UiLayer.CameraSwitch {
             setEGLConfigChooser(SmoothEdges)
             setRenderer(screen)
         }
-        ui = UiLayer(this, screen, glView, this)
+        ui = UiLayer(this, screen, audio, glView, this)
         setContentView(ui.root)
     }
 
     override fun onResume() {
         super.onResume()
+        audio.show()
         start()
     }
 
@@ -113,6 +124,7 @@ class MainActivity : Activity(), UiLayer.CameraSwitch {
 
     override fun onPause() {
         super.onPause()
+        audio.hide()
         stop()
     }
 
@@ -124,6 +136,7 @@ class MainActivity : Activity(), UiLayer.CameraSwitch {
     }
 
     override fun onDestroy() {
+        audio.close()
         session?.close()
         session = null
         super.onDestroy()
@@ -131,12 +144,20 @@ class MainActivity : Activity(), UiLayer.CameraSwitch {
 
     /** Asks for four samples per pixel, and settles for one where a phone doesn't have that. */
     private object SmoothEdges : GLSurfaceView.EGLConfigChooser {
-        override fun chooseConfig(egl: javax.microedition.khronos.egl.EGL10, display: javax.microedition.khronos.egl.EGLDisplay): javax.microedition.khronos.egl.EGLConfig {
+        override fun chooseConfig(egl: EGL10, display: EGLDisplay): EGLConfig {
             for (samples in listOf(4, 0)) {
-                val wanted = intArrayOf(0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3025, 24, 0x3040, 0x40, 0x3031, samples, 0x3038) // red, green, blue, depth, OpenGL ES 3, samples
-                val found = arrayOfNulls<javax.microedition.khronos.egl.EGLConfig>(1)
+                val wanted = intArrayOf(
+                    EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_DEPTH_SIZE, 24,
+                    EGL14.EGL_RENDERABLE_TYPE, EGLExt.EGL_OPENGL_ES3_BIT_KHR, EGL10.EGL_SAMPLES, samples, EGL10.EGL_NONE,
+                )
+                val found = arrayOfNulls<EGLConfig>(64)
                 val count = IntArray(1)
-                if (egl.eglChooseConfig(display, wanted, found, 1, count) && count[0] > 0) return found[0]!!
+                egl.eglChooseConfig(display, wanted, found, found.size, count)
+                // Phones list their high-colour formats first; this app draws ordinary 8-bit colour.
+                found.take(count[0]).firstOrNull { config ->
+                    val red = IntArray(1)
+                    egl.eglGetConfigAttrib(display, config, EGL10.EGL_RED_SIZE, red) && red[0] == 8
+                }?.let { return it }
             }
             error("This phone has no OpenGL ES 3")
         }

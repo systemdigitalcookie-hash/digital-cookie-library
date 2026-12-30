@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class GameTest {
     private fun item(id: String) = Items.find(id)!!
@@ -206,9 +207,23 @@ class HandsTest {
         val size = game.stand.scale
         hands.down(Hands.Finger(400f, 900f))
         hands.secondFinger(Hands.Finger(400f, 900f), Hands.Finger(500f, 900f))
-        hands.move(listOf(Hands.Finger(350f, 900f), Hands.Finger(550f, 900f)))
+        val turn = game.stand.turn
+        for (out in 1..100) hands.move(listOf(Hands.Finger(400f - out / 2f, 900f), Hands.Finger(500f + out / 2f, 900f)))
         hands.oneLess(); hands.up()
-        assertEquals(size * 2, game.stand.scale, 0.001f)
+        assertEquals("the first few percent only start it", size * 2 / 1.08f, game.stand.scale, 0.002f)
+        assertEquals("a pinch doesn't turn it", turn, game.stand.turn, 0.01f)
+    }
+
+    @Test fun `two shaky fingers sliding the RV don't resize or turn it`() {
+        val (game, hands) = setup()
+        val before = game.stand
+        val shaky = java.util.Random(1)
+        fun f(x: Float) = Hands.Finger(x + shaky.nextInt(7) - 3, 900f + shaky.nextInt(7) - 3)
+        hands.down(f(400f)); hands.secondFinger(f(400f), f(560f))
+        for (i in 1..60) hands.move(listOf(f(400f + i * 3), f(560f + i * 3)))
+        assertEquals(before.scale, game.stand.scale, 0f)
+        assertEquals(before.turn, game.stand.turn, 0f)
+        assertTrue(game.stand.x > 0.02f)
     }
 
     @Test fun `sliding two fingers keeps the RV under them`() {
@@ -233,5 +248,85 @@ class HandsTest {
         val at = on(hands, V3(0f, 1.2f, 0f))
         hands.down(at); hands.move(listOf(Hands.Finger(at.x, at.y + 60))); hands.move(listOf(Hands.Finger(at.x, 1600f))); hands.up()
         assertTrue(game.rv.things.isEmpty())
+    }
+}
+
+class SteadyTest {
+    private val random = java.util.Random(7)
+    private fun wobble(size: Float) = (random.nextFloat() - 0.5f) * 2 * size
+
+    /** A hand walking round the table: where the phone really is at time [t]. */
+    private fun camera(t: Float) = V3(0.5f * kotlin.math.sin(t * 0.9f), 0.45f + 0.05f * kotlin.math.sin(t * 2.1f), 0.6f + 0.1f * kotlin.math.cos(t * 1.3f))
+    private fun view(eye: V3) = Mat.lookAt(eye, eye + V3(-eye.x, -0.45f, -0.6f))
+
+    /** Plays ten seconds at 30 pictures a second. Returns the largest jump between two pictures and the largest distance from the true spot, in millimetres. */
+    private fun play(anchorAt: (Int) -> V3, mapShift: (Int) -> V3, follow: (Spot, FloatArray) -> Spot): Pair<Float, Float> {
+        var jump = 0f; var off = 0f; var last: V3? = null
+        for (i in 0 until 300) {
+            val shift = mapShift(i)
+            // The camera and the anchor both live in ARCore's map; a shifted map moves both.
+            val view = view(camera(i / 30f)).let { Mat.mul(it, Mat.move(-shift.x, -shift.y, -shift.z)) }
+            val shown = follow(Spot(anchorAt(i) + shift, 0f), view).at - shift
+            last?.let { jump = maxOf(jump, (shown - it).length() * 1000) }
+            if (i > 60) off = maxOf(off, shown.length() * 1000)
+            last = shown
+        }
+        return jump to off
+    }
+
+    @Test fun `corrections to the spot don't shake the RV`() {
+        // What 0.1 did: the anchor jumps up to a centimetre each time the surface is redrawn, and the RV with it.
+        val places = List(60) { V3(wobble(0.007f), wobble(0.007f), wobble(0.007f)) }
+        val anchor = { i: Int -> places[i / 5] }
+        val (jumpBefore, _) = play(anchor, { V3(0f, 0f, 0f) }) { spot, _ -> spot }
+        val steady = Steady()
+        val (jumpAfter, offAfter) = play(anchor, { V3(0f, 0f, 0f) }) { spot, view -> steady.follow(spot, null, view, 1 / 30f) }
+        println("largest jump between pictures: before %.1f mm, after %.2f mm; largest error %.1f mm".format(jumpBefore, jumpAfter, offAfter))
+        assertTrue(jumpBefore > 8f)
+        assertTrue("$jumpAfter", jumpAfter < 1.2f)
+        assertTrue("$offAfter", offAfter < 8f)
+    }
+
+    @Test fun `when the whole map shifts the RV stays on its real spot`() {
+        val steps = List(10) { V3(wobble(0.05f), wobble(0.02f), wobble(0.05f)) }
+        val steady = Steady()
+        val (jump, off) = play({ V3(0f, 0f, 0f) }, { steps[it / 30] }) { spot, view -> steady.follow(spot, null, view, 1 / 30f) }
+        println("map shifts of up to 5 cm: largest jump %.2f mm, largest error %.2f mm".format(jump, off))
+        assertTrue("$jump", jump < 2f)
+        assertTrue("$off", off < 2f)
+    }
+
+    @Test fun `a wrong first height is corrected slowly`() {
+        val steady = Steady()
+        var y = 0f
+        for (i in 0 until 200) y = steady.follow(Spot(V3(0f, 0f, 0f), 0f), 0.015f, view(camera(i / 30f)), 1 / 30f).at.y.also { assertTrue(it - y < 0.001f) }
+        assertEquals(0.015f, y, 0.006f)
+    }
+}
+
+class SoundTest {
+    @Test fun `every sound has a file`() {
+        val folder = listOf("src/main/assets", "../app/src/main/assets").map(::File).first { it.exists() }
+        for (s in Sound.entries) assertTrue(s.file, File(folder, s.file).length() > 500)
+        assertTrue(File(folder, "sound/music.ogg").length() > 100_000)
+    }
+
+    @Test fun `everything you can touch makes a sound`() {
+        val heard = ArrayList<Sound>()
+        val game = Game().also { it.play = { sound, _ -> heard += sound } }
+        fun tap(target: V3, eye: V3): List<Sound> { heard.clear(); game.tap(listOf(Ray(eye, (target - eye).unit()))); game.step(1f); return heard.toList() }
+        val front = V3(9f, 1.5f, 0f); val side = V3(0f, 1.6f, 9f)
+        assertEquals(listOf(Sound.HORN), tap(V3(2.6f, 0.66f, 0f), front))
+        assertEquals(listOf(Sound.CHIME), tap(V3(2.6f, 0.80f, 0.72f), front))
+        assertEquals(listOf(Sound.GLASS), tap(V3(2.4f, 1.8f, 0.1f), front))
+        assertEquals(listOf(Sound.RUBBER), tap(V3(-1.75f, 0.08f, 1.2f), side))
+        assertEquals(listOf(Sound.PANEL), tap(V3(-2.1f, 1.1f, 1.15f), side))
+        assertEquals(listOf(Sound.DOOR_OPEN), tap(V3(0.6f, 1.1f, 1.15f), side))
+        for (part in Part.entries) for (opens in listOf(true, false)) Sound.of(part, opens)
+        for (item in Items.all) {
+            heard.clear()
+            Game().also { it.play = { sound, _ -> heard += sound } }.add(item)
+            assertTrue(item.name, item.touch in heard)
+        }
     }
 }

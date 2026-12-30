@@ -30,6 +30,10 @@ object RvModel {
     private const val RUBBER = 0x41414f
     private const val LAMP = 0xffd84d
     private const val WOOD = 0xd9a066
+    private const val HEADLIGHT = 0xfff6c9
+    private const val BLINKER = 0xffa63d
+    private const val TAIL_LIGHT = 0xff5b5b
+    private const val WHEEL_WELL = 0x2c2f40
 
     fun pieces(): List<Piece> = listOf(
         Piece(null, shell()) { Mat.identity() },
@@ -51,6 +55,17 @@ object RvModel {
 
     private fun awningPose(t: Float) =
         Mat.mul(Mat.move(0f, 2.62f, HALF + 0.06f), Mat.rotX(11f), Mat.scale(1f, 1f, t.coerceAtLeast(0.01f)))
+
+    /** What a touch on the part of the RV that never moves sounds like. */
+    fun sound(hit: Mesh.Hit, x: Float) = when {
+        hit.colour == GLASS || hit.colour == SHINE -> Sound.GLASS
+        hit.colour == LAMP || hit.colour == HEADLIGHT || hit.colour == BLINKER || hit.colour == TAIL_LIGHT -> Sound.CHIME
+        hit.colour == RUBBER || hit.colour == WHEEL_WELL -> Sound.RUBBER
+        hit.colour == DARK && x > NOSE - 0.1f -> Sound.HORN
+        hit.colour == METAL -> Sound.METAL
+        hit.slot == Slot.FLOOR || hit.slot == Slot.WALL || hit.colour == WOOD -> Sound.WOOD
+        else -> Sound.PANEL
+    }
 
     fun smooth(t: Float) = t.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
@@ -95,7 +110,7 @@ object RvModel {
         }
         box(BACK - 0.1f, 0.38f, -1.1f, BACK + 0.1f, 0.54f, 1.1f, METAL, 0.05f)
         for (s in listOf(-1f, 1f)) {
-            box(BACK - 0.03f, 0.62f, 0.98f * s, BACK + 0.05f, 0.86f, 1.12f * s, 0xff5b5b, 0.03f)
+            box(BACK - 0.03f, 0.62f, 0.98f * s, BACK + 0.05f, 0.86f, 1.12f * s, TAIL_LIGHT, 0.03f)
             box(BACK - 0.03f, 0.90f, 0.98f * s, BACK + 0.05f, 1.02f, 1.12f * s, LAMP, 0.03f)
         }
 
@@ -145,7 +160,7 @@ object RvModel {
     }
 
     private fun MeshBuilder.wheel(x: Float, s: Float) {
-        rod(V3(x, 0.40f, 0.80f * s), V3(x, 0.40f, (HALF + 0.01f) * s), 0.50f, 0x2c2f40, sides = 24)
+        rod(V3(x, 0.40f, 0.80f * s), V3(x, 0.40f, (HALF + 0.01f) * s), 0.50f, WHEEL_WELL, sides = 24)
         ring(V3(x, 0.40f, (HALF + 0.01f) * s), 0.50f, 0.045f, WHITE, 0f, 180f, 0.05f, Slot.STRIPE)
         rod(V3(x, 0.38f, 0.88f * s), V3(x, 0.38f, (HALF + 0.07f) * s), 0.38f, RUBBER, sides = 24)
         rod(V3(x, 0.38f, HALF * s), V3(x, 0.38f, (HALF + 0.085f) * s), 0.235f, METAL, sides = 20)
@@ -180,9 +195,9 @@ object RvModel {
         box(NOSE - 0.06f, 0.36f, -1.12f, NOSE + 0.09f, 0.54f, 1.12f, METAL, 0.07f)
         for (s in listOf(-1f, 1f)) {
             rod(V3(NOSE - 0.05f, 0.82f, 0.72f * s), V3(NOSE + 0.03f, 0.82f, 0.72f * s), 0.205f, METAL, sides = 24)
-            rod(V3(NOSE - 0.05f, 0.82f, 0.72f * s), V3(NOSE + 0.05f, 0.82f, 0.72f * s), 0.16f, 0xfff6c9, sides = 24)
+            rod(V3(NOSE - 0.05f, 0.82f, 0.72f * s), V3(NOSE + 0.05f, 0.82f, 0.72f * s), 0.16f, HEADLIGHT, sides = 24)
             ball(V3(NOSE + 0.045f, 0.88f, 0.67f * s), 0.015f, 0.05f, 0.05f, WHITE)
-            box(NOSE - 0.03f, 0.60f, 0.88f * s, NOSE + 0.02f, 0.68f, 1.03f * s, 0xffa63d, 0.03f)
+            box(NOSE - 0.03f, 0.60f, 0.88f * s, NOSE + 0.02f, 0.68f, 1.03f * s, BLINKER, 0.03f)
         }
         at(NOSE + 0.015f, 0.98f, 0f, turnY = 90f) {
             ring(V3(0f, 0f, 0f), 0.32f, 0.035f, DARK, 215f, 325f, 0.025f)

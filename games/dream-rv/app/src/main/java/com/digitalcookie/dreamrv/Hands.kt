@@ -1,7 +1,9 @@
 package com.digitalcookie.dreamrv
 
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.ln
 
 /**
  * Turns fingers on the screen into play.
@@ -23,6 +25,11 @@ class Hands(private val game: Game, private val dp: Float) {
     private var start = Finger(0f, 0f)
     private var last = Finger(0f, 0f)
     private var pair = Finger(0f, 0f) to Finger(0f, 0f)
+    // Two fingers are never quite still, so resizing and turning each wait for a clear movement.
+    private var began = pair
+    private var pinching = false
+    private var twisting = false
+    private var sinceTick = 0f
 
     fun down(f: Finger) { mode = Mode.PRESSED; start = f; last = f }
 
@@ -35,7 +42,7 @@ class Hands(private val game: Game, private val dp: Float) {
             if (tag is ThingTag) { game.grab(tag.key, eye.ray(start.x, start.y)); mode = Mode.CARRY } else mode = Mode.SPIN
         }
         if (mode == Mode.SPIN) {
-            game.stand = game.stand.copy(turn = game.stand.turn + (f.x - last.x) / minOf(eye.width, eye.height) * 200f)
+            spin((f.x - last.x) / minOf(eye.width, eye.height) * 200f)
             onTilt((f.y - last.y) / eye.height)
         }
         last = f
@@ -46,6 +53,9 @@ class Hands(private val game: Game, private val dp: Float) {
         if (mode == Mode.CARRY) game.cancel()
         mode = Mode.TWO
         pair = a to b
+        began = pair
+        pinching = false
+        twisting = false
     }
 
     /** A finger left the screen, but another is still there. */
@@ -77,14 +87,32 @@ class Hands(private val game: Game, private val dp: Float) {
         if (mode != Mode.TWO) return
         val (a0, b0) = pair
         val before = hypot(b0.x - a0.x, b0.y - a0.y); val now = hypot(b.x - a.x, b.y - a.y)
-        if (before > 1 && now > 1) game.resize(now / before)
-        var twist = Math.toDegrees((atan2(b.y - a.y, b.x - a.x) - atan2(b0.y - a0.y, b0.x - a0.x)).toDouble()).toFloat()
-        if (twist > 180) twist -= 360 else if (twist < -180) twist += 360
+        if (pinching && before > 1 && now > 1) { game.resize(now / before); tick(ln(now / before) / 0.09f) }
+        if (twisting) spin(-twist(a0, b0, a, b))
+        val (a1, b1) = began
+        if (abs(ln(now / hypot(b1.x - a1.x, b1.y - a1.y).coerceAtLeast(1f))) > 0.07f) pinching = true
+        if (abs(twist(a1, b1, a, b)) > 8f) twisting = true
         val from = onGround(eye, (a0.x + b0.x) / 2, (a0.y + b0.y) / 2)
         val to = onGround(eye, (a.x + b.x) / 2, (a.y + b.y) / 2)
         val slide = if (from != null && to != null) to - from else V3(0f, 0f, 0f)
-        game.stand = game.stand.let { it.copy(turn = it.turn - twist, x = it.x + slide.x, z = it.z + slide.z) }
+        game.stand = game.stand.let { it.copy(x = it.x + slide.x, z = it.z + slide.z) }
         pair = a to b
+    }
+
+    private fun twist(a0: Finger, b0: Finger, a: Finger, b: Finger): Float {
+        val turned = Math.toDegrees((atan2(b.y - a.y, b.x - a.x) - atan2(b0.y - a0.y, b0.x - a0.x)).toDouble()).toFloat()
+        return if (turned > 180) turned - 360 else if (turned < -180) turned + 360 else turned
+    }
+
+    private fun spin(degrees: Float) {
+        game.stand = game.stand.copy(turn = game.stand.turn + degrees)
+        tick(degrees / 12f)
+    }
+
+    /** Clicks like a dial, once for each whole step turned. */
+    private fun tick(steps: Float) {
+        sinceTick += steps
+        if (abs(sinceTick) >= 1) { sinceTick %= 1; game.play(Sound.TICK, 1f) }
     }
 
     /** The spot on the table or floor under a point of the screen, measured from where the RV was parked. */
