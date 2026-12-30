@@ -15,5 +15,6 @@ sleep 10; shot ar-3-found
 adb shell input tap 540 1100; sleep 3; shot ar-4-parked
 adb shell input tap 540 1050; sleep 2; shot ar-5-tapped
 adb shell input swipe 200 2130 540 1150 900; sleep 2; shot ar-6-dragged
-adb logcat -d | grep -E "AndroidRuntime|DreamRV|dreamrv|ARCore|third_party/arcore" | tail -200 > out/log.txt
+adb shell dumpsys media.camera | head -60 > out/camera.txt
+adb logcat -d | grep -E "AndroidRuntime|DreamRV|ARCore|arcore|native  |Camera" | tail -400 > out/log.txt
 true
