@@ -41,11 +41,15 @@ class CatRenderer(
     private val markers: Markers,
     private val onGuide: (Guide) -> Unit,
     private val onWallet: (coins: Int, skippedDays: Int) -> Unit,
+    private val onFinger: (tip: FloatArray?, progress: Float) -> Unit,
 ) : GLSurfaceView.Renderer {
     @Volatile var session: Session? = null
     @Volatile var selectedKind = CAT_KINDS.first()
     @Volatile var selectedCrop: Crop? = Crop.RADISH // null while placing cats
     private val gardenStore = GardenStore(context)
+    private val hand = HandTracker(context)
+    private val dwell = Dwell()
+    private var fingerShown = false
     private val garden = gardenStore.load()
     private lateinit var plantModels: PlantModels
     val taps = ConcurrentLinkedQueue<Pair<Float, Float>>()
@@ -79,6 +83,8 @@ class CatRenderer(
         put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0)
     }
     private val cameraUv = floatBuffer(8)
+
+    fun close() = hand.close()
 
     fun skipDay() {
         garden.skippedDays++
@@ -257,6 +263,7 @@ class CatRenderer(
                 taps.add(width / 2f to height / 2f)
             }
             handleTaps(frame, viewProjection)
+            followFinger(frame, origin.pose, viewProjection)
             val target = surfaceAt(frame, width / 2f, height / 2f)
 
             val thirsty = garden.plants.count { it.marker == markerName && it.needsWater(today()) }
@@ -276,7 +283,47 @@ class CatRenderer(
         }
     }
 
+    /** Watching for a fingertip held over a plant. Only runs while there is something to tend. */
+    private fun followFinger(frame: Frame, origin: Pose, viewProjection: FloatArray) {
+        if (garden.plants.none { it.marker == markerName }) {
+            hideFinger()
+            return
+        }
+        if (hand.wantsImage()) {
+            try {
+                frame.acquireCameraImage().use { hand.look(it) }
+            } catch (e: NotYetAvailableException) {
+                // No image yet; the next frame will do.
+            }
+        }
+        val inImage = hand.fingertip()
+        if (inImage == null) {
+            hideFinger()
+            return
+        }
+        val tip = FloatArray(2)
+        frame.transformCoordinates2d(Coordinates2d.IMAGE_NORMALIZED, inImage, Coordinates2d.VIEW, tip)
+        val index = plantAt(tip[0], tip[1], origin, viewProjection)
+        // A plant that is already watered has nothing to do.
+        val plant = garden.plants.getOrNull(index)?.takeIf { it.isRipe(today()) || it.needsWater(today()) }
+        if (dwell.update(plant, SystemClock.uptimeMillis())) {
+            tell(garden.tend(index, today()))
+            saveGarden()
+        }
+        fingerShown = true
+        onFinger(tip, dwell.progress)
+    }
+
+    private fun hideFinger() {
+        dwell.update(null, 0)
+        if (fingerShown) {
+            fingerShown = false
+            onFinger(null, 0f)
+        }
+    }
+
     private fun ignoreTaps() {
+        hideFinger()
         if (taps.isNotEmpty() || useRing) tell("Find the marker first, then tap")
         taps.clear()
         useRing = false

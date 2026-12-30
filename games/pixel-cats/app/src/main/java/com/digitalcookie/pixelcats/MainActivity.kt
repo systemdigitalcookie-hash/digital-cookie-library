@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var captureBar: LinearLayout
     private lateinit var wallet: TextView
     private lateinit var actionButton: Button
+    private lateinit var finger: FingerView
     private val choices = mutableListOf<View>()
     private var session: Session? = null
     private var installRequested = false
@@ -55,6 +56,7 @@ class MainActivity : Activity() {
             this, CatStore(this), markers,
             onGuide = { guide -> runOnUiThread { showGuide(guide) } },
             onWallet = { coins, skipped -> runOnUiThread { wallet.text = "Coins: $coins    Day +$skipped" } },
+            onFinger = { tip, progress -> runOnUiThread { finger.show(tip, progress) } },
         )
         glView = GLSurfaceView(this).apply {
             preserveEGLContextOnPause = true
@@ -137,6 +139,7 @@ class MainActivity : Activity() {
             addView(seeds, LinearLayout.LayoutParams(-1, -2))
             addView(toolbar, LinearLayout.LayoutParams(-1, -2))
         }
+        finger = FingerView(this)
         val overlay = FrameLayout(this).apply {
             fitsSystemWindows = true
             addView(aimFrame, FrameLayout.LayoutParams(frameSize, frameSize, Gravity.CENTER))
@@ -146,6 +149,7 @@ class MainActivity : Activity() {
         setContentView(
             FrameLayout(this).apply {
                 addView(glView)
+                addView(finger)
                 addView(overlay)
             },
         )
@@ -329,6 +333,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        renderer.close()
         session?.close()
         session = null
         super.onDestroy()
