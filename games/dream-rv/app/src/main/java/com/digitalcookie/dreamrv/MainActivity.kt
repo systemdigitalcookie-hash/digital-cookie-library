@@ -48,6 +48,10 @@ class MainActivity : Activity(), UiLayer.Menu {
 
     override fun onResume() {
         super.onResume()
+        start()
+    }
+
+    private fun start() {
         @Suppress("DEPRECATION") // The replacement needs a context that is tied to a display, which an activity is.
         screen.rotation = windowManager.defaultDisplay.rotation
         if (withCamera && !startCamera()) return
@@ -95,7 +99,7 @@ class MainActivity : Activity(), UiLayer.Menu {
         withCamera = !withCamera
         permissionRequested = false
         installRequested = false
-        onResume()
+        start()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
