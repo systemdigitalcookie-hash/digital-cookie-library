@@ -1,0 +1,73 @@
+V2 Signer: certificate SHA-256 digest: 3dd07571594116995721b55c4b57d00a705a7b63047aa4fb6263919b42f850dc
+V2 Signer: certificate SHA-256 digest: 3dd07571594116995721b55c4b57d00a705a7b63047aa4fb6263919b42f850dc
+restarting adbd as root
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.oddcup.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.oddcup.app/.MainActivity
+TotalTime: 3872
+WaitTime: 3883
+Complete
+total 52
+drwx------ 2 u0_a174 u0_a174 4096 2026-12-30 13:49 .
+drwx------ 3 u0_a174 u0_a174 4096 2026-12-30 13:49 ..
+-rw------- 1 u0_a174 u0_a174  248 2026-12-30 13:49 000003.log
+-rw------- 1 u0_a174 u0_a174   16 2026-12-30 13:49 CURRENT
+-rw------- 1 u0_a174 u0_a174    0 2026-12-30 13:49 LOCK
+-rw------- 1 u0_a174 u0_a174  263 2026-12-30 13:49 LOG
+-rw------- 1 u0_a174 u0_a174   41 2026-12-30 13:49 MANIFEST-000001
+Performing Streamed Install
+Success
+AFTER odd-cup: kept
+total 52
+drwx------ 2 u0_a174 u0_a174 4096 2026-12-30 13:49 .
+drwx------ 3 u0_a174 u0_a174 4096 2026-12-30 13:49 ..
+-rw------- 1 u0_a174 u0_a174  248 2026-12-30 13:49 000003.log
+-rw------- 1 u0_a174 u0_a174   16 2026-12-30 13:49 CURRENT
+-rw------- 1 u0_a174 u0_a174    0 2026-12-30 13:49 LOCK
+-rw------- 1 u0_a174 u0_a174  263 2026-12-30 13:49 LOG
+-rw------- 1 u0_a174 u0_a174   41 2026-12-30 13:49 MANIFEST-000001
+Starting: Intent { cmp=com.oddcup.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.oddcup.app/.MainActivity
+TotalTime: 3058
+WaitTime: 3099
+Complete
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.odddrive.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.odddrive.app/.MainActivity
+TotalTime: 2620
+WaitTime: 2662
+Complete
+total 52
+drwx------ 2 u0_a175 u0_a175 4096 2026-12-30 13:50 .
+drwx------ 3 u0_a175 u0_a175 4096 2026-12-30 13:50 ..
+-rw------- 1 u0_a175 u0_a175  103 2026-12-30 13:50 000003.log
+-rw------- 1 u0_a175 u0_a175   16 2026-12-30 13:50 CURRENT
+-rw------- 1 u0_a175 u0_a175    0 2026-12-30 13:50 LOCK
+-rw------- 1 u0_a175 u0_a175  269 2026-12-30 13:50 LOG
+-rw------- 1 u0_a175 u0_a175   41 2026-12-30 13:50 MANIFEST-000001
+Performing Streamed Install
+Success
+AFTER odd-drive: kept
+total 52
+drwx------ 2 u0_a175 u0_a175 4096 2026-12-30 13:50 .
+drwx------ 3 u0_a175 u0_a175 4096 2026-12-30 13:50 ..
+-rw------- 1 u0_a175 u0_a175  103 2026-12-30 13:50 000003.log
+-rw------- 1 u0_a175 u0_a175   16 2026-12-30 13:50 CURRENT
+-rw------- 1 u0_a175 u0_a175    0 2026-12-30 13:50 LOCK
+-rw------- 1 u0_a175 u0_a175  269 2026-12-30 13:50 LOG
+-rw------- 1 u0_a175 u0_a175   41 2026-12-30 13:50 MANIFEST-000001
+Starting: Intent { cmp=com.odddrive.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.odddrive.app/.MainActivity
+TotalTime: 2509
+WaitTime: 2516
+Complete
