@@ -59,6 +59,8 @@ gradle testDebugUnitTest assembleDebug   # app/build/outputs/apk/debug/app-debug
 cd preview && gradle test run
 ```
 
+The app icon is the RV model itself: `cd preview && gradle run --args=icon` draws it again after a change to the model.
+
 The sounds and the music are made by `python3 audio/make_audio.py` (needs numpy and soundfile). Nothing in them is sampled or copied.
 
 `app/debug.keystore` is a shared test key, so a new build installs over the old one. Use a private key for a real release.

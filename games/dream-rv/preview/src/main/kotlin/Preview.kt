@@ -62,9 +62,10 @@ fun furnished() = Game().apply {
     step(1f)
 }
 
-fun main() {
+fun main(args: Array<String>) {
     Screen
     val toon = Toon()
+    if ("icon" in args) return icons(toon)
     val new = Game()
     shot(toon, new, "closed", 35f, 18f, 11f)
     shot(toon, new, "face", 78f, 12f, 9f)

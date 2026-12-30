@@ -121,6 +121,7 @@ class Toon {
             glCullFace(side)
             glUniformMatrix4fv(at(program, "uViewProjection"), 1, false, viewProjection, 0)
             glUniform1f(at(program, "uLine"), if (program == ink) pixel * LINE * lines * minOf(eye.width, eye.height) else 0f)
+            glUniform1f(at(program, "uThickest"), 0.035f * lines)
             glUniform3fv(at(program, "uPaint"), Slot.entries.size, colours, 0)
             glUniform1f(at(program, "uBright"), bright)
             if (program == fill) {
@@ -201,7 +202,7 @@ class Toon {
             layout(location = 2) in vec3 aOutline;
             layout(location = 3) in vec4 aColour;
             uniform mat4 uViewProjection, uLocal;
-            uniform float uLine;
+            uniform float uLine, uThickest;
             uniform vec3 uPaint[6];
             out vec3 vPosition, vNormal, vColour;
             void main() {
@@ -210,7 +211,7 @@ class Toon {
                     float away = (uViewProjection * p).w;
                     vec3 out3 = mat3(uLocal) * aOutline;
                     float len = length(out3);
-                    if (len > 0.0) p.xyz += out3 / len * length(aOutline) * min(uLine * away, 0.035);
+                    if (len > 0.0) p.xyz += out3 / len * length(aOutline) * min(uLine * away, uThickest);
                 }
                 vPosition = p.xyz;
                 vNormal = mat3(uLocal) * aNormal;
