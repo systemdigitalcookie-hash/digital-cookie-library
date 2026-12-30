@@ -1,0 +1,4 @@
+Reset_position
+Track_horizontal_plane
+Track_vertical_plane
+Walk_to_image_room

@@ -1,0 +1,400 @@
+12-30 12:27:09.178  5436  5572 I native  : I0000 00:00:1798633629.178038    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 734
+12-30 12:27:09.220   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -405107009 is not increasing. Prev timestamp -405107009
+12-30 12:27:09.222   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -405107009 is not increasing. Prev timestamp -405107009
+12-30 12:27:09.333   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -405107009 is not increasing. Prev timestamp -405107009
+12-30 12:27:09.333   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -405107009 is not increasing. Prev timestamp -405107009
+12-30 12:27:09.448  5436  5537 E native  : E0000 00:00:1798633629.448753    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:09.448  5436  5537 E native  : E0000 00:00:1798633629.448817    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:09.521  5436  5537 I native  : I0000 00:00:1798633629.521750    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 6459
+12-30 12:27:09.592  5436  5537 I native  : I0000 00:00:1798633629.592091    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 6452
+12-30 12:27:09.595   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -404774552 is not increasing. Prev timestamp -404774552
+12-30 12:27:09.596   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -404774552 is not increasing. Prev timestamp -404774552
+12-30 12:27:09.786   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -404607975 is not increasing. Prev timestamp -404607975
+12-30 12:27:09.787   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -404607975 is not increasing. Prev timestamp -404607975
+12-30 12:27:09.799   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -404541311 is not increasing. Prev timestamp -404541311
+12-30 12:27:09.799   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -404541311 is not increasing. Prev timestamp -404541311
+12-30 12:27:09.866  5436  5537 E native  : E0000 00:00:1798633629.866775    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 136344477158 ns.
+12-30 12:27:09.958  5436  5537 I native  : I0000 00:00:1798633629.958645    5537 standard_event_provider.cc:67] ALooper_pollOnce finished with result: -3
+12-30 12:27:09.958  5436  5537 I native  : I0000 00:00:1798633629.958729    5537 standard_event_provider.cc:61] ALooper_pollOnce starting with timeout: 5
+12-30 12:27:09.961  5436  5537 E native  : E0000 00:00:1798633629.961423    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:09.961  5436  5537 E native  : E0000 00:00:1798633629.961461    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:10.028  5436  5537 I native  : I0000 00:00:1798633630.028790    5537 standard_event_provider.cc:123] Read 2 events for ordinal 0
+12-30 12:27:10.028  5436  5537 I native  : I0000 00:00:1798633630.028847    5537 android_sensors.cc:380] OnRawSensorEvent: type=4, handle=1, ordinal=0
+12-30 12:27:10.028  5436  5537 E native  : E0000 00:00:1798633630.028863    5537 android_data_source.cc:734] [Live DS] Callback list for SENSOR_TYPE_GYROSCOPE_UNCALIBRATED at ordinal 0 not found.
+12-30 12:27:10.042   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -404274638 is not increasing. Prev timestamp -404274638
+12-30 12:27:10.042   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -404274638 is not increasing. Prev timestamp -404274638
+12-30 12:27:10.200  5436  5572 I native  : I0000 00:00:1798633630.199974    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 746
+12-30 12:27:10.361   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -404041318 is not increasing. Prev timestamp -404041318
+12-30 12:27:10.362   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -404041318 is not increasing. Prev timestamp -404041318
+12-30 12:27:10.437  5436  5537 E native  : E0000 00:00:1798633630.437747    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:10.437  5436  5537 E native  : E0000 00:00:1798633630.437802    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:10.538  5436  5537 I native  : I0000 00:00:1798633630.538449    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 6558
+12-30 12:27:10.586   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -403841288 is not increasing. Prev timestamp -403841288
+12-30 12:27:10.586   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -403841288 is not increasing. Prev timestamp -403841288
+12-30 12:27:10.616  5436  5537 I native  : I0000 00:00:1798633630.616443    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 6555
+12-30 12:27:10.629   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -403741318 is not increasing. Prev timestamp -403741318
+12-30 12:27:10.629   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -403741318 is not increasing. Prev timestamp -403741318
+12-30 12:27:10.783  6059  6059 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 12:27:10.789  6059  6059 I AndroidRuntime: Using default boot image
+12-30 12:27:10.789  6059  6059 I AndroidRuntime: Leaving lock profiling enabled
+12-30 12:27:10.827   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -403507983 is not increasing. Prev timestamp -403507983
+12-30 12:27:10.827   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -403507983 is not increasing. Prev timestamp -403507983
+12-30 12:27:10.867  5436  5537 E native  : E0000 00:00:1798633630.867559    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 137354477158 ns.
+12-30 12:27:10.932   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -403407984 is not increasing. Prev timestamp -403407984
+12-30 12:27:10.932   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -403407984 is not increasing. Prev timestamp -403407984
+12-30 12:27:10.937  5436  5537 E native  : E0000 00:00:1798633630.937569    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:10.937  5436  5537 E native  : E0000 00:00:1798633630.937651    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:10.996  6059  6059 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 12:27:11.063  6059  6059 D AndroidRuntime: Shutting down VM
+12-30 12:27:11.168   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -403141315 is not increasing. Prev timestamp -403141315
+12-30 12:27:11.168   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -403141315 is not increasing. Prev timestamp -403141315
+12-30 12:27:11.241  5436  5572 I native  : I0000 00:00:1798633631.241735    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 758
+12-30 12:27:11.312   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -403041320 is not increasing. Prev timestamp -403041320
+12-30 12:27:11.312   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -403041320 is not increasing. Prev timestamp -403041320
+12-30 12:27:11.438   417   470 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402907986 is not increasing. Prev timestamp -402907986
+12-30 12:27:11.443   417   470 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402907986 is not increasing. Prev timestamp -402907986
+12-30 12:27:11.452  5436  5537 E native  : E0000 00:00:1798633631.452454    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:11.452  5436  5537 E native  : E0000 00:00:1798633631.452499    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:11.561  5436  5537 I native  : I0000 00:00:1798633631.561149    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 6662
+12-30 12:27:11.625  5436  5537 I native  : I0000 00:00:1798633631.625741    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 6657
+12-30 12:27:11.627   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402707992 is not increasing. Prev timestamp -402707992
+12-30 12:27:11.627   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402707992 is not increasing. Prev timestamp -402707992
+12-30 12:27:11.662   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402707992 is not increasing. Prev timestamp -402707992
+12-30 12:27:11.684   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402707992 is not increasing. Prev timestamp -402707992
+12-30 12:27:11.847   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402474662 is not increasing. Prev timestamp -402474662
+12-30 12:27:11.847   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402474662 is not increasing. Prev timestamp -402474662
+12-30 12:27:11.870  5436  5537 E native  : E0000 00:00:1798633631.870429    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 138354477158 ns.
+12-30 12:27:11.949  5436  5537 E native  : E0000 00:00:1798633631.949288    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:11.949  5436  5537 E native  : E0000 00:00:1798633631.949341    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:12.020   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402372870 is not increasing. Prev timestamp -402372870
+12-30 12:27:12.020   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402372870 is not increasing. Prev timestamp -402372870
+12-30 12:27:12.037   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402372870 is not increasing. Prev timestamp -402372870
+12-30 12:27:12.040   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402372870 is not increasing. Prev timestamp -402372870
+12-30 12:27:12.158   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -402174663 is not increasing. Prev timestamp -402174663
+12-30 12:27:12.158   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -402174663 is not increasing. Prev timestamp -402174663
+12-30 12:27:12.243  5436  5572 I native  : I0000 00:00:1798633632.243577    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 768
+12-30 12:27:12.448   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401907999 is not increasing. Prev timestamp -401907999
+12-30 12:27:12.448  5436  5537 E native  : E0000 00:00:1798633632.448908    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:12.448  5436  5537 E native  : E0000 00:00:1798633632.448953    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:12.449   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401907999 is not increasing. Prev timestamp -401907999
+12-30 12:27:12.483   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401839812 is not increasing. Prev timestamp -401839812
+12-30 12:27:12.491   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401839812 is not increasing. Prev timestamp -401839812
+12-30 12:27:12.569  5436  5537 I native  : I0000 00:00:1798633632.569560    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 6766
+12-30 12:27:12.621   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401740434 is not increasing. Prev timestamp -401740434
+12-30 12:27:12.646  5436  5537 I native  : I0000 00:00:1798633632.646844    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 6758
+12-30 12:27:12.647   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401740434 is not increasing. Prev timestamp -401740434
+12-30 12:27:12.706   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401674228 is not increasing. Prev timestamp -401674228
+12-30 12:27:12.735   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401674228 is not increasing. Prev timestamp -401674228
+12-30 12:27:12.848   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401474671 is not increasing. Prev timestamp -401474671
+12-30 12:27:12.850   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401474671 is not increasing. Prev timestamp -401474671
+12-30 12:27:12.878  5436  5537 E native  : E0000 00:00:1798633632.878415    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 139364477158 ns.
+12-30 12:27:12.951  5436  5537 E native  : E0000 00:00:1798633632.951896    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:12.951  5436  5537 E native  : E0000 00:00:1798633632.951962    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:12.969   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401374666 is not increasing. Prev timestamp -401374666
+12-30 12:27:12.969   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401374666 is not increasing. Prev timestamp -401374666
+12-30 12:27:13.152   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401241336 is not increasing. Prev timestamp -401241336
+12-30 12:27:13.152   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401241336 is not increasing. Prev timestamp -401241336
+12-30 12:27:13.299  5436  5572 I native  : I0000 00:00:1798633633.299149    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 781
+12-30 12:27:13.328   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -401008012 is not increasing. Prev timestamp -401008012
+12-30 12:27:13.328   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -401008012 is not increasing. Prev timestamp -401008012
+12-30 12:27:13.440  5436  5537 E native  : E0000 00:00:1798633633.440502    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:13.440  5436  5537 E native  : E0000 00:00:1798633633.440577    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:13.471   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -400904846 is not increasing. Prev timestamp -400904846
+12-30 12:27:13.477   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -400904846 is not increasing. Prev timestamp -400904846
+12-30 12:27:13.520   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -400904846 is not increasing. Prev timestamp -400904846
+12-30 12:27:13.520   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -400904846 is not increasing. Prev timestamp -400904846
+12-30 12:27:13.570  5436  5537 I native  : I0000 00:00:1798633633.570051    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 6866
+12-30 12:27:13.607   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -400741348 is not increasing. Prev timestamp -400741348
+12-30 12:27:13.607   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -400741348 is not increasing. Prev timestamp -400741348
+12-30 12:27:13.656  5436  5537 I native  : I0000 00:00:1798633633.656600    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 6861
+12-30 12:27:13.889  5436  5537 E native  : E0000 00:00:1798633633.889083    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 140374477158 ns.
+12-30 12:27:13.937  5436  5537 E native  : E0000 00:00:1798633633.937521    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:13.937  5436  5537 E native  : E0000 00:00:1798633633.937575    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:13.983   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -400407847 is not increasing. Prev timestamp -400407847
+12-30 12:27:13.984   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -400407847 is not increasing. Prev timestamp -400407847
+12-30 12:27:14.172   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -400174682 is not increasing. Prev timestamp -400174682
+12-30 12:27:14.173   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -400174682 is not increasing. Prev timestamp -400174682
+12-30 12:27:14.192   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -400174682 is not increasing. Prev timestamp -400174682
+12-30 12:27:14.192   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -400174682 is not increasing. Prev timestamp -400174682
+12-30 12:27:14.356  5436  5572 I native  : I0000 00:00:1798633634.356267    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 791
+12-30 12:27:14.362   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399974686 is not increasing. Prev timestamp -399974686
+12-30 12:27:14.366   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399974686 is not increasing. Prev timestamp -399974686
+12-30 12:27:14.437  5436  5537 E native  : E0000 00:00:1798633634.437782    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:14.437  5436  5537 E native  : E0000 00:00:1798633634.437834    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:14.569   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399874688 is not increasing. Prev timestamp -399874688
+12-30 12:27:14.579  5436  5537 I native  : I0000 00:00:1798633634.579531    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 6967
+12-30 12:27:14.579   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399874688 is not increasing. Prev timestamp -399874688
+12-30 12:27:14.661  5436  5537 I native  : I0000 00:00:1798633634.661690    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 6961
+12-30 12:27:14.831   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399508019 is not increasing. Prev timestamp -399508019
+12-30 12:27:14.831   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399508019 is not increasing. Prev timestamp -399508019
+12-30 12:27:14.881   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399508019 is not increasing. Prev timestamp -399508019
+12-30 12:27:14.883   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399508019 is not increasing. Prev timestamp -399508019
+12-30 12:27:14.893  5436  5537 E native  : E0000 00:00:1798633634.893683    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 141374477158 ns.
+12-30 12:27:14.924   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399408027 is not increasing. Prev timestamp -399408027
+12-30 12:27:14.924   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399408027 is not increasing. Prev timestamp -399408027
+12-30 12:27:14.938  5436  5537 E native  : E0000 00:00:1798633634.938282    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:14.938  5436  5537 E native  : E0000 00:00:1798633634.938336    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:14.972  5436  5537 I native  : I0000 00:00:1798633634.972363    5537 standard_event_provider.cc:67] ALooper_pollOnce finished with result: -3
+12-30 12:27:14.983  5436  5537 I native  : I0000 00:00:1798633634.983466    5537 standard_event_provider.cc:61] ALooper_pollOnce starting with timeout: 5
+12-30 12:27:15.039  5436  5537 I native  : I0000 00:00:1798633635.039614    5537 standard_event_provider.cc:123] Read 2 events for ordinal 0
+12-30 12:27:15.039  5436  5537 I native  : I0000 00:00:1798633635.039677    5537 android_sensors.cc:380] OnRawSensorEvent: type=4, handle=1, ordinal=0
+12-30 12:27:15.039  5436  5537 E native  : E0000 00:00:1798633635.039695    5537 android_data_source.cc:734] [Live DS] Callback list for SENSOR_TYPE_GYROSCOPE_UNCALIBRATED at ordinal 0 not found.
+12-30 12:27:15.097   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399306851 is not increasing. Prev timestamp -399306851
+12-30 12:27:15.097   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399306851 is not increasing. Prev timestamp -399306851
+12-30 12:27:15.301   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399041349 is not increasing. Prev timestamp -399041349
+12-30 12:27:15.301   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399041349 is not increasing. Prev timestamp -399041349
+12-30 12:27:15.332   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -399005946 is not increasing. Prev timestamp -399005946
+12-30 12:27:15.332   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -399005946 is not increasing. Prev timestamp -399005946
+12-30 12:27:15.442  5436  5537 E native  : E0000 00:00:1798633635.442111    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:15.442  5436  5537 E native  : E0000 00:00:1798633635.442165    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:15.489  5436  5572 I native  : I0000 00:00:1798633635.489563    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 805
+12-30 12:27:15.496   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398908035 is not increasing. Prev timestamp -398908035
+12-30 12:27:15.497   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398908035 is not increasing. Prev timestamp -398908035
+12-30 12:27:15.505   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398908035 is not increasing. Prev timestamp -398908035
+12-30 12:27:15.505   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398908035 is not increasing. Prev timestamp -398908035
+12-30 12:27:15.580  5436  5537 I native  : I0000 00:00:1798633635.580272    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7067
+12-30 12:27:15.666  5436  5537 I native  : I0000 00:00:1798633635.666621    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7062
+12-30 12:27:15.814   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398472865 is not increasing. Prev timestamp -398472865
+12-30 12:27:15.814   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398472865 is not increasing. Prev timestamp -398472865
+12-30 12:27:15.869   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398472865 is not increasing. Prev timestamp -398472865
+12-30 12:27:15.869   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398472865 is not increasing. Prev timestamp -398472865
+12-30 12:27:15.898  5436  5537 E native  : E0000 00:00:1798633635.898690    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 142374477158 ns.
+12-30 12:27:15.939   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398407873 is not increasing. Prev timestamp -398407873
+12-30 12:27:15.939  5436  5537 E native  : E0000 00:00:1798633635.939496    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:15.939  5436  5537 E native  : E0000 00:00:1798633635.939536    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:15.950   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398407873 is not increasing. Prev timestamp -398407873
+12-30 12:27:15.962   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398407873 is not increasing. Prev timestamp -398407873
+12-30 12:27:15.962   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398407873 is not increasing. Prev timestamp -398407873
+12-30 12:27:16.043   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398274685 is not increasing. Prev timestamp -398274685
+12-30 12:27:16.043   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398274685 is not increasing. Prev timestamp -398274685
+12-30 12:27:16.073   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398274685 is not increasing. Prev timestamp -398274685
+12-30 12:27:16.073   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398274685 is not increasing. Prev timestamp -398274685
+12-30 12:27:16.134   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398274685 is not increasing. Prev timestamp -398274685
+12-30 12:27:16.139   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398274685 is not increasing. Prev timestamp -398274685
+12-30 12:27:16.252   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398141367 is not increasing. Prev timestamp -398141367
+12-30 12:27:16.252   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398141367 is not increasing. Prev timestamp -398141367
+12-30 12:27:16.334   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -398074710 is not increasing. Prev timestamp -398074710
+12-30 12:27:16.337   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -398074710 is not increasing. Prev timestamp -398074710
+12-30 12:27:16.439  5436  5537 E native  : E0000 00:00:1798633636.439639    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:16.439  5436  5537 E native  : E0000 00:00:1798633636.439718    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:16.470   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397841365 is not increasing. Prev timestamp -397841365
+12-30 12:27:16.502   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397841365 is not increasing. Prev timestamp -397841365
+12-30 12:27:16.544   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397774710 is not increasing. Prev timestamp -397774710
+12-30 12:27:16.545  5436  5572 I native  : I0000 00:00:1798633636.545358    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 817
+12-30 12:27:16.546   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397774710 is not increasing. Prev timestamp -397774710
+12-30 12:27:16.589  5436  5537 I native  : I0000 00:00:1798633636.589663    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7167
+12-30 12:27:16.665   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397641377 is not increasing. Prev timestamp -397641377
+12-30 12:27:16.666   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397641377 is not increasing. Prev timestamp -397641377
+12-30 12:27:16.666  5436  5537 I native  : I0000 00:00:1798633636.666925    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7162
+12-30 12:27:16.713   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397641377 is not increasing. Prev timestamp -397641377
+12-30 12:27:16.727   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397641377 is not increasing. Prev timestamp -397641377
+12-30 12:27:16.900   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397441370 is not increasing. Prev timestamp -397441370
+12-30 12:27:16.900  5436  5537 E native  : E0000 00:00:1798633636.900553    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 143384477158 ns.
+12-30 12:27:16.900   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397441370 is not increasing. Prev timestamp -397441370
+12-30 12:27:16.925   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397441370 is not increasing. Prev timestamp -397441370
+12-30 12:27:16.928   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397441370 is not increasing. Prev timestamp -397441370
+12-30 12:27:16.938  5436  5537 E native  : E0000 00:00:1798633636.938511    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:16.938  5436  5537 E native  : E0000 00:00:1798633636.938560    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:17.061   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397307806 is not increasing. Prev timestamp -397307806
+12-30 12:27:17.061   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397307806 is not increasing. Prev timestamp -397307806
+12-30 12:27:17.087   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397307806 is not increasing. Prev timestamp -397307806
+12-30 12:27:17.087   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397307806 is not increasing. Prev timestamp -397307806
+12-30 12:27:17.093  6079  6079 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 12:27:17.099  6079  6079 I AndroidRuntime: Using default boot image
+12-30 12:27:17.099  6079  6079 I AndroidRuntime: Leaving lock profiling enabled
+12-30 12:27:17.206   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -397139493 is not increasing. Prev timestamp -397139493
+12-30 12:27:17.227   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -397139493 is not increasing. Prev timestamp -397139493
+12-30 12:27:17.405  6079  6079 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 12:27:17.437  5436  5537 E native  : E0000 00:00:1798633637.437625    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:17.437  5436  5537 E native  : E0000 00:00:1798633637.437672    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:17.476   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396907602 is not increasing. Prev timestamp -396907602
+12-30 12:27:17.477   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396907602 is not increasing. Prev timestamp -396907602
+12-30 12:27:17.523   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396907602 is not increasing. Prev timestamp -396907602
+12-30 12:27:17.523   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396907602 is not increasing. Prev timestamp -396907602
+12-30 12:27:17.549   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396907602 is not increasing. Prev timestamp -396907602
+12-30 12:27:17.549   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396907602 is not increasing. Prev timestamp -396907602
+12-30 12:27:17.616  5436  5537 I native  : I0000 00:00:1798633637.616094    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7268
+12-30 12:27:17.667  5436  5537 I native  : I0000 00:00:1798633637.667601    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7259
+12-30 12:27:17.669  5436  5572 I native  : I0000 00:00:1798633637.669673    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 827
+12-30 12:27:17.685   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396674722 is not increasing. Prev timestamp -396674722
+12-30 12:27:17.685   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396674722 is not increasing. Prev timestamp -396674722
+12-30 12:27:17.755   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396674722 is not increasing. Prev timestamp -396674722
+12-30 12:27:17.758   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396674722 is not increasing. Prev timestamp -396674722
+12-30 12:27:17.834  5436  5520 W native  : W0000 00:00:1798633637.834126    5520 feature_matcher_and_filter_utils.cc:359] INVALID_ARGUMENT: IMU data is insufficient: IMU starts too late. IMU (gyro) samples do not cover 75 percent of [ 74084513680 ; 74174545097 ] in nanoseconds.
+12-30 12:27:17.834  5436  5520 W native  : === Source Location Trace: ===
+12-30 12:27:17.834  5436  5520 W native  : third_party/redwood/perception/imu_processing/imu_integrator/imu_integrator_utils.cc:140
+12-30 12:27:17.834  5436  5520 W native  :  Use identity R.
+12-30 12:27:17.835  5436  5518 E native  : E0000 00:00:1798633637.835961    5518 critical_event_logging.cc:312]                    [CELog Instant] [FEATURE_DSP_FEATURES_TRACKS_INSUFFICIENT] [1798633637_835954] Feature tracks are less than threshold (11/20).
+12-30 12:27:17.836  5436  5520 W native  : W0000 00:00:1798633637.836745    5520 critical_event_logging.cc:312]                    [CELog Instant] [FEATURE_DSP_RANSAC_INLIER_INSUFFICIENT] [1798633637_836742] Feature RANSAC inlier is less than threshold (11/20).
+12-30 12:27:17.838  5436  5513 I native  : I0000 00:00:1798633637.838372    5513 vio_estimator.cc:1464] [VioEstimator] [PauseResume] HandleInitializationStage with feature tracks at timestamp: 74174545097 ns.
+12-30 12:27:17.838  5436  5513 E native  : E0000 00:00:1798633637.838407    5513 critical_event_logging.cc:312]                    [CELog Instant] [VIO_OUTPUT_NOT_TRACKING] [1798633637_838403] VIO Tracking state is not tracking.
+12-30 12:27:17.838  5436  5521 I native  : I0000 00:00:1798633637.838570    5521 data_manager.cc:1319] [M] VisualInertialState is kNotTracking. Wait.
+12-30 12:27:17.954  5436  5537 E native  : E0000 00:00:1798633637.954313    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 144374477158 ns.
+12-30 12:27:17.954  5436  5537 E native  : E0000 00:00:1798633637.954628    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:17.954  5436  5537 E native  : E0000 00:00:1798633637.954645    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:18.182   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396174728 is not increasing. Prev timestamp -396174728
+12-30 12:27:18.182   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396174728 is not increasing. Prev timestamp -396174728
+12-30 12:27:18.275   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396074730 is not increasing. Prev timestamp -396074730
+12-30 12:27:18.276   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396074730 is not increasing. Prev timestamp -396074730
+12-30 12:27:18.346   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -396074730 is not increasing. Prev timestamp -396074730
+12-30 12:27:18.346   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -396074730 is not increasing. Prev timestamp -396074730
+12-30 12:27:18.396  6079  6079 D AndroidRuntime: Shutting down VM
+12-30 12:27:18.473  5436  5537 E native  : E0000 00:00:1798633638.473647    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:18.473  5436  5537 E native  : E0000 00:00:1798633638.473709    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:18.598   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -395708069 is not increasing. Prev timestamp -395708069
+12-30 12:27:18.599   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -395708069 is not increasing. Prev timestamp -395708069
+12-30 12:27:18.620  5436  5537 I native  : I0000 00:00:1798633638.620520    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7371
+12-30 12:27:18.623   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -395708069 is not increasing. Prev timestamp -395708069
+12-30 12:27:18.623   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -395708069 is not increasing. Prev timestamp -395708069
+12-30 12:27:18.677  5436  5537 I native  : I0000 00:00:1798633638.677590    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7361
+12-30 12:27:18.742  5436  5572 I native  : I0000 00:00:1798633638.742643    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 840
+12-30 12:27:18.876   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -395474738 is not increasing. Prev timestamp -395474738
+12-30 12:27:18.897   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -395474738 is not increasing. Prev timestamp -395474738
+12-30 12:27:18.960  5436  5537 E native  : E0000 00:00:1798633638.960736    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 145424477158 ns.
+12-30 12:27:18.960  5436  5537 E native  : E0000 00:00:1798633638.960799    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:18.960  5436  5537 E native  : E0000 00:00:1798633638.960815    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:18.997   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -395408057 is not increasing. Prev timestamp -395408057
+12-30 12:27:18.997   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -395408057 is not increasing. Prev timestamp -395408057
+12-30 12:27:19.088   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -395274739 is not increasing. Prev timestamp -395274739
+12-30 12:27:19.088   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -395274739 is not increasing. Prev timestamp -395274739
+12-30 12:27:19.152   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -395274739 is not increasing. Prev timestamp -395274739
+12-30 12:27:19.152   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -395274739 is not increasing. Prev timestamp -395274739
+12-30 12:27:19.437  5436  5537 E native  : E0000 00:00:1798633639.437557    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:19.437  5436  5537 E native  : E0000 00:00:1798633639.437624    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:19.521   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394841405 is not increasing. Prev timestamp -394841405
+12-30 12:27:19.523   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394841405 is not increasing. Prev timestamp -394841405
+12-30 12:27:19.680  5436  5537 I native  : I0000 00:00:1798633639.680591    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7458
+12-30 12:27:19.680  5436  5537 I native  : I0000 00:00:1798633639.680811    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7472
+12-30 12:27:19.787   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394541410 is not increasing. Prev timestamp -394541410
+12-30 12:27:19.788   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394541410 is not increasing. Prev timestamp -394541410
+12-30 12:27:19.806  5436  5572 I native  : I0000 00:00:1798633639.806905    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 855
+12-30 12:27:19.839   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394474739 is not increasing. Prev timestamp -394474739
+12-30 12:27:19.839   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394474739 is not increasing. Prev timestamp -394474739
+12-30 12:27:19.909   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394474739 is not increasing. Prev timestamp -394474739
+12-30 12:27:19.911   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394474739 is not increasing. Prev timestamp -394474739
+12-30 12:27:19.940  5436  5537 E native  : E0000 00:00:1798633639.940335    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:19.940  5436  5537 E native  : E0000 00:00:1798633639.940406    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:19.979  5436  5537 I native  : I0000 00:00:1798633639.979874    5537 standard_event_provider.cc:67] ALooper_pollOnce finished with result: 3
+12-30 12:27:19.979  5436  5537 E native  : E0000 00:00:1798633639.979974    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 146444477158 ns.
+12-30 12:27:19.992  5436  5537 I native  : I0000 00:00:1798633639.991998    5537 standard_event_provider.cc:61] ALooper_pollOnce starting with timeout: 5
+12-30 12:27:20.027   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394340870 is not increasing. Prev timestamp -394340870
+12-30 12:27:20.027   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394340870 is not increasing. Prev timestamp -394340870
+12-30 12:27:20.046  5436  5537 I native  : I0000 00:00:1798633640.046676    5537 standard_event_provider.cc:123] Read 1 events for ordinal 0
+12-30 12:27:20.046  5436  5537 I native  : I0000 00:00:1798633640.046722    5537 android_sensors.cc:380] OnRawSensorEvent: type=4, handle=1, ordinal=0
+12-30 12:27:20.046  5436  5537 E native  : E0000 00:00:1798633640.046735    5537 android_data_source.cc:734] [Live DS] Callback list for SENSOR_TYPE_GYROSCOPE_UNCALIBRATED at ordinal 0 not found.
+12-30 12:27:20.195   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394141415 is not increasing. Prev timestamp -394141415
+12-30 12:27:20.195   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394141415 is not increasing. Prev timestamp -394141415
+12-30 12:27:20.263   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394074750 is not increasing. Prev timestamp -394074750
+12-30 12:27:20.264   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394074750 is not increasing. Prev timestamp -394074750
+12-30 12:27:20.361   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -394005798 is not increasing. Prev timestamp -394005798
+12-30 12:27:20.361   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -394005798 is not increasing. Prev timestamp -394005798
+12-30 12:27:20.440  5436  5537 E native  : E0000 00:00:1798633640.440764    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:20.440  5436  5537 E native  : E0000 00:00:1798633640.440812    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:20.502   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.502   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.549   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.549   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.563   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.563   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.588   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.588   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393841417 is not increasing. Prev timestamp -393841417
+12-30 12:27:20.701  5436  5537 I native  : I0000 00:00:1798633640.701438    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7564
+12-30 12:27:20.701  5436  5537 I native  : I0000 00:00:1798633640.701742    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7578
+12-30 12:27:20.744   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393569871 is not increasing. Prev timestamp -393569871
+12-30 12:27:20.744   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393569871 is not increasing. Prev timestamp -393569871
+12-30 12:27:20.917  5436  5572 I native  : I0000 00:00:1798633640.917354    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 865
+12-30 12:27:20.935   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393408087 is not increasing. Prev timestamp -393408087
+12-30 12:27:20.936   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393408087 is not increasing. Prev timestamp -393408087
+12-30 12:27:20.937  5436  5537 E native  : E0000 00:00:1798633640.937530    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:20.937  5436  5537 E native  : E0000 00:00:1798633640.937565    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:20.960   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393408087 is not increasing. Prev timestamp -393408087
+12-30 12:27:20.964   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393408087 is not increasing. Prev timestamp -393408087
+12-30 12:27:21.006  5436  5537 E native  : E0000 00:00:1798633641.006091    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 147474477158 ns.
+12-30 12:27:21.098   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393274752 is not increasing. Prev timestamp -393274752
+12-30 12:27:21.098   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393274752 is not increasing. Prev timestamp -393274752
+12-30 12:27:21.129   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393274752 is not increasing. Prev timestamp -393274752
+12-30 12:27:21.129   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393274752 is not increasing. Prev timestamp -393274752
+12-30 12:27:21.287   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393074747 is not increasing. Prev timestamp -393074747
+12-30 12:27:21.292   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393074747 is not increasing. Prev timestamp -393074747
+12-30 12:27:21.301   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -393074747 is not increasing. Prev timestamp -393074747
+12-30 12:27:21.302   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -393074747 is not increasing. Prev timestamp -393074747
+12-30 12:27:21.444  5436  5537 E native  : E0000 00:00:1798633641.444006    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:21.444  5436  5537 E native  : E0000 00:00:1798633641.444109    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:21.517   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392874759 is not increasing. Prev timestamp -392874759
+12-30 12:27:21.527   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392874759 is not increasing. Prev timestamp -392874759
+12-30 12:27:21.643   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392708088 is not increasing. Prev timestamp -392708088
+12-30 12:27:21.643   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392708088 is not increasing. Prev timestamp -392708088
+12-30 12:27:21.706  5436  5537 I native  : I0000 00:00:1798633641.706680    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7666
+12-30 12:27:21.721  5436  5537 I native  : I0000 00:00:1798633641.721352    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7680
+12-30 12:27:21.790   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392574755 is not increasing. Prev timestamp -392574755
+12-30 12:27:21.790   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392574755 is not increasing. Prev timestamp -392574755
+12-30 12:27:21.926  5436  5572 I native  : I0000 00:00:1798633641.926267    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 874
+12-30 12:27:21.940  5436  5537 E native  : E0000 00:00:1798633641.939980    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:21.940  5436  5537 E native  : E0000 00:00:1798633641.940065    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:21.964   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392374754 is not increasing. Prev timestamp -392374754
+12-30 12:27:21.964   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392374754 is not increasing. Prev timestamp -392374754
+12-30 12:27:21.986   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392308085 is not increasing. Prev timestamp -392308085
+12-30 12:27:21.988   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392308085 is not increasing. Prev timestamp -392308085
+12-30 12:27:22.007  5436  5537 E native  : E0000 00:00:1798633642.007519    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 148494477158 ns.
+12-30 12:27:22.122   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392174768 is not increasing. Prev timestamp -392174768
+12-30 12:27:22.123   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392174768 is not increasing. Prev timestamp -392174768
+12-30 12:27:22.242   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -392108104 is not increasing. Prev timestamp -392108104
+12-30 12:27:22.243   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -392108104 is not increasing. Prev timestamp -392108104
+12-30 12:27:22.437  5436  5537 E native  : E0000 00:00:1798633642.437530    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:22.437  5436  5537 E native  : E0000 00:00:1798633642.437571    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:22.455   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391941436 is not increasing. Prev timestamp -391941436
+12-30 12:27:22.456   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391941436 is not increasing. Prev timestamp -391941436
+12-30 12:27:22.491   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391941436 is not increasing. Prev timestamp -391941436
+12-30 12:27:22.491   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391941436 is not increasing. Prev timestamp -391941436
+12-30 12:27:22.707  5436  5537 I native  : I0000 00:00:1798633642.707397    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7766
+12-30 12:27:22.728  5436  5537 I native  : I0000 00:00:1798633642.728007    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7782
+12-30 12:27:22.730   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391608108 is not increasing. Prev timestamp -391608108
+12-30 12:27:22.730   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391608108 is not increasing. Prev timestamp -391608108
+12-30 12:27:22.868   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391508103 is not increasing. Prev timestamp -391508103
+12-30 12:27:22.868   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391508103 is not increasing. Prev timestamp -391508103
+12-30 12:27:22.939  5436  5537 E native  : E0000 00:00:1798633642.939483    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:22.939  5436  5537 E native  : E0000 00:00:1798633642.939557    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:22.993  5436  5572 I native  : I0000 00:00:1798633642.993533    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 886
+12-30 12:27:23.007  5436  5537 E native  : E0000 00:00:1798633643.007560    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 149494477158 ns.
+12-30 12:27:23.081   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391208090 is not increasing. Prev timestamp -391208090
+12-30 12:27:23.083   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391208090 is not increasing. Prev timestamp -391208090
+12-30 12:27:23.116   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391208090 is not increasing. Prev timestamp -391208090
+12-30 12:27:23.116   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391208090 is not increasing. Prev timestamp -391208090
+12-30 12:27:23.261   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391108112 is not increasing. Prev timestamp -391108112
+12-30 12:27:23.268   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391108112 is not increasing. Prev timestamp -391108112
+12-30 12:27:23.315   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -391108112 is not increasing. Prev timestamp -391108112
+12-30 12:27:23.320   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -391108112 is not increasing. Prev timestamp -391108112
+12-30 12:27:23.440  5436  5537 E native  : E0000 00:00:1798633643.440201    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:23.440  5436  5537 E native  : E0000 00:00:1798633643.440256    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:23.466   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -390841446 is not increasing. Prev timestamp -390841446
+12-30 12:27:23.466   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -390841446 is not increasing. Prev timestamp -390841446
+12-30 12:27:23.707  5436  5537 I native  : I0000 00:00:1798633643.707889    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7866
+12-30 12:27:23.728  5436  5537 I native  : I0000 00:00:1798633643.728309    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7882
+12-30 12:27:23.822   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -390541450 is not increasing. Prev timestamp -390541450
+12-30 12:27:23.822   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -390541450 is not increasing. Prev timestamp -390541450
+12-30 12:27:23.871   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -390508119 is not increasing. Prev timestamp -390508119
+12-30 12:27:23.871   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -390508119 is not increasing. Prev timestamp -390508119
+12-30 12:27:23.937  5436  5537 E native  : E0000 00:00:1798633643.937565    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:23.937  5436  5537 E native  : E0000 00:00:1798633643.937617    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:24.011  5436  5537 E native  : E0000 00:00:1798633644.011760    5537 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 150454477158 ns.
+12-30 12:27:24.012   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -390373172 is not increasing. Prev timestamp -390373172
+12-30 12:27:24.012   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -390373172 is not increasing. Prev timestamp -390373172
+12-30 12:27:24.111  5436  5572 I native  : I0000 00:00:1798633644.111220    5572 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 900
+12-30 12:27:24.286   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -390041458 is not increasing. Prev timestamp -390041458
+12-30 12:27:24.287   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -390041458 is not increasing. Prev timestamp -390041458
+12-30 12:27:24.446  5436  5537 E native  : E0000 00:00:1798633644.446747    5537 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:24.446  5436  5537 E native  : E0000 00:00:1798633644.446804    5537 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:24.451   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -389938861 is not increasing. Prev timestamp -389938861
+12-30 12:27:24.457   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -389938861 is not increasing. Prev timestamp -389938861
+12-30 12:27:24.458   417   469 E Camera3-Stream: returnBuffer: Stream 1: timestamp -389938861 is not increasing. Prev timestamp -389938861
+12-30 12:27:24.461   417   469 E Camera3-Stream: returnBuffer: Stream 0: timestamp -389938861 is not increasing. Prev timestamp -389938861
+12-30 12:27:24.584   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -389774793 is not increasing. Prev timestamp -389774793
+12-30 12:27:24.584   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -389774793 is not increasing. Prev timestamp -389774793
+12-30 12:27:24.676   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -389708123 is not increasing. Prev timestamp -389708123
+12-30 12:27:24.678   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -389708123 is not increasing. Prev timestamp -389708123
+12-30 12:27:24.716  5436  5537 I native  : I0000 00:00:1798633644.716623    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7967
+12-30 12:27:24.737  5436  5537 I native  : I0000 00:00:1798633644.737404    5537 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7981
+12-30 12:27:24.740   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -389608125 is not increasing. Prev timestamp -389608125
+12-30 12:27:24.752   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -389608125 is not increasing. Prev timestamp -389608125
+12-30 12:27:24.791   417  5699 E Camera3-Stream: returnBuffer: Stream 1: timestamp -389539871 is not increasing. Prev timestamp -389539871
+12-30 12:27:24.792   417  5699 E Camera3-Stream: returnBuffer: Stream 0: timestamp -389539871 is not increasing. Prev timestamp -389539871
