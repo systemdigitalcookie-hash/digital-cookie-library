@@ -100,7 +100,7 @@ object RvModel {
         }
 
         // Main floor in planks, then the raised bed deck with the trunk under it
-        box(BACK_IN, 0.70f, -1.08f, CAB, FLOOR - 0.02f, 1.08f, 0x8d8078, 0.01f, Slot.FLOOR)
+        box(BED_DECK_FRONT, 0.70f, -1.08f, CAB, FLOOR - 0.02f, 1.08f, 0x8d8078, 0.01f, Slot.FLOOR)
         for (i in 0 until 7) {
             val z = -1.08f + i * 2.16f / 7
             box(BED_DECK_FRONT, FLOOR - 0.04f, z + 0.006f, CAB, FLOOR, z + 2.16f / 7 - 0.006f, if (i % 2 == 0) 0xffffff else 0xf0ece8, 0.012f, Slot.FLOOR)
@@ -143,8 +143,6 @@ object RvModel {
 
         cab()
     }
-
-    private const val BACK_IN = BACK + 0.08f
 
     private fun MeshBuilder.wheel(x: Float, s: Float) {
         rod(V3(x, 0.40f, 0.80f * s), V3(x, 0.40f, (HALF + 0.01f) * s), 0.50f, 0x2c2f40, sides = 24)

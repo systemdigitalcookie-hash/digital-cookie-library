@@ -24,8 +24,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Everything on top of the picture: the hint, the buttons and the tray. */
-class UiLayer(private val activity: Activity, private val screen: ArScreen, private val picture: View, private val menu: Menu) {
-    interface Menu {
+class UiLayer(private val activity: Activity, private val screen: ArScreen, private val picture: View, private val camera: CameraSwitch) {
+    interface CameraSwitch {
         val withCamera: Boolean
         fun switchCamera()
     }
@@ -54,9 +54,9 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
     private val tabs = LinearLayout(activity).apply { gravity = Gravity.CENTER }
     private val cards = LinearLayout(activity).apply { setPadding(dp(8), dp(4), dp(8), dp(8)) }
     private val cardScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false; isFillViewport = true; addView(cards) }
-    private val putBack = text(17f).apply { gravity = Gravity.CENTER; text = "Drop here to put it away"; background = tray(0xFFFFD9D2.toInt()) }
+    private val putBack = text(17f).apply { gravity = Gravity.CENTER; text = "Drop here to put it away"; background = sheet(0xFFFFD9D2.toInt()) }
     private val tray = FrameLayout(activity).apply {
-        background = tray(PAPER)
+        background = sheet(PAPER)
         isClickable = true
         addView(LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -75,25 +75,25 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
         addView(tray, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 
+    private val above = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        addView(LinearLayout(activity).apply {
+            addView(size)
+            addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
+            addView(undo)
+            addView(more, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        addView(hint, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(12) })
+    }
+
     val root = FrameLayout(activity).apply {
         addView(picture)
-        val top = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(12), dp(10), dp(12), 0)
-            addView(LinearLayout(activity).apply {
-                addView(size)
-                addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
-                addView(undo)
-                addView(more, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
-            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-            addView(hint, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(12) })
-        }
-        addView(top, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
+        addView(above, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
         addView(bottom, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         setOnApplyWindowInsetsListener { _, insets ->
             val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            top.setPadding(dp(12) + safe.left, dp(10) + safe.top, dp(12) + safe.right, 0)
+            above.setPadding(dp(12) + safe.left, dp(10) + safe.top, dp(12) + safe.right, 0)
             tray.setPadding(safe.left, 0, safe.right, safe.bottom)
             insets
         }
@@ -244,9 +244,9 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
 
     private fun openMenu(at: View) {
         PopupMenu(activity, at).apply {
-            fun item(label: String, action: () -> Unit) = getMenu().add(label).setOnMenuItemClickListener { action(); true }
-            if (menu.withCamera && scene.stage == Stage.PLAYING) item("Park somewhere else") { screen.parkAgain() }
-            item(if (menu.withCamera) "Play without the camera" else "Park it in my room") { menu.switchCamera() }
+            fun item(label: String, action: () -> Unit) = menu.add(label).setOnMenuItemClickListener { action(); true }
+            if (camera.withCamera && scene.stage == Stage.PLAYING) item("Park somewhere else") { screen.parkAgain() }
+            item(if (camera.withCamera) "Play without the camera" else "Park it in my room") { camera.switchCamera() }
             item("How to play", ::help)
             item("Start over") {
                 AlertDialog.Builder(activity).setMessage("Take everything out of the RV? Undo brings it back.")
@@ -289,7 +289,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
 
     private fun pill(colour: Int, radius: Int = 24) = GradientDrawable().apply { setColor(colour); cornerRadius = dp(radius).toFloat(); setStroke(dp(2), INK) }
 
-    private fun tray(colour: Int) = GradientDrawable().apply {
+    private fun sheet(colour: Int) = GradientDrawable().apply {
         val r = dp(22).toFloat()
         setColor(colour); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f); setStroke(dp(2), INK)
     }

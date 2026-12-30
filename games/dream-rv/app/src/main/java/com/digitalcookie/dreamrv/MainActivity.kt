@@ -13,7 +13,7 @@ import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
 
-class MainActivity : Activity(), UiLayer.Menu {
+class MainActivity : Activity(), UiLayer.CameraSwitch {
     private lateinit var glView: GLSurfaceView
     private lateinit var screen: ArScreen
     private lateinit var ui: UiLayer
