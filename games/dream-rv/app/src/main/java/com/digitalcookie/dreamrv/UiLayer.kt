@@ -181,7 +181,7 @@ class UiLayer(private val activity: Activity, private val screen: ArScreen, priv
         background = pill(0xFFFFEFD6.toInt(), 14)
         contentDescription = "Add ${item.name}"
         addView(ImageView(activity).apply { setImageBitmap(pictures[item.id]) }, LinearLayout.LayoutParams(dp(68), dp(68)))
-        addView(text(12f).apply { text = item.name; maxLines = 1 })
+        addView(text(12f).apply { text = item.name; maxLines = 1; gravity = Gravity.CENTER })
         setOnClickListener { screen.run { game, _ -> game.add(item) } }
         dragOut(this, item)
     }

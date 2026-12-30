@@ -65,8 +65,11 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
         if (picked?.let(rv::find) == null) picked = null
     }
 
+    /** Takes back the last change to what is in the RV or its paint. Doors stay as they are, unless the deck is needed. */
     fun undo() {
-        rv = undo.removeLastOrNull() ?: return
+        val old = undo.removeLastOrNull() ?: return
+        val deck = if (old.things.any { it.zone == Zone.DECK }) setOf(Part.SIDE) else emptySet()
+        rv = old.copy(open = rv.open + deck)
         picked = null
     }
 
@@ -113,7 +116,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
             hint = "Clear the deck first, then fold it up"
             return
         }
-        change(rv.copy(open = if (part in rv.open) rv.open - part else rv.open + part))
+        rv = rv.copy(open = if (part in rv.open) rv.open - part else rv.open + part)
     }
 
     fun turnPicked() {
@@ -176,7 +179,7 @@ class Game(saved: Rv = Rv(), var stand: Stand = Stand()) {
     /** Puts a new item in the first free place. */
     fun add(item: Item) {
         val spot = rv.roomFor(item)
-        if (spot == null) { hint = "No room left for that"; return }
+        if (spot == null) { hint = "No room left. Move or remove something first"; return }
         if (item.shelf != Shelf.OUTSIDE) openUp()
         change(rv.with(spot))
         pops[spot.key] = 0f

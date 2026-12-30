@@ -151,9 +151,9 @@ class ArScreen(
 
     private fun drawOnBackdrop(game: Game): Stage {
         backdrop.drawPlain()
-        // Far enough back that the RV and a little ground fit on a narrow screen.
+        // Far enough back that the open RV fits, whichever way the screen is the smaller.
         val aspect = width / height.toFloat()
-        val far = 0.30f / (0.364f * minOf(aspect, 1f))
+        val far = maxOf(0.30f / aspect, 0.42f) / 0.364f
         val middle = V3(0f, 0.08f, 0f)
         val eye = middle + V3(0f, sin(rad(tilt)), cos(rad(tilt))) * far
         val view = View3(Mat.lookAt(eye, middle), Mat.perspective(40f, aspect, 0.02f, 60f), game.stand.matrix(), width, height)

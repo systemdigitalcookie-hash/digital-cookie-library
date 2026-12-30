@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.util.Log
@@ -26,7 +27,9 @@ class MainActivity : Activity(), UiLayer.CameraSwitch {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.setDecorFitsSystemWindows(false)
+        // The picture runs under the system bars. Android 15 does this by itself and calls these three outdated.
+        @Suppress("DEPRECATION")
+        window.apply { setDecorFitsSystemWindows(false); statusBarColor = Color.TRANSPARENT; navigationBarColor = Color.TRANSPARENT }
         // The camera gives 30 pictures a second, so more than 60 frames would only heat the phone.
         window.attributes = window.attributes.apply { preferredRefreshRate = 60f }
         withCamera = !intent.getBooleanExtra("no_camera", false)

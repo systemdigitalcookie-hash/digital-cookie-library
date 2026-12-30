@@ -129,8 +129,10 @@ class Toon {
                 glUniform1i(at(fill, "uShadow"), 0)
                 glUniform1f(at(fill, "uShadowed"), if (shadows) 1f else 0f)
             }
+            if (program == ink) { glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(0.4f, 2f) }
             things.forEach { draw(program, it) }
         }
+        glDisable(GL_POLYGON_OFFSET_FILL)
         glCullFace(GL_BACK)
         glDisable(GL_CULL_FACE)
         glBindVertexArray(0)

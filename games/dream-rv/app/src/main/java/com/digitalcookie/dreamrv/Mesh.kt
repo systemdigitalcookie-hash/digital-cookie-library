@@ -28,25 +28,31 @@ class Mesh(val vertices: FloatArray, val indices: IntArray) {
         low = V3(lo[0], lo[1], lo[2]); high = V3(hi[0], hi[1], hi[2])
     }
 
-    /** Distance along [ray] to the nearest triangle, or null. */
+    /** Distance along [ray] to the nearest triangle, or null. Plain numbers only, because a tap checks every triangle in reach. */
     fun hit(ray: Ray): Float? {
         if (boxHit(ray, low, high) == null) return null
+        val (ox, oy, oz) = ray.from
+        val (dx, dy, dz) = ray.dir
         var best = Float.MAX_VALUE
         for (i in indices.indices step 3) {
-            val a = corner(i); val e1 = corner(i + 1) - a; val e2 = corner(i + 2) - a
-            val p = ray.dir.cross(e2); val det = e1.dot(p)
+            val a = indices[i] * FLOATS; val b = indices[i + 1] * FLOATS; val c = indices[i + 2] * FLOATS
+            val ax = vertices[a]; val ay = vertices[a + 1]; val az = vertices[a + 2]
+            val ux = vertices[b] - ax; val uy = vertices[b + 1] - ay; val uz = vertices[b + 2] - az
+            val vx = vertices[c] - ax; val vy = vertices[c + 1] - ay; val vz = vertices[c + 2] - az
+            val px = dy * vz - dz * vy; val py = dz * vx - dx * vz; val pz = dx * vy - dy * vx
+            val det = ux * px + uy * py + uz * pz
             if (abs(det) < 1e-12f) continue
-            val s = ray.from - a; val u = s.dot(p) / det
+            val sx = ox - ax; val sy = oy - ay; val sz = oz - az
+            val u = (sx * px + sy * py + sz * pz) / det
             if (u < 0 || u > 1) continue
-            val q = s.cross(e1); val v = ray.dir.dot(q) / det
+            val qx = sy * uz - sz * uy; val qy = sz * ux - sx * uz; val qz = sx * uy - sy * ux
+            val v = (dx * qx + dy * qy + dz * qz) / det
             if (v < 0 || u + v > 1) continue
-            val t = e2.dot(q) / det
+            val t = (vx * qx + vy * qy + vz * qz) / det
             if (t > 0 && t < best) best = t
         }
         return best.takeIf { it < Float.MAX_VALUE }
     }
-
-    private fun corner(i: Int) = (indices[i] * FLOATS).let { V3(vertices[it], vertices[it + 1], vertices[it + 2]) }
 
     companion object { const val FLOATS = 13 }
 }

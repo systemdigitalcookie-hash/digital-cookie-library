@@ -58,7 +58,7 @@ object RvModel {
     private fun MeshBuilder.sideWall(x0: Float, x1: Float, y0: Float, y1: Float, s: Float) {
         val out = HALF * s; val inn = (HALF - 0.07f) * s
         box(x0, y0, inn, x1, y1, out, WHITE, 0.025f, Slot.TOP)
-        bands(y0, y1) { b0, b1, slot, r -> ink(0.45f) { box(x0, b0, out - 0.03f * s, x1, b1, out + 0.018f * s, WHITE, r, slot) } }
+        bands(y0, y1) { b0, b1, slot, r -> ink(0.8f) { box(x0, b0, out - 0.03f * s, x1, b1, out + 0.018f * s, WHITE, r, slot) } }
         if (y1 > FLOOR + 0.1f) ink(0f) { box(x0, maxOf(y0, FLOOR), inn - 0.012f * s, x1, y1, inn + 0.02f * s, WHITE, 0.008f, Slot.WALL) }
     }
 
@@ -162,7 +162,7 @@ object RvModel {
             box(1.29f, 1.66f, 0.40f * s, 1.42f, 1.86f, 0.73f * s, 0xe9b27a, 0.05f)
             // Pillars round the cab doors
             box(CAB, 0.72f, (HALF - 0.08f) * s, 1.32f, 2.04f, HALF * s, WHITE, 0.02f, Slot.TOP)
-            bands(0.74f, 2.04f) { b0, b1, slot, r -> ink(0.45f) { box(CAB, b0, (HALF - 0.03f) * s, 1.32f, b1, (HALF + 0.018f) * s, WHITE, r, slot) } }
+            bands(0.74f, 2.04f) { b0, b1, slot, r -> ink(0.8f) { box(CAB, b0, (HALF - 0.03f) * s, 1.32f, b1, (HALF + 0.018f) * s, WHITE, r, slot) } }
             rod(V3(2.42f, 1.32f, 1.06f * s), V3(2.17f, 2.04f, 1.06f * s), 0.05f, WHITE, slot = Slot.TOP)
             // The small fixed window ahead of the door
             slab(listOf(2.07f to 1.38f, 2.38f to 1.38f, 2.15f to 2.0f, 2.07f to 2.0f), 1.05f * s, 1.09f * s, DARK)
@@ -256,7 +256,7 @@ object RvModel {
         val h = 2.62f - DECK + 0.08f; val x0 = SIDE_BACK + 0.012f; val x1 = SIDE_FRONT - 0.012f
         box(x0, 0f, -0.06f, x1, h - 0.012f, 0f, WHITE, 0.025f, Slot.TOP)
         at(0f, -(DECK - 0.08f), 0f) {
-            bands(DECK - 0.07f, 2.6f) { b0, b1, slot, r -> ink(0.45f) { box(x0, b0, -0.03f, x1, b1, 0.018f, WHITE, r, slot) } }
+            bands(DECK - 0.07f, 2.6f) { b0, b1, slot, r -> ink(0.8f) { box(x0, b0, -0.03f, x1, b1, 0.018f, WHITE, r, slot) } }
             // A sunset over hills painted on the outside
             val cx = (x0 + x1) / 2
             rod(V3(cx + 0.18f, 2.06f, -0.01f), V3(cx + 0.18f, 2.06f, 0.012f), 0.27f, WHITE, sides = 28, slot = Slot.STRIPE)
@@ -276,7 +276,7 @@ object RvModel {
         at(-0.98f, 0f, -HALF + 0.02f) {
             val x0 = 0.98f - w; val x1 = 0.97f
             box(x0, 0.80f, HALF - 0.05f, x1, 2.47f, HALF + 0.012f, WHITE, 0.035f, Slot.TOP)
-            bands(0.82f, 2.4f) { b0, b1, slot, r -> ink(0.45f) { box(x0 + 0.015f, b0, HALF - 0.02f, x1 - 0.015f, b1, HALF + 0.03f, WHITE, r, slot) } }
+            bands(0.82f, 2.4f) { b0, b1, slot, r -> ink(0.8f) { box(x0 + 0.015f, b0, HALF - 0.02f, x1 - 0.015f, b1, HALF + 0.03f, WHITE, r, slot) } }
             box(x0 + 0.12f, 1.80f, HALF - 0.07f, x1 - 0.12f, 2.32f, HALF + 0.04f, DARK, 0.06f)
             box(x0 + 0.17f, 1.85f, HALF - 0.08f, x1 - 0.17f, 2.27f, HALF + 0.05f, GLASS, 0.03f)
             box(x0 + 0.06f, 1.22f, HALF, x0 + 0.11f, 1.44f, HALF + 0.075f, METAL, 0.02f)
@@ -287,7 +287,7 @@ object RvModel {
         at(-2.06f, 0f, (-HALF + 0.02f) * s) {
             val out = HALF * s
             box(1.33f, 0.86f, out - 0.07f * s, 2.05f, 1.50f, out, WHITE, 0.03f, Slot.TOP)
-            bands(0.88f, 1.48f) { b0, b1, slot, r -> ink(0.45f) { box(1.34f, b0, out - 0.03f * s, 2.04f, b1, out + 0.018f * s, WHITE, r, slot) } }
+            bands(0.88f, 1.48f) { b0, b1, slot, r -> ink(0.8f) { box(1.34f, b0, out - 0.03f * s, 2.04f, b1, out + 0.018f * s, WHITE, r, slot) } }
             box(1.33f, 1.46f, out - 0.05f * s, 2.05f, 1.98f, out - 0.01f * s, DARK, 0.04f)
             box(1.39f, 1.51f, out - 0.06f * s, 1.99f, 1.93f, out, GLASS, 0.03f)
             ink(0f) { slab(listOf(1.5f to 1.53f, 1.58f to 1.53f, 1.76f to 1.91f, 1.68f to 1.91f), out - 0.001f, out + 0.004f * s, SHINE) }

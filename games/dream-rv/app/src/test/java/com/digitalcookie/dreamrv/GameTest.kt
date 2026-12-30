@@ -83,8 +83,10 @@ class GameTest {
         val roof = finger(V3(-1f, 2.9f, 0f))
         game.tap(listOf(roof))
         assertTrue(Part.ROOF in game.rv.open)
-        game.undo()
-        assertFalse(Part.ROOF in game.rv.open)
+        game.step(1f)
+        game.tap(listOf(finger(V3(-1f, 4f, -1.4f))))
+        assertFalse("tapping the raised roof closes it", Part.ROOF in game.rv.open)
+        game.step(1f)
         game.tap(listOf(finger(V3(-0.6f, 1.2f, 1.16f), V3(-0.6f, 2f, 9f))))
         assertTrue(Part.SIDE in game.rv.open)
         game.step(1f)
@@ -110,6 +112,18 @@ class GameTest {
         assertTrue(game.rv.things.isEmpty())
         game.undo()
         assertEquals(before, game.rv)
+    }
+
+    @Test fun `undo leaves the doors alone, but brings the deck back for what stood on it`() {
+        val game = Game()
+        game.toggle(Part.SIDE)
+        game.dragIn("campchair", V3(-0.6f, 0.82f, 2.2f))
+        game.tap(listOf(finger(V3(-0.6f, 1.2f, 2.2f))))
+        game.removePicked()
+        game.toggle(Part.SIDE); game.toggle(Part.TRUNK)
+        game.undo()
+        assertEquals(1, game.rv.things.size)
+        assertEquals(setOf(Part.SIDE, Part.TRUNK), game.rv.open)
     }
 
     @Test fun `every item can be added by a tap and turned`() {

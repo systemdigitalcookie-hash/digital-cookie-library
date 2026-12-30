@@ -74,5 +74,7 @@ fun main() {
     shot(toon, home, "trunk", -72f, 9f, 9f)
     home.toggle(Part.AWNING); home.toggle(Part.DOOR); home.toggle(Part.CAB_NEAR); home.toggle(Part.ROOF); home.step(1f)
     shot(toon, home, "patio", 30f, 20f, 12f)
+    val open = Game().apply { toggle(Part.ROOF); toggle(Part.SIDE); step(1f) }
+    shot(toon, open, "lines", 25f, 32f, 9f, w = 1812, h = 1400)
     tray(toon)
 }
