@@ -15,6 +15,8 @@ import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
+import com.google.ar.core.exceptions.ImageInsufficientQualityException
+import com.google.ar.core.exceptions.NotYetAvailableException
 import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import javax.microedition.khronos.egl.EGLConfig
@@ -34,11 +36,16 @@ private const val STUCK_MS = 10_000L
 class CatRenderer(
     private val context: Context,
     private val store: CatStore,
+    private val markers: Markers,
     private val onGuide: (Guide) -> Unit,
 ) : GLSurfaceView.Renderer {
     @Volatile var session: Session? = null
     @Volatile var selectedKind = CAT_KINDS.first()
     val taps = ConcurrentLinkedQueue<Pair<Float, Float>>()
+    @Volatile var capturing = false // the player is lining up a new marker
+    @Volatile var captureAim: FloatArray? = null // set when they press Capture
+    private var notice = ""
+    private var noticeUntil = 0L
 
     private val cats = store.load()
     private var marker: Anchor? = null
@@ -74,6 +81,51 @@ class CatRenderer(
     fun clear() {
         cats.clear()
         store.save(cats)
+    }
+
+    /** Goes back to the built-in wreath and printed marker. */
+    fun resetMarker() {
+        markers.reset()
+        useNewMarkers()
+    }
+
+    private fun useNewMarkers() {
+        val session = session ?: return
+        val config = session.config
+        config.augmentedImageDatabase = markers.database(session)
+        session.configure(config)
+        forgetMarker()
+        markerName = ""
+        markerImage = ""
+    }
+
+    private fun takeMarker(session: Session, frame: Frame, aim: FloatArray) {
+        try {
+            val captured = capture(frame, aim)
+            when {
+                captured == null -> tell("I can't tell how far it is yet. Move side to side, then Capture again")
+                captured.width !in 0.05f..2f -> tell("Stand between 20 cm and 1 m away, then Capture again")
+                else -> {
+                    markers.saveCustom(session, captured.picture, captured.width)
+                    cats.removeAll { it.marker == "custom" } // they belonged to the old photo
+                    store.save(cats)
+                    capturing = false
+                    useNewMarkers()
+                    tell("New marker saved, about ${(captured.width * 100).toInt()} cm wide")
+                }
+            }
+        } catch (e: NotYetAvailableException) {
+            captureAim = aim // try the next frame
+            return
+        } catch (e: ImageInsufficientQualityException) {
+            tell("Too plain to recognise. Pick something with more detail")
+        }
+        captureAim = null
+    }
+
+    private fun tell(text: String) {
+        notice = text
+        noticeUntil = SystemClock.uptimeMillis() + 4000
     }
 
     /** Call after the session is paused: its anchors are not reliable afterwards. */
@@ -140,6 +192,17 @@ class CatRenderer(
                 show(problem, Stage.SEARCHING)
                 return
             }
+            if (capturing) {
+                taps.clear()
+                // Take the request first, so a press is handled only once.
+                captureAim?.let { captureAim = null; takeMarker(session, frame, it) }
+                if (capturing) {
+                    val help = "Fill the frame with your new marker, then press Capture"
+                    show(if (SystemClock.uptimeMillis() < noticeUntil) notice else help, Stage.CAPTURE)
+                }
+                // Skip the rest: this frame may still report the old marker.
+                return
+            }
             updateMarker(session, frame)
             handleTaps(frame)
 
@@ -174,6 +237,7 @@ class CatRenderer(
     private fun updateMarker(session: Session, frame: Frame) {
         for (image in frame.getUpdatedTrackables(AugmentedImage::class.java)) {
             if (image.trackingState != TrackingState.TRACKING) continue
+            if ((image.name == "custom") != markers.isCustom) continue // left over from before a switch
             // A first rough position is enough to start. Later corrections need a clear view.
             val clear = image.trackingMethod == AugmentedImage.TrackingMethod.FULL_TRACKING
             if (!clear && marker != null) continue
@@ -211,7 +275,8 @@ class CatRenderer(
             if (origin.trackingState != TrackingState.TRACKING) continue
             val hit = frame.hitTest(x, y).firstOrNull {
                 val plane = it.trackable as? Plane
-                plane != null && plane.isPoseInPolygon(it.hitPose)
+                plane != null && plane.type == Plane.Type.HORIZONTAL_UPWARD_FACING &&
+                    plane.isPoseInPolygon(it.hitPose)
             }
             if (hit == null) {
                 missedTapUntil = SystemClock.uptimeMillis() + 2500
@@ -299,7 +364,7 @@ class CatRenderer(
                 Stage.SEARCHING, moved,
             )
             moved < 100 -> show(
-                "Put the wreath or printed marker in the frame, then move left and right",
+                "Put your marker in the frame, then move left and right",
                 Stage.SEARCHING, moved,
             )
             else -> show("Good movement. Now hold the marker in the frame", Stage.SEARCHING, moved)
@@ -307,7 +372,8 @@ class CatRenderer(
     }
 
     private fun show(text: String, stage: Stage, moved: Int = 0) {
-        val guide = Guide(text, stage, moved)
+        val saved = stage != Stage.CAPTURE && SystemClock.uptimeMillis() < noticeUntil
+        val guide = Guide(if (saved) notice else text, stage, moved)
         if (guide != lastGuide) {
             lastGuide = guide
             onGuide(guide)

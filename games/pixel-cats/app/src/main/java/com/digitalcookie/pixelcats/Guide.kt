@@ -1,7 +1,7 @@
 package com.digitalcookie.pixelcats
 
 /** How close the app is to finding the marker. */
-enum class Stage { SEARCHING, SEEN, FOUND }
+enum class Stage { SEARCHING, SEEN, FOUND, CAPTURE }
 
 /**
  * What to tell the player. [moved] is how far the phone has moved sideways while searching,

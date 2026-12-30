@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.util.Size
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.view.Gravity
@@ -23,12 +24,9 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.google.ar.core.ArCoreApk
-import com.google.ar.core.AugmentedImageDatabase
+import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
 import com.google.ar.core.Session
-
-// Outer width of the real wreath in metres. An estimate: measure it and change this.
-private const val WREATH_WIDTH = 0.30f
 
 class MainActivity : Activity() {
     private lateinit var glView: GLSurfaceView
@@ -37,6 +35,9 @@ class MainActivity : Activity() {
     private lateinit var aimFrame: View
     private lateinit var movement: ProgressBar
     private var stage = Stage.SEARCHING
+    private lateinit var markers: Markers
+    private lateinit var markerButton: Button
+    private lateinit var captureBar: LinearLayout
     private var session: Session? = null
     private var installRequested = false
     private var permissionRequested = false
@@ -46,7 +47,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        renderer = CatRenderer(this, CatStore(this)) { guide -> runOnUiThread { showGuide(guide) } }
+        markers = Markers(this)
+        renderer = CatRenderer(this, CatStore(this), markers) { guide -> runOnUiThread { showGuide(guide) } }
         glView = GLSurfaceView(this).apply {
             preserveEGLContextOnPause = true
             setEGLContextClientVersion(2)
@@ -81,11 +83,26 @@ class MainActivity : Activity() {
             addView(status, LinearLayout.LayoutParams(-1, -2))
             addView(movement, LinearLayout.LayoutParams(-1, -2))
         }
+        markerButton = textButton("Marker") { chooseMarker() }.apply { setBackgroundColor(0xAA000000.toInt()) }
+        captureBar = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            setBackgroundColor(0xAA000000.toInt())
+            visibility = View.GONE
+            addView(textButton("Cancel") { setCapturing(false) })
+            addView(textButton("Capture") { captureNow() })
+        }
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.END
+            addView(markerButton, LinearLayout.LayoutParams(-2, -2))
+            addView(captureBar, LinearLayout.LayoutParams(-1, -2))
+            addView(toolbar, LinearLayout.LayoutParams(-1, -2))
+        }
         val overlay = FrameLayout(this).apply {
             fitsSystemWindows = true
             addView(aimFrame, FrameLayout.LayoutParams(frameSize, frameSize, Gravity.CENTER))
             addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-            addView(toolbar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+            addView(bottom, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         }
         setContentView(
             FrameLayout(this).apply {
@@ -100,14 +117,17 @@ class MainActivity : Activity() {
     private fun showGuide(guide: Guide) {
         status.text = guide.text
         movement.progress = guide.moved
+        // The renderer leaves capture mode by itself once a photo is saved.
+        if (guide.stage != Stage.CAPTURE && !renderer.capturing) showCaptureControls(false)
         val found = guide.stage == Stage.FOUND
-        movement.visibility = if (found) View.GONE else View.VISIBLE
+        movement.visibility = if (found || guide.stage == Stage.CAPTURE) View.GONE else View.VISIBLE
         if (found && stage == Stage.FOUND) return
 
         val color = when (guide.stage) {
             Stage.SEARCHING -> Color.WHITE
             Stage.SEEN -> Color.YELLOW
             Stage.FOUND -> Color.GREEN
+            Stage.CAPTURE -> Color.CYAN
         }
         aimFrame.background = GradientDrawable().apply {
             setStroke((4 * resources.displayMetrics.density).toInt(), color)
@@ -158,6 +178,37 @@ class MainActivity : Activity() {
         )
     }
 
+    private fun chooseMarker() {
+        val options = mutableListOf("Take a photo of a new marker")
+        if (markers.isCustom) options.add("Go back to the wreath and printed marker")
+        AlertDialog.Builder(this)
+            .setTitle(if (markers.isCustom) "Marker: your photo" else "Marker: wreath or printed")
+            .setItems(options.toTypedArray()) { _, choice ->
+                if (choice == 0) setCapturing(true) else glView.queueEvent { renderer.resetMarker() }
+            }
+            .show()
+    }
+
+    private fun setCapturing(on: Boolean) {
+        renderer.captureAim = null
+        renderer.capturing = on
+        showCaptureControls(on)
+    }
+
+    private fun showCaptureControls(on: Boolean) {
+        captureBar.visibility = if (on) View.VISIBLE else View.GONE
+        markerButton.visibility = if (on) View.GONE else View.VISIBLE
+    }
+
+    private fun captureNow() {
+        // Where the frame sits on the camera view.
+        val frame = IntArray(2).also { aimFrame.getLocationInWindow(it) }
+        val view = IntArray(2).also { glView.getLocationInWindow(it) }
+        renderer.captureAim = floatArrayOf(
+            (frame[0] - view[0]).toFloat(), (frame[1] - view[1]).toFloat(), aimFrame.width.toFloat(),
+        )
+    }
+
     private fun textButton(label: String, action: () -> Unit) =
         Button(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = label
@@ -197,15 +248,15 @@ class MainActivity : Activity() {
             return null
         }
         val created = Session(this)
-        val database = AugmentedImageDatabase(created)
-        fun picture(name: String) = assets.open(name).use { BitmapFactory.decodeStream(it) }
-        database.addImage("wreath", picture("wreath.jpg"), WREATH_WIDTH * 1.08f)
-        database.addImage("wreath_dim", picture("wreath_dim.jpg"), WREATH_WIDTH * 0.87f)
-        database.addImage("printed", picture("marker.png"), 0.15f) // print it 15 cm wide
+        // A sharper camera image gives a better marker photo.
+        created.getSupportedCameraConfigs(CameraConfigFilter(created))
+            .filter { it.imageSize.width <= 1920 }
+            .maxByOrNull { Size(it.imageSize.width, it.imageSize.height).run { width * height } }
+            ?.let { created.cameraConfig = it }
         created.configure(
             Config(created).apply {
-                augmentedImageDatabase = database
-                planeFindingMode = Config.PlaneFindingMode.HORIZONTAL
+                augmentedImageDatabase = markers.database(created)
+                planeFindingMode = Config.PlaneFindingMode.HORIZONTAL_AND_VERTICAL // walls help measure a marker
                 focusMode = Config.FocusMode.AUTO
                 updateMode = Config.UpdateMode.LATEST_CAMERA_IMAGE
             },

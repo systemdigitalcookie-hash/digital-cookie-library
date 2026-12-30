@@ -11,6 +11,10 @@ An Android AR prototype: place 3D pixel cats that walk around, anchored to a mar
 
 Cat positions are saved on the phone, measured from the marker. Moving the printout moves the cats with it.
 
+## Your own marker
+
+Tap **Marker**, then **Take a photo of a new marker**. Fill the frame with a flat, detailed object and press **Capture**. The app measures its size from the camera. Your photo stays on the phone and replaces the built-in markers until you switch back.
+
 ## Build
 
 Needs JDK 17 or newer, Gradle 8.14 and the Android SDK (platform 35).
