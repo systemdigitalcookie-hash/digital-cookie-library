@@ -296,6 +296,23 @@ class SteadyTest {
         assertTrue("$off", off < 2f)
     }
 
+    @Test fun `a map that turns takes the RV with it`() {
+        // The map turns three degrees about a point two metres away, for the camera and the anchor alike.
+        val shift = Mat.mul(Mat.move(2f, 0f, 1f), Mat.rotY(3f), Mat.move(-2f, 0f, -1f))
+        val steady = Steady()
+        for (i in 0 until 90) {
+            val moved = i >= 45
+            val real = view(camera(i / 30f))
+            val view = if (moved) Mat.mul(real, Mat.inverse(shift)) else real
+            val anchor = if (moved) Spot(Mat.point(shift, V3(0f, 0f, 0f)), 3f) else Spot(V3(0f, 0f, 0f), 0f)
+            val shown = steady.follow(anchor, null, view, 1 / 30f)
+            // Seen by the eye, a corner of the RV must be where it would be had nothing shifted.
+            val corner = V3(0.2f, 0f, 0.1f)
+            val off = (Mat.point(Mat.mul(view, shown.matrix()), corner) - Mat.point(real, corner)).length()
+            assertTrue("picture $i: $off", off < 0.001f)
+        }
+    }
+
     @Test fun `a wrong first height is corrected slowly`() {
         val steady = Steady()
         var y = 0f
