@@ -1,0 +1,400 @@
+12-30 12:27:28.709  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:28.709  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.711  3775  3806 W native  : W0000 00:00:1798633648.711077    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.711  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:28.711  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.716  3775  3806 W native  : W0000 00:00:1798633648.716529    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.716  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:28.716  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.802  3775  4009 W native  : W0000 00:00:1798633648.802317    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.802  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:28.802  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.815  3775  4036 E native  : E0000 00:00:1798633648.815066    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:28.815  3775  4036 E native  : E0000 00:00:1798633648.815238    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:28.816  3775  3806 W native  : W0000 00:00:1798633648.816750    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.816  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:28.816  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.820  3775  3806 W native  : W0000 00:00:1798633648.820953    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.820  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:28.820  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.957  3775  4009 W native  : W0000 00:00:1798633648.957019    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.957  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:28.957  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.971  3775  3806 W native  : W0000 00:00:1798633648.971018    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.971  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:28.971  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:28.998  3775  3806 W native  : W0000 00:00:1798633648.998170    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:28.998  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:28.998  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.089  3775  3806 W native  : W0000 00:00:1798633649.089295    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.089  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.089  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.113   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -218007197 is not increasing. Prev timestamp -218007197
+12-30 12:27:29.114   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -218007197 is not increasing. Prev timestamp -218007197
+12-30 12:27:29.126  3775  4007 W native  : W0000 00:00:1798633649.126499    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.126  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:29.126  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.133  3775  3806 W native  : W0000 00:00:1798633649.133331    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.133  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.133  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.198  3775  4009 W native  : W0000 00:00:1798633649.198493    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.198  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:29.198  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.234  3775  4036 I native  : I0000 00:00:1798633649.234209    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7696
+12-30 12:27:29.239  3775  4009 W native  : W0000 00:00:1798633649.239551    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.239  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:29.239  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.316  3775  4036 E native  : E0000 00:00:1798633649.316578    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:29.316  3775  4036 E native  : E0000 00:00:1798633649.316705    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:29.354  3775  4009 W native  : W0000 00:00:1798633649.354185    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.354  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:29.354  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.354  3775  3806 W native  : W0000 00:00:1798633649.354641    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.354  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.354  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.355  3775  3806 W native  : W0000 00:00:1798633649.355712    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.355  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.355  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.571  3775  3806 W native  : W0000 00:00:1798633649.571603    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.571  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.571  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.573  3775  3806 W native  : W0000 00:00:1798633649.573719    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.573  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.573  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.624  3775  4007 W native  : W0000 00:00:1798633649.573974    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.624  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:29.624  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.624  3775  4036 I native  : I0000 00:00:1798633649.588060    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7730
+12-30 12:27:29.624  3775  4036 E native  : E0000 00:00:1798633649.624539    4036 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 143834132289 ns.
+12-30 12:27:29.625  3775  4008 W native  : W0000 00:00:1798633649.625265    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.625  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:29.625  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.656  3775  4008 W native  : W0000 00:00:1798633649.656440    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.656  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:29.656  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.669  3775  3806 W native  : W0000 00:00:1798633649.669690    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.669  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.669  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.715  3775  3806 W native  : W0000 00:00:1798633649.715821    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.715  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.715  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.752  3775  4086 I native  : I0000 00:00:1798633649.752284    4086 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 607
+12-30 12:27:29.764  3775  4008 W native  : W0000 00:00:1798633649.764945    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.764  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:29.764  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.769  3775  3806 W native  : W0000 00:00:1798633649.769347    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.769  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.769  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.813   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -217406049 is not increasing. Prev timestamp -217406049
+12-30 12:27:29.815  3775  4036 E native  : E0000 00:00:1798633649.815421    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:29.818  3775  4036 E native  : E0000 00:00:1798633649.818201    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:29.818   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -217406049 is not increasing. Prev timestamp -217406049
+12-30 12:27:29.831  3775  3806 W native  : W0000 00:00:1798633649.831498    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.831  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.831  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.867  3775  4009 W native  : W0000 00:00:1798633649.867545    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.867  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:29.867  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.871  3775  3806 W native  : W0000 00:00:1798633649.871501    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.871  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.871  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.872  3775  3806 W native  : W0000 00:00:1798633649.872645    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.872  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.872  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.873  3775  4009 W native  : W0000 00:00:1798633649.873177    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.873  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:29.873  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.923  3775  3806 W native  : W0000 00:00:1798633649.923420    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.923  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.923  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:29.941  3775  3806 W native  : W0000 00:00:1798633649.941973    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:29.941  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:29.941  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.011  3775  3806 W native  : W0000 00:00:1798633650.011273    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.011  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.011  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.051  3775  3806 W native  : W0000 00:00:1798633650.051129    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.051  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.051  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.119   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -217107070 is not increasing. Prev timestamp -217107070
+12-30 12:27:30.121   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -217107070 is not increasing. Prev timestamp -217107070
+12-30 12:27:30.171  3775  4009 W native  : W0000 00:00:1798633650.171014    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.171  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:30.171  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.188  3775  4008 W native  : W0000 00:00:1798633650.188291    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.188  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:30.188  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.237  3775  4036 I native  : I0000 00:00:1798633650.237285    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7796
+12-30 12:27:30.252  3775  4008 W native  : W0000 00:00:1798633650.252390    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.252  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:30.252  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.253  3775  3806 W native  : W0000 00:00:1798633650.253020    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.253  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.253  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.257  3775  3806 W native  : W0000 00:00:1798633650.257430    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.257  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.257  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.349  3775  4036 E native  : E0000 00:00:1798633650.349093    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:30.349  3775  4036 E native  : E0000 00:00:1798633650.349180    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:30.444  3775  4008 W native  : W0000 00:00:1798633650.444268    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.444  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:30.444  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.584  3775  4009 W native  : W0000 00:00:1798633650.584404    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.584  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:30.584  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.612  3775  4036 I native  : I0000 00:00:1798633650.612583    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7827
+12-30 12:27:30.630  3775  4036 E native  : E0000 00:00:1798633650.630539    4036 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 144874132289 ns.
+12-30 12:27:30.647  3775  3806 W native  : W0000 00:00:1798633650.647448    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.647  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.647  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.648  3775  4009 W native  : W0000 00:00:1798633650.648900    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.648  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:30.648  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.740  3775  4007 W native  : W0000 00:00:1798633650.740281    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.740  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:30.740  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.746  3775  4007 W native  : W0000 00:00:1798633650.746096    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.746  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:30.746  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.770  3775  3806 W native  : W0000 00:00:1798633650.770912    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.770  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.770  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.809  3775  4086 I native  : I0000 00:00:1798633650.809030    4086 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 618
+12-30 12:27:30.809  3775  3806 W native  : W0000 00:00:1798633650.809215    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.809  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.809  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.810  3775  3806 W native  : W0000 00:00:1798633650.810433    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.810  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:30.810  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.816  3775  4036 E native  : E0000 00:00:1798633650.816620    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:30.816  3775  4036 E native  : E0000 00:00:1798633650.816766    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:30.840  3775  4007 W native  : W0000 00:00:1798633650.840451    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.840  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:30.840  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:30.893  3775  4007 W native  : W0000 00:00:1798633650.893306    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:30.893  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:30.893  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.045  3775  3806 W native  : W0000 00:00:1798633651.045292    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.045  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.045  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.047  3775  3806 W native  : W0000 00:00:1798633651.047152    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.047  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.047  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.128  3775  4009 W native  : W0000 00:00:1798633651.128959    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.128  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:31.128  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.174  3775  4009 W native  : W0000 00:00:1798633651.174784    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.174  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:31.174  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.206  3775  3806 W native  : W0000 00:00:1798633651.206898    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.206  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.206  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.210  3775  3806 W native  : W0000 00:00:1798633651.210171    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.210  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.210  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.257  3775  4036 I native  : I0000 00:00:1798633651.257342    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7897
+12-30 12:27:31.277  3775  4009 W native  : W0000 00:00:1798633651.277085    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.277  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:31.277  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.316  3775  4036 E native  : E0000 00:00:1798633651.316022    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:31.316  3775  4036 E native  : E0000 00:00:1798633651.316053    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:31.378  3775  4009 W native  : W0000 00:00:1798633651.378380    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.378  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:31.378  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.397  3775  4008 W native  : W0000 00:00:1798633651.397273    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.397  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:31.397  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.399  3775  3806 W native  : W0000 00:00:1798633651.398991    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.399  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.399  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.400  3775  3806 W native  : W0000 00:00:1798633651.400439    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.400  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.400  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.492   420   462 E Camera3-Stream: returnBuffer: Stream 1: timestamp -215740539 is not increasing. Prev timestamp -215740539
+12-30 12:27:31.492   420   462 E Camera3-Stream: returnBuffer: Stream 0: timestamp -215740539 is not increasing. Prev timestamp -215740539
+12-30 12:27:31.560   420   462 E Camera3-Stream: returnBuffer: Stream 1: timestamp -215740539 is not increasing. Prev timestamp -215740539
+12-30 12:27:31.573   420   462 E Camera3-Stream: returnBuffer: Stream 0: timestamp -215740539 is not increasing. Prev timestamp -215740539
+12-30 12:27:31.617  3775  4036 I native  : I0000 00:00:1798633651.616976    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 7934
+12-30 12:27:31.634  3775  4036 E native  : E0000 00:00:1798633651.634883    4036 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 145894132289 ns.
+12-30 12:27:31.744  3775  3806 W native  : W0000 00:00:1798633651.744737    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.744  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.744  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.746  3775  3806 W native  : W0000 00:00:1798633651.746874    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.746  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.746  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.750  3775  4008 W native  : W0000 00:00:1798633651.750270    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.750  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:31.750  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.857  3775  4036 E native  : E0000 00:00:1798633651.857563    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:31.857  3775  4036 E native  : E0000 00:00:1798633651.857634    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:31.860  3775  4086 I native  : I0000 00:00:1798633651.860656    4086 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 626
+12-30 12:27:31.861  3775  4009 W native  : W0000 00:00:1798633651.861351    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.861  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:31.861  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.863  3775  3806 W native  : W0000 00:00:1798633651.863149    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.863  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.863  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.864  3775  3806 W native  : W0000 00:00:1798633651.864317    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.864  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:31.864  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:31.908  3775  4008 W native  : W0000 00:00:1798633651.908367    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:31.908  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:31.908  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.057  3775  3806 W native  : W0000 00:00:1798633652.057201    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.057  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.057  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.058  3775  3806 W native  : W0000 00:00:1798633652.058400    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.058  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.058  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.096  3775  3806 W native  : W0000 00:00:1798633652.096031    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.096  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.096  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.097  3775  3806 W native  : W0000 00:00:1798633652.097039    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.097  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.097  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.100  3775  4007 W native  : W0000 00:00:1798633652.100881    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.100  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:32.100  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.116   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -215173891 is not increasing. Prev timestamp -215173891
+12-30 12:27:32.116   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -215173891 is not increasing. Prev timestamp -215173891
+12-30 12:27:32.271  3775  4036 I native  : I0000 00:00:1798633652.270969    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 7997
+12-30 12:27:32.316  3775  4036 E native  : E0000 00:00:1798633652.316790    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:32.316  3775  4036 E native  : E0000 00:00:1798633652.316867    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:32.332  3775  4007 W native  : W0000 00:00:1798633652.332348    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.332  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:32.332  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.337  3775  3806 W native  : W0000 00:00:1798633652.335726    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.337  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.337  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.377  3775  3806 W native  : W0000 00:00:1798633652.377408    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.377  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.377  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.423  3775  4036 I native  : I0000 00:00:1798633652.423022    4036 standard_event_provider.cc:67] ALooper_pollOnce finished with result: -3
+12-30 12:27:32.423  3775  4036 I native  : I0000 00:00:1798633652.423075    4036 standard_event_provider.cc:61] ALooper_pollOnce starting with timeout: 5
+12-30 12:27:32.459  3775  4008 W native  : W0000 00:00:1798633652.459239    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.459  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:32.459  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.466  3775  4008 W native  : W0000 00:00:1798633652.466644    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.466  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:32.466  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.467  3775  3806 W native  : W0000 00:00:1798633652.467073    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.467  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.467  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.473  3775  4009 W native  : W0000 00:00:1798633652.473532    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.473  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:32.473  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.480  3775  3806 W native  : W0000 00:00:1798633652.480945    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.480  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.480  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.521  3775  4007 W native  : W0000 00:00:1798633652.521098    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.521  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:32.521  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.522  3775  3806 W native  : W0000 00:00:1798633652.522260    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.522  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.522  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.563  3775  4036 I native  : I0000 00:00:1798633652.563559    4036 standard_event_provider.cc:123] Read 1 events for ordinal 0
+12-30 12:27:32.563  3775  4036 I native  : I0000 00:00:1798633652.563588    4036 android_sensors.cc:380] OnRawSensorEvent: type=4, handle=1, ordinal=0
+12-30 12:27:32.574  3775  3806 W native  : W0000 00:00:1798633652.574588    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.574  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.574  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.602  3775  4036 E native  : E0000 00:00:1798633652.601765    4036 android_data_source.cc:734] [Live DS] Callback list for SENSOR_TYPE_GYROSCOPE_UNCALIBRATED at ordinal 0 not found.
+12-30 12:27:32.622  3775  4036 I native  : I0000 00:00:1798633652.622613    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 8034
+12-30 12:27:32.663  3775  4036 E native  : E0000 00:00:1798633652.663730    4036 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 146894132289 ns.
+12-30 12:27:32.687  3775  3806 W native  : W0000 00:00:1798633652.687607    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.687  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.687  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.723  3775  4007 W native  : W0000 00:00:1798633652.723365    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.723  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:32.723  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.725  3775  3806 W native  : W0000 00:00:1798633652.725057    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.725  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.725  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.780  3775  4008 W native  : W0000 00:00:1798633652.780702    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.780  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:32.780  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.783  3775  3806 W native  : W0000 00:00:1798633652.783151    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.783  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.783  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.828  3775  4036 E native  : E0000 00:00:1798633652.825164    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:32.828  3775  4036 E native  : E0000 00:00:1798633652.828087    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:32.829  3775  3806 W native  : W0000 00:00:1798633652.829029    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.829  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.829  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.867  3775  4086 I native  : I0000 00:00:1798633652.867574    4086 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 636
+12-30 12:27:32.868  3775  4008 W native  : W0000 00:00:1798633652.868380    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.868  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:32.868  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.873  3775  3806 W native  : W0000 00:00:1798633652.873325    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.873  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.873  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:32.874  3775  3806 W native  : W0000 00:00:1798633652.874582    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:32.874  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:32.874  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.068  3775  3806 W native  : W0000 00:00:1798633653.068475    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.068  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.068  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.083  3775  3806 W native  : W0000 00:00:1798633653.083120    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.083  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.083  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.084  3775  4007 W native  : W0000 00:00:1798633653.084584    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.084  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:33.084  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.274  3775  4036 I native  : I0000 00:00:1798633653.274150    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_GYROSCOPE_UNCALIBRATED_0] Accumulative count: 8100
+12-30 12:27:33.314  3775  4036 E native  : E0000 00:00:1798633653.314915    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:33.314  3775  4036 E native  : E0000 00:00:1798633653.314989    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:33.371  3775  4009 W native  : W0000 00:00:1798633653.371798    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.371  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:33.371  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.511  3775  3806 W native  : W0000 00:00:1798633653.511260    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.511  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.511  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.517  3775  3806 W native  : W0000 00:00:1798633653.517393    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.517  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.517  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.560   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -213672868 is not increasing. Prev timestamp -213672868
+12-30 12:27:33.560   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -213672868 is not increasing. Prev timestamp -213672868
+12-30 12:27:33.577  3775  4007 W native  : W0000 00:00:1798633653.577775    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.577  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:33.577  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.587  3775  4007 W native  : W0000 00:00:1798633653.587369    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.587  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:33.587  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.591  3775  3806 W native  : W0000 00:00:1798633653.591315    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.591  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.591  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.600  3775  3806 W native  : W0000 00:00:1798633653.600624    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.600  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.600  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.641  3775  4036 I native  : I0000 00:00:1798633653.641707    4036 logging_helper.h:101] [Live DS] [Sensor][SENSOR_TYPE_ACCELEROMETER_0] Accumulative count: 8134
+12-30 12:27:33.664  3775  4036 E native  : E0000 00:00:1798633653.664965    4036 input_synchronizer.cc:110] IMU buffer overflow size: 2000. Last visual features at: 0 ns. Last imu at: 147924132289 ns.
+12-30 12:27:33.770  3775  4009 W native  : W0000 00:00:1798633653.770049    4009 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.770  3775  4009 W native  : === Source Location Trace: ===
+12-30 12:27:33.770  3775  4009 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.772  3775  3806 W native  : W0000 00:00:1798633653.772743    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.772  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.772  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.782  3775  3806 W native  : W0000 00:00:1798633653.782559    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.782  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.782  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.810  3775  4008 W native  : W0000 00:00:1798633653.810504    4008 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.810  3775  4008 W native  : === Source Location Trace: ===
+12-30 12:27:33.810  3775  4008 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.814  3775  3806 W native  : W0000 00:00:1798633653.814020    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.814  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.814  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:33.814  3775  4036 E native  : E0000 00:00:1798633653.814922    4036 data_synchronizer.cc:114] [DataSynchronizer] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:33.815  3775  4036 E native  : E0000 00:00:1798633653.815160    4036 data_synchronizer.cc:142] IMU buffer beyond maximum size: 500 vs 500.  Removing the first 1 element(s).
+12-30 12:27:33.815  3775  3806 W native  : W0000 00:00:1798633653.815220    3806 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:33.815  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:33.815  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:34.014   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -213207243 is not increasing. Prev timestamp -213207243
+12-30 12:27:34.014   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -213207243 is not increasing. Prev timestamp -213207243
+12-30 12:27:34.026  3775  4086 I native  : I0000 00:00:1798633654.026706    4086 logging_helper.h:101] [Live DS] [Camera][0] Accumulative count: 643
+12-30 12:27:34.032  3775  4007 W native  : W0000 00:00:1798633654.032357    4007 pose_manager.cc:395] FAILED_PRECONDITION: [PoseManager] CreatePoseNode: Failed to query IMU integrated poseNo data available.
+12-30 12:27:34.032  3775  4007 W native  : === Source Location Trace: ===
+12-30 12:27:34.032  3775  4007 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:34.052  3775  3806 W native  : W0000 00:00:1798633654.052386    3806 pose_manager.cc:293] FAILED_PRECONDITION: [PoseManager] GetRecentDevicePose: Failed to query IMU integrated poseNo data available.
+12-30 12:27:34.052  3775  3806 W native  : === Source Location Trace: ===
+12-30 12:27:34.052  3775  3806 W native  : third_party/redwood/perception/pose_manager/latest_pose_tracker.cc:335
+12-30 12:27:34.056   420   464 E Camera3-Stream: returnBuffer: Stream 1: timestamp -213207243 is not increasing. Prev timestamp -213207243
+12-30 12:27:34.056   420   464 E Camera3-Stream: returnBuffer: Stream 0: timestamp -213207243 is not increasing. Prev timestamp -213207243

@@ -1,0 +1,60 @@
+
+== Service global info: ==
+
+Number of camera devices: 1
+Number of normal camera devices: 1
+Number of public camera devices visible to API1: 1
+    Device 0 maps to "0"
+Active Camera Clients:
+[
+(Camera ID: 0, Cost: 100, PID: 3775, Score: 0, State: 2User Id: 0, Client Package Name: com.digitalcookie.dreamrv, Conflicting Client Devices: {})
+]
+Allowed user IDs: 0
+
+== Camera service events log (most recent at top): ==
+  12-30 12:26:13 : CONNECT device 0 client for package com.digitalcookie.dreamrv (PID 3775)
+  12-30 12:25:37 : USER_SWITCH previous allowed user IDs: <None>, current allowed user IDs: 0
+  12-30 12:25:17 : ADD device 0, reason: (Device added)
+
+== Camera device 0 dynamic info: ==
+  12-30 12:27:33 : Device 0 is open. Client instance dump:
+    Client priority score: 0 state: 2
+    Client PID: 3775
+    Client package: com.digitalcookie.dreamrv
+  CameraDeviceClient[0] (0x76b2c26c40e0) dump:
+    Current client UID 10175
+    State:
+      Request ID counter: 1
+      No input stream configured.
+      Current output stream/surface IDs:
+        Stream 0 Surface 0
+        Stream 1 Surface 0
+    Latest received frame:
+      Dumping camera metadata array: 59 / 59 entries, 296 / 296 bytes of extra data.
+        Version: 1, Flags: 00000000
+        android.colorCorrection.mode (00000): byte[1]
+          [FAST ]
+        android.colorCorrection.transform (00001): rational[9]
+          [(1 / 1) (0 / 1) ]
+          [(0 / 1) (0 / 1) ]
+          [(1 / 1) (0 / 1) ]
+          [(0 / 1) (0 / 1) ]
+          [(1 / 1) ]
+        android.colorCorrection.gains (00002): float[4]
+          [1.00000000 1.00000000 1.00000000 1.00000000 ]
+        android.colorCorrection.aberrationMode (00003): byte[1]
+          [FAST ]
+        android.control.aeAntibandingMode (10000): byte[1]
+          [AUTO ]
+        android.control.aeExposureCompensation (10001): int32[1]
+          [0 ]
+        android.control.aeLock (10002): byte[1]
+          [OFF ]
+        android.control.aeMode (10003): byte[1]
+          [ON ]
+        android.control.aeRegions (10004): int32[5]
+          [0 0 0 0 ]
+          [0 ]
+        android.control.aeTargetFpsRange (10005): int32[2]
+          [30 30 ]
+        android.control.aePrecaptureTrigger (10006): byte[1]
