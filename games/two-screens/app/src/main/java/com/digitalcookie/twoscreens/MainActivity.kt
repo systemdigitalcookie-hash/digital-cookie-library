@@ -1,7 +1,10 @@
 package com.digitalcookie.twoscreens
 
 import android.app.Activity
+import android.app.Presentation
+import android.content.Context
 import android.graphics.Color
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -28,8 +31,9 @@ import kotlinx.coroutines.launch
 
 /**
  * One game, two screens. The inside screen holds this player's cards and a plain report of what
- * works; the outside screen gets the other player's cards. If the phone refuses the outside
- * screen, the other player gets the top half of the inside one, turned to face them.
+ * works; the outside screen gets the other player's cards, as a window area or, where the phone
+ * doesn't offer one, as a second display. If the phone refuses both, the other player gets the
+ * top half of the inside screen, turned to face them.
  */
 @OptIn(ExperimentalWindowApi::class, FlowPreview::class)
 class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
@@ -46,7 +50,7 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
     private var checked = false
     private var triedByItself = false
     private var starting = false
-    private var session: WindowAreaSessionPresenter? = null
+    private var closeOutside: (() -> Unit)? = null
     private var outside: TableView? = null
     private var outsideVisible = false
     private var outsideTaps = 0
@@ -54,6 +58,13 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
     private var ended: String? = null
 
     private val status get() = area?.getCapability(OPERATION_PRESENT_ON_AREA)?.status
+    private val offered get() = status == Status.WINDOW_AREA_STATUS_AVAILABLE || status == Status.WINDOW_AREA_STATUS_ACTIVE
+    private val refused get() = status == null || status == Status.WINDOW_AREA_STATUS_UNSUPPORTED
+
+    /** The other way in: some phones may list the outside screen as a second display. */
+    private fun secondDisplay() =
+        if (refused) getSystemService(DisplayManager::class.java).getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
+        else null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +72,7 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
         topHalf = TableView(this, Side.OUTSIDE, ::tapped).apply { rotation = 180f }
         val dp = resources.displayMetrics.density
         report = TextView(this).apply { textSize = 15f; setTextColor(Color.WHITE); setLineSpacing(0f, 1.15f) }
-        switch = Button(this).apply { isAllCaps = false; setOnClickListener { session?.close() ?: start() } }
+        switch = Button(this).apply { isAllCaps = false; setOnClickListener { closeOutside?.invoke() ?: start() } }
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#16201D"))
@@ -93,7 +104,7 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
                     area = it
                     checked = true
                     Log.i(TAG, "outside screen: $status")
-                    if (status == Status.WINDOW_AREA_STATUS_AVAILABLE && !triedByItself) {
+                    if (!triedByItself && (offered || secondDisplay() != null)) {
                         triedByItself = true
                         start()
                     }
@@ -103,24 +114,35 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
     }
 
     override fun onDestroy() {
-        session?.close()
+        closeOutside?.invoke()
         scope.cancel()
         super.onDestroy()
     }
 
     private fun start() {
-        val token = area?.token ?: return
-        starting = true
         ended = null
-        areas.presentContentOnWindowArea(token, this, mainExecutor, this)
-        show()
+        val display = secondDisplay()
+        if (display != null) {
+            val window = Presentation(this, display)
+            opened(window.context, window::setContentView, window::dismiss)
+            window.setOnDismissListener { onSessionEnded(null) }
+            window.show()
+            onContainerVisibilityChanged(true)
+        } else {
+            starting = true
+            areas.presentContentOnWindowArea(area?.token ?: return, this, mainExecutor, this)
+            show()
+        }
     }
 
-    override fun onSessionStarted(session: WindowAreaSessionPresenter) {
-        Log.i(TAG, "outside session started")
+    override fun onSessionStarted(session: WindowAreaSessionPresenter) =
+        opened(session.context, session::setContentView, session::close)
+
+    private fun opened(context: Context, setView: (View) -> Unit, close: () -> Unit) {
+        Log.i(TAG, "outside opened")
         starting = false
-        this.session = session
-        outside = TableView(session.context, Side.OUTSIDE, ::tapped).also { session.setContentView(it) }
+        closeOutside = close
+        outside = TableView(context, Side.OUTSIDE, ::tapped).also(setView)
         show()
     }
 
@@ -131,9 +153,9 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
     }
 
     override fun onSessionEnded(t: Throwable?) {
-        Log.i(TAG, "outside session ended", t)
+        Log.i(TAG, "outside ended", t)
         starting = false
-        session = null
+        closeOutside = null
         outside = null
         outsideVisible = false
         ended = t?.let { "${it.javaClass.simpleName}: ${it.message}" } ?: "closed, no error given"
@@ -141,7 +163,7 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
     }
 
     private fun tapped(side: Side, card: Card?, tappedAt: Long) {
-        if (side == Side.OUTSIDE && session != null) outsideTaps++
+        if (side == Side.OUTSIDE && outside != null) outsideTaps++
         val next = if (game.over) Game.deal() else card?.let { game.play(side, it) } ?: game
         if (next !== game) {
             game = next
@@ -165,23 +187,24 @@ class MainActivity : Activity(), WindowAreaPresentationSessionCallback {
         inside.game = game
         topHalf.game = game
         outside?.game = game
-        topHalf.visibility = if (checked && !starting && session == null) View.VISIBLE else View.GONE
+        topHalf.visibility = if (checked && !starting && outside == null) View.VISIBLE else View.GONE
         report.text = reportText()
-        switch.visibility = if (status == Status.WINDOW_AREA_STATUS_AVAILABLE || session != null) View.VISIBLE else View.GONE
-        switch.text = if (session != null) "Turn outside screen off" else "Turn outside screen on"
+        switch.visibility = if (offered || secondDisplay() != null || outside != null) View.VISIBLE else View.GONE
+        switch.text = if (outside != null) "Turn outside screen off" else "Turn outside screen on"
     }
 
     private fun reportText() = buildString {
         appendLine("1. Outside screen: " + when {
             !checked -> "checking…"
+            secondDisplay() != null -> "available as a second display (window area: ${status ?: "none"})"
             status == null -> "REFUSED. This phone lists no outside screen for apps (no rear window area)"
             status == Status.WINDOW_AREA_STATUS_UNSUPPORTED -> "REFUSED. This phone's software doesn't offer it ($status)"
             status == Status.WINDOW_AREA_STATUS_UNAVAILABLE -> "not available right now. Open the phone flat ($status)"
             else -> "available ($status)"
         })
         appendLine("2. Turned on: " + when {
-            session != null && outsideVisible -> "YES, the other player's cards are on it"
-            session != null -> "opened, but the phone says it isn't showing"
+            outside != null && outsideVisible -> "YES, the other player's cards are on it"
+            outside != null -> "opened, but the phone says it isn't showing"
             starting -> "starting…"
             else -> "no. Two halves of this screen instead" + (ended?.let { " ($it)" } ?: "")
         })

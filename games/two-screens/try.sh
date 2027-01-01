@@ -14,6 +14,7 @@ adb shell pm list features | grep -i -E 'fold|hinge|concurrent'
 adb shell dumpsys SurfaceFlinger --display-id
 adb shell dumpsys display | grep -E 'mDisplayId|DisplayDeviceInfo\{' | cut -c1-260
 adb install "$apk"
+adb shell settings put global overlay_display_devices 1080x2316/420; sleep 3
 adb shell settings put system screen_off_timeout 1800000
 shots() { for d in $(adb shell dumpsys SurfaceFlinger --display-id | grep -oE '^Display [0-9]+' | cut -d' ' -f2); do adb exec-out screencap -p -d $d > out/$1-$d.png; done; }
 adb shell am start -W -n com.digitalcookie.twoscreens/.MainActivity
@@ -23,10 +24,10 @@ adb shell cmd display get-displays
 size() { adb shell wm size -d $1 | tail -1 | grep -oE '[0-9]+x[0-9]+'; }
 tap() { s=$(size $1); adb shell input -d $1 tap $((${s%x*}/2)) $((${s#*x}*$2/100)); sleep 1; }
 others=$(adb shell cmd display get-displays | grep -oE 'Display id [0-9]+' | grep -oE '[0-9]+$' | grep -v '^0$')
-tap 0 92; shots 2-inside-tapped
+tap 0 88; shots 2-inside-tapped
 for d in $others; do tap $d 86; done; shots 3-outside-tapped
-for d in $others; do tap $d 86; done; tap 0 92; shots 4-second-round
-adb shell input keyevent KEYCODE_BACK; sleep 1; shots 5-after-back
+for d in $others; do tap $d 86; done; tap 0 88; shots 4-second-round
+adb shell settings put global overlay_display_devices none; sleep 3; shots 5-after-back
 adb shell am start -W -n com.digitalcookie.twoscreens/.MainActivity; sleep 8; shots 6-again
 adb shell dumpsys window displays | grep -E 'Display: mDisplayId|init=|twoscreens' | head -40
 adb shell dumpsys display | grep -iE 'mDisplayId=|state ON|state OFF' | cut -c1-200 | head -20

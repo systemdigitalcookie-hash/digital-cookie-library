@@ -115,7 +115,7 @@ class TableView(
         canvas.drawRoundRect(box, r, r, fill)
         val ink = if (card.red) RED else INK
         label(canvas, card.label, box.centerX(), box.top + box.height() * 0.45f, box.height() * 0.38f, ink)
-        label(canvas, "${card.suit}", box.centerX(), box.top + box.height() * 0.82f, box.height() * 0.32f, ink)
+        label(canvas, "${card.suit}\uFE0E", box.centerX(), box.top + box.height() * 0.82f, box.height() * 0.32f, ink)
     }
 
     private fun back(canvas: Canvas, box: RectF) {
