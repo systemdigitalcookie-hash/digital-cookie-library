@@ -10,9 +10,10 @@ import com.digitalcookie.djdecks.Mixer
 import kotlin.concurrent.thread
 
 /** Plays the mixer on the phone's fast path, with as little waiting sound as the phone can keep up with. */
-class Speaker(context: Context, private val mixer: Mixer) {
-    private val burst = context.getSystemService(AudioManager::class.java)
+class Speaker(context: Context, private val mixer: Mixer, private val recorder: Recorder) {
+    val burst = context.getSystemService(AudioManager::class.java)
         .getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull()?.coerceIn(48, 1024) ?: 192
+    val rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC)
     @Volatile private var on = false
     private var worker: Thread? = null
 
@@ -30,7 +31,6 @@ class Speaker(context: Context, private val mixer: Mixer) {
 
     private fun play() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-        val rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC)
         val smallest = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT)
         val out = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
@@ -45,6 +45,7 @@ class Speaker(context: Context, private val mixer: Mixer) {
             out.play()
             while (on) {
                 mixer.render(block, burst, rate)
+                recorder.hear(block)
                 if (out.write(block, 0, block.size, AudioTrack.WRITE_BLOCKING) < 0) break
                 // Each gap in the sound means the phone needs a little more in hand.
                 if (out.underrunCount > gaps) {

@@ -1,7 +1,6 @@
 package com.digitalcookie.djdecks
 
 import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.min
 
 class Box(val x: Int, val y: Int, val w: Int, val h: Int) {
@@ -13,12 +12,22 @@ class Box(val x: Int, val y: Int, val w: Int, val h: Int) {
     operator fun contains(p: Pair<Float, Float>) = p.first >= x && p.first < right && p.second >= y && p.second < bottom
 }
 
-enum class Kind { PLATTER, PITCH, VOLUME, BASS, PLAY, CUE, SYNC, SONGS, STRIP, CROSSFADER }
+enum class Kind {
+    PLATTER, PITCH, VOLUME, BASS, CROSSFADER,
+    PLAY, CUE, SYNC, SONGS,
+    /** The whole song in small, and the song passing the needle: both can be slid. */
+    STRIP, WAVE,
+    PAD, EFFECT, LOOP, SHORTER, LONGER,
+    SLOWER, AUTO, FASTER, RECORD, REPLAY,
+}
 
 class Control(val kind: Kind, val deck: Int, val box: Box) {
-    /** Platters are round. */
-    fun hit(x: Float, y: Float): Boolean =
-        if (kind == Kind.PLATTER) hypot(x - box.cx, y - box.cy) <= box.w / 2f else (x to y) in box.grown(2)
+    /** Platters are round; the thin song strip is easier to hit than it looks. */
+    fun hit(x: Float, y: Float): Boolean = when (kind) {
+        Kind.PLATTER -> hypot(x - box.cx, y - box.cy) <= box.w / 2f
+        Kind.STRIP -> (x to y) in Box(box.x - 3, box.y - 7, box.w + 6, box.h + 11)
+        else -> (x to y) in box.grown(1)
+    }
 }
 
 /**
@@ -32,62 +41,95 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
     val info: List<Box>
     val bodies: List<Box>
     val mixer: Box
-    val controls: List<Control>
+    val controls = mutableListOf<Control>()
 
     init {
-        val mixW = (w * .25f).toInt().coerceIn(76, 104)
-        val deckW = (w - mixW) / 2
         val folded = creaseTop > 0
-        val pitchW = 20
-        val widest = deckW - pitchW - 14
-        // Two rows of big buttons where there is height for them, one row otherwise.
-        val wanted = widest + 2 * 32 + 16
-        val deskTop = if (folded) creaseBottom + 6 else h - min(wanted, h * 6 / 10)
+        val deckW = (w - (w / 5).coerceIn(78, 100)) / 2
+        val inner = deckW - 10
+        val rows = if (!folded && h > w) 2 else 1
+        // Flat: record, then pad and loop, then buttons. Half folded there is less height, so the pad goes beside the record.
+        val under = if (folded) GAP + 24 + 3 + BUTTON + 5 else GAP + PAD + GAP + rows * (BUTTON + 2) + 3
+        val room = if (folded) h - creaseBottom - 6 else h * (if (h > w) 61 else 59) / 100
+        val platter = min(if (folded) inner - 56 - GAP else inner - PITCH - GAP, room - 5 - under)
+        val deskTop = if (folded) creaseBottom + 6 else h - (5 + platter + under)
+
         show = Box(0, 0, w, if (folded) creaseTop - 6 else deskTop - 2)
         desk = Box(0, deskTop, w, h - deskTop)
-        val rows = if (desk.h >= wanted - 8) 2 else 1
-        val buttonH = min(30, desk.h / 5)
-        val platter = min(widest, desk.h - rows * (buttonH + 2) - 12)
-
         mixer = Box(deckW, deskTop, w - 2 * deckW, desk.h)
         bodies = listOf(Box(0, deskTop, deckW, desk.h), Box(w - deckW, deskTop, deckW, desk.h))
-        val waveH = (show.h / 6).coerceIn(18, 34)
+        val waveH = (show.h / 7).coerceIn(18, 34)
         waves = List(2) { Box(4, show.bottom - 4 - (2 - it) * (waveH + 2), w - 8, waveH) }
         val infoW = min((w - 104) / 2, 150)
-        info = List(2) { Box(if (it == 0) 4 else w - 4 - infoW, 6, infoW, 44) }
+        info = List(2) { Box(if (it == 0) 4 else w - 4 - infoW, 6, infoW, 46) }
 
-        controls = buildList {
-            for (d in 0..1) {
-                val body = bodies[d]
-                val outer = if (d == 0) body.x + 5 else body.right - 5 - pitchW
-                val areaX = if (d == 0) outer + pitchW else body.x
-                val areaW = deckW - pitchW - 5
-                val buttonsH = rows * (buttonH + 2)
-                val top = body.y + 5
-                val spare = desk.h - 5 - platter - buttonsH - 4
-                add(Control(Kind.PLATTER, d, Box(areaX + (areaW - platter) / 2, top + max(0, spare / 2), platter, platter)))
-                add(Control(Kind.PITCH, d, Box(outer, top + 2, pitchW, desk.h - buttonsH - 14)))
-                val kinds = listOf(Kind.PLAY, Kind.CUE, Kind.SYNC, Kind.SONGS)
-                val perRow = 4 / rows
-                val bw = (deckW - 8) / perRow
-                kinds.forEachIndexed { i, kind ->
-                    add(Control(kind, d, Box(body.x + 5 + i % perRow * bw, body.bottom - 3 - buttonsH + i / perRow * (buttonH + 2), bw - 2, buttonH)))
-                }
-                val half = mixer.w / 2
-                val x = mixer.x + d * half
-                val knob = min(half - 10, 34)
-                add(Control(Kind.BASS, d, Box(x + (half - knob) / 2, mixer.y + 16, knob, knob)))
-                val crossTop = mixer.bottom - 34
-                val faderTop = mixer.y + 16 + knob + 14
-                add(Control(Kind.VOLUME, d, Box(x + (half - 24) / 2 + if (d == 0) -4 else 4, faderTop, 24, crossTop - 6 - faderTop)))
-                add(Control(Kind.STRIP, d, Box(info[d].x + 4, info[d].y + 29, info[d].w - 8, 11)))
+        for (d in 0..1) {
+            val left = bodies[d].x + 5
+            val right = bodies[d].right - 5
+            val top = deskTop + 5
+            fun add(kind: Kind, x: Int, y: Int, w: Int, h: Int) { controls += Control(kind, d, Box(x, y, w, h)) }
+            /** The same place seen from the outer edge, so the right deck mirrors the left one. */
+            fun outer(kind: Kind, from: Int, y: Int, w: Int, h: Int) = add(kind, if (d == 0) left + from else right - from - w, y, w, h)
+
+            val next = top + platter + GAP
+            if (folded) {
+                val side = inner - platter - GAP
+                outer(Kind.PLATTER, side + GAP, top, platter, platter)
+                val pad = min(side, platter - 48)
+                outer(Kind.PAD, 0, top, side, pad)
+                outer(Kind.EFFECT, 0, top + pad + 3, side, 22)
+                outer(Kind.PITCH, 0, top + platter - 20, side, 20)
+                loopRow(d, left, next, inner, 24)
+            } else {
+                outer(Kind.PITCH, 0, top + 1, PITCH, platter - 2)
+                outer(Kind.PLATTER, PITCH + GAP + (inner - PITCH - GAP - platter) / 2, top, platter, platter)
+                outer(Kind.PAD, 0, next, PAD, PAD)
+                val column = inner - PAD - GAP
+                outer(Kind.EFFECT, PAD + GAP, next, column, PAD / 2 - 2)
+                loopRow(d, if (d == 0) left + PAD + GAP else left, next + PAD / 2 + 1, column, PAD / 2 - 1)
             }
-            add(Control(Kind.CROSSFADER, 0, Box(mixer.x + 5, mixer.bottom - 32, mixer.w - 10, 26)))
+            val buttons = listOf(Kind.PLAY, Kind.CUE, Kind.SYNC, Kind.SONGS)
+            val perRow = 4 / rows
+            val bw = (inner + 2) / perRow
+            buttons.forEachIndexed { i, kind ->
+                add(kind, left + i % perRow * bw, bodies[d].bottom - 3 - (rows - i / perRow) * (BUTTON + 2), bw - 2, BUTTON)
+            }
+
+            val half = mixer.w / 2
+            val x = mixer.x + d * half
+            val knob = min(half - 10, if (folded) 27 else 31)
+            add(Kind.BASS, x + (half - knob) / 2, mixer.y + 43, knob, knob)
+            val faderTop = mixer.y + 43 + knob + 13
+            add(Kind.VOLUME, x + (half - 24) / 2 + if (d == 0) -4 else 4, faderTop, 24, mixer.bottom - 40 - faderTop)
+            add(Kind.STRIP, info[d].x + 4, info[d].y + 29, info[d].w - 8, 13)
+            controls += Control(Kind.WAVE, d, waves[d])
         }
+        val third = if (mixer.w < 84) 16 else 18
+        val row = Box(mixer.x + 4, mixer.y + 4, mixer.w - 8, 27)
+        controls += Control(Kind.SLOWER, 0, Box(row.x, row.y, third, row.h))
+        controls += Control(Kind.AUTO, 0, Box(row.x + third + 1, row.y, row.w - 2 * third - 2, row.h))
+        controls += Control(Kind.FASTER, 0, Box(row.right - third, row.y, third, row.h))
+        controls += Control(Kind.CROSSFADER, 0, Box(mixer.x + 5, mixer.bottom - 32, mixer.w - 10, 26))
+        controls += Control(Kind.RECORD, 0, Box(4, info[0].bottom + 4, 58, 20))
+        controls += Control(Kind.REPLAY, 0, Box(w - 62, info[1].bottom + 4, 58, 20))
+    }
+
+    private fun loopRow(d: Int, x: Int, y: Int, w: Int, h: Int) {
+        val end = if (w > 120) 34 else 19
+        controls += Control(Kind.SHORTER, d, Box(x, y, end, h))
+        controls += Control(Kind.LOOP, d, Box(x + end + 2, y, w - 2 * end - 4, h))
+        controls += Control(Kind.LONGER, d, Box(x + w - end, y, end, h))
     }
 
     fun box(kind: Kind, deck: Int = 0) = controls.first { it.kind == kind && it.deck == deck }.box
 
     /** The song list covers one whole deck; its rows scroll in this part of it. */
     fun listArea(deck: Int) = bodies[deck].let { Box(it.x + 5, it.y + 19, it.w - 10, it.h - 23) }
+
+    private companion object {
+        const val GAP = 4
+        const val PITCH = 20
+        const val PAD = 58
+        const val BUTTON = 28
+    }
 }

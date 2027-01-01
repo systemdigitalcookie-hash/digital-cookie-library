@@ -45,6 +45,18 @@ class Library(private val context: Context) {
         }
     }
 
+    /** Where a new recording is written until it is finished. */
+    fun newRecording() = File(folder, "${System.nanoTime()}.$PART")
+
+    /** Keeps a finished recording as the next MIX. */
+    fun keep(recording: File): Song? {
+        val target = generateSequence(1) { it + 1 }.map { File(folder, "$MIX$it.m4a") }.first { !it.exists() }
+        if (!recording.renameTo(target)) return null
+        return songs().firstOrNull { it.file == target }
+    }
+
+    fun lastRecording() = songs().firstOrNull { it.title.startsWith(MIX) }
+
     fun nameOf(uri: Uri): String {
         val name = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
@@ -64,5 +76,5 @@ class Library(private val context: Context) {
         }
     }
 
-    private companion object { const val PART = "part" }
+    private companion object { const val PART = "part"; const val MIX = "MIX " }
 }

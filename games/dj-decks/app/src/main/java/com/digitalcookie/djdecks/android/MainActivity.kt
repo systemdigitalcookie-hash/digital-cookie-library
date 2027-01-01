@@ -11,6 +11,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -29,6 +30,7 @@ import com.digitalcookie.djdecks.Track
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
@@ -51,6 +53,8 @@ class MainActivity : Activity(), Board.Songs {
     /** Counts the songs asked for per deck, so that a slow one can't replace a later pick. */
     private val asked = IntArray(2)
     private lateinit var speaker: Speaker
+    private val recorder = Recorder { file -> runOnUiThread { recorded(file) } }
+    private var lastMix: Song? = null
     /** While a file is being chosen, the other deck plays on. */
     private var picking = false
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -65,7 +69,7 @@ class MainActivity : Activity(), Board.Songs {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         window.setDecorFitsSystemWindows(false)
-        speaker = Speaker(this, mixer)
+        speaker = Speaker(this, mixer, recorder)
         library = Library(this)
         refresh()
         val scene = Scene(board, Art(::picture), ::write)
@@ -91,6 +95,8 @@ class MainActivity : Activity(), Board.Songs {
     override fun onStop() {
         if (!picking) {
             stopDecks()
+            mixer.replay.playing = false
+            recorder.stopAndWait()
             speaker.stop()
             getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
         }
@@ -114,7 +120,36 @@ class MainActivity : Activity(), Board.Songs {
 
     private fun stopDecks() = mixer.decks.forEach { it.playing = false }
 
-    private fun refresh() { all = library.songs() + builtIn }
+    private fun refresh() {
+        all = library.songs() + builtIn
+        lastMix = library.lastRecording()
+    }
+
+    override val recorded get() = recorder.seconds
+    override val hasRecording get() = lastMix != null
+
+    override fun record() {
+        if (recorder.seconds >= 0) recorder.stop() else recorder.start(library.newRecording(), speaker.rate, speaker.burst)
+    }
+
+    private fun recorded(file: File?) {
+        val mix = file?.let(library::keep)
+        refresh()
+        say(if (mix != null) "Saved as ${mix.title}. Tap MIX to hear it, or find it in SONGS." else "That recording didn't work")
+    }
+
+    override fun replay() {
+        val player = mixer.replay
+        if (player.playing) { player.playing = false; return }
+        val file = lastMix?.file ?: return
+        say("Opening ${lastMix?.title}…")
+        reader.execute {
+            val track = runCatching { AudioFile.readFile(file) {}.let { Track(file.nameWithoutExtension, it.pcm, it.rate, 120.0, 0.0, 1, false, 0) } }
+            runOnUiThread {
+                track.onSuccess { stopDecks(); player.load(it); player.play() }.onFailure { Log.w("DjDecks", "could not replay", it); say("Could not open that recording") }
+            }
+        }
+    }
 
     override fun load(deck: Int, song: Song) = put(deck) { progress ->
         val file = song.file
@@ -175,7 +210,7 @@ class MainActivity : Activity(), Board.Songs {
             runOnUiThread {
                 if (asked[deck] != ask) return@runOnUiThread
                 board.busy[deck] = null
-                result.onSuccess(mixer.decks[deck]::load).onFailure {
+                result.onSuccess { mixer.decks[deck].load(it); board.happened(Board.Moment.LOAD, SystemClock.uptimeMillis()) }.onFailure {
                     Log.w("DjDecks", "could not read the song", it)
                     say(if (it is OutOfMemoryError) "That file is too big" else "Could not open that file")
                 }

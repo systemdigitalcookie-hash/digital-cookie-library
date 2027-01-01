@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import com.digitalcookie.djdecks.Board
@@ -49,7 +50,7 @@ class DecksView(context: Context, private val board: Board, private val scene: S
     }
 
     override fun onDraw(canvas: Canvas) {
-        scene.draw(picture, System.currentTimeMillis())
+        scene.draw(picture, SystemClock.uptimeMillis())
         val s = scene.stage
         if (stage.width != s.w || stage.height != s.h) stage = Bitmap.createBitmap(s.w, s.h, Bitmap.Config.ARGB_8888)
         stage.setPixels(s.px, 0, s.w, 0, 0, s.w, s.h)
@@ -70,7 +71,7 @@ class DecksView(context: Context, private val board: Board, private val scene: S
                 board.down(e.getPointerId(i), e.getX(i) * fx, e.getY(i) * fy, e.eventTime)
             }
             MotionEvent.ACTION_MOVE -> for (p in 0 until e.pointerCount) board.move(e.getPointerId(p), e.getX(p) * fx, e.getY(p) * fy)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> board.up(e.getPointerId(i))
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> board.up(e.getPointerId(i), e.eventTime)
             MotionEvent.ACTION_CANCEL -> board.upAll()
         }
         return true

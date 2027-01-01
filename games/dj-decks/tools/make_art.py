@@ -149,8 +149,7 @@ def icon(parts):
     """Adaptive icon layers."""
     bg = sky().crop((300, 110, 620, 430))
     fg = Image.new("RGBA", (320, 320))
-    for name in ("dj-back", "dj-body", "dj-open"):
-        fg.alpha_composite(parts[name], (32, 52))
+    fg.alpha_composite(make_dj.dressed(parts), (32, 52))
     for name, im in (("icon_back", bg), ("icon_front", fg)):
         folder = ROOT / "res/drawable-nodpi"; folder.mkdir(parents=True, exist_ok=True)
         im.resize((640, 640), Image.NEAREST).save(folder / f"{name}.png", optimize=True)

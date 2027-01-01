@@ -18,11 +18,18 @@ class Art(load: (String) -> Pixels) {
     val city = load("city")
     val back = load("dj-back")
     val body = load("dj-body")
-    val open = load("dj-open")
-    val half = load("dj-half")
-    val closed = load("dj-closed")
-    val happy = load("dj-happy")
+    val face = load("dj-face")
+    val eyes = rows(load("dj-eyes"), Eyes.entries.size)
+    val mouths = rows(load("dj-mouths"), Mouth.entries.size)
+    val hair = load("dj-hair")
+    val armEar = load("dj-arm-ear")
+    val armUp = load("dj-arm-up")
+    val leftArmUp = armUp.mirrored()
+    val armPeace = load("dj-arm-peace")
+    val signs = load("signs").let { s -> List(s.w / s.h) { s.part(it * s.h, 0, s.h, s.h) } }
     val labels = load("labels").let { s -> List(s.w / s.h) { s.part(it * s.h, 0, s.h, s.h) } }
+
+    private fun rows(s: Pixels, n: Int) = List(n) { s.part(0, it * s.h / n, s.w, s.h / n) }
 
     companion object { const val FINE = 2 }
 }
@@ -38,6 +45,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
     private var cloudsAt = -1L
     private var still: Pixels? = null
     private var drawnFor: Layout? = null
+    private val dj = Dj(board, art)
     private val titles = HashMap<String, Pixels>()
 
     fun draw(out: Pixels, millis: Long) {
@@ -61,10 +69,10 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         out.fill(l.w / 2 - 1, top - 3, 2, l.waves[1].bottom - top + 6, WHITE)
         out.fill(l.w / 2 - 3, top - 5, 6, 2, WHITE)
         out.fill(l.w / 2 - 2, top - 3, 4, 1, WHITE)
-        drawMixer(out, l)
+        drawMixer(out, l, millis)
     }
 
-    /** Sky, drifting clouds, city and the DJ, who nods with the louder deck and laughs when a record is scratched. */
+    /** Sky, drifting clouds, city, the DJ, and the notes that rise while a song plays. */
     private fun drawStage(l: Layout, millis: Long) {
         val s = stage
         val drift = millis / 260
@@ -84,26 +92,14 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         val loud = board.mixer.decks.filter { it.playing && it.track != null }.maxByOrNull { it.level }
         val beat = loud?.beat() ?: 0.0
         val part = beat - Math.floor(beat)
-        val nod = if (loud == null) 0.0 else 5 * exp(-4 * part)
-        val sway = if (loud == null) 0.0 else 2.4 * sin(beat * PI / 2)
         val x = (s.w - art.body.w) / 2
         val y = max(-2, l.waves[0].y * FINE - art.body.h + 8)
-        val blink = (millis % 4100).toInt()
-        val face = when {
-            board.mixer.decks.any { it.held && it.track != null } -> art.happy
-            blink in 40..130 -> art.closed
-            blink < 170 -> art.half
-            else -> art.open
-        }
-        val glow = Pixels.mix(RING, WHITE, loud?.level?.coerceIn(0f, 1f) ?: 0f)
-        s.draw(art.back, x + (sway * .6).roundToInt(), y + (nod * .6).roundToInt())
-        s.draw(art.body, x, y + (nod * .35).roundToInt())
-        s.draw(face, x + sway.roundToInt(), y + nod.roundToInt(), swap = RING, with = if (loud == null) RING else glow)
+        dj.draw(s, x, y, millis, if (loud == null) Dj.RING else Pixels.mix(Dj.RING, WHITE, loud.level.coerceIn(0f, 1f)))
         if (loud != null) for (back in 0..3) {
             val n = Math.floor(beat).toLong() - back
             val age = (back + part) / 4
             val side = if (Math.floorMod(n, 2L) == 0L) -1 else 1
-            val nx = s.w / 2 + side * (122 + 30 * age + 6 * sin(age * 9 + n)).roundToInt()
+            val nx = s.w / 2 + side * (136 + 30 * age + 6 * sin(age * 9 + n)).roundToInt()
             note(s, nx, y + 130 - (110 * age).roundToInt(), NOTES[Math.floorMod(n, 3L).toInt()], Math.floorMod(n, 4L) < 2)
         }
     }
@@ -136,7 +132,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.fill(m.x + 1, m.y + 1, m.w - 2, 2, 0xFF8F86FF.toInt())
         for (d in 0..1) {
             val knob = l.box(Kind.BASS, d)
-            p.centred("BASS", knob.cx, m.y + 5, WHITE)
+            p.centred("BASS", knob.cx, knob.y - 10, WHITE)
             for (i in -4..4) {
                 val a = i * .58
                 p.fill(knob.cx + (sin(a) * (knob.w / 2 + 2)).roundToInt(), knob.cy - (cos(a) * (knob.w / 2 + 2)).roundToInt(), 2, 2, LIGHT[d])
@@ -154,8 +150,13 @@ class Scene(private val board: Board, private val art: Art, private val write: (
 
     private fun slot(p: Pixels, b: Box, d: Int) {
         p.panel(b, SHADE[d])
-        p.fill(b.cx - 1, b.y + 5, 3, b.h - 10, Pixels.INK)
-        for (i in 0..8) p.fill(b.x + 3, b.y + 7 + i * (b.h - 14) / 8, if (i == 4) 5 else 3, 1, WHITE)
+        if (b.h > b.w) {
+            p.fill(b.cx - 1, b.y + 5, 3, b.h - 10, Pixels.INK)
+            for (i in 0..8) p.fill(b.x + 3, b.y + 7 + i * (b.h - 14) / 8, if (i == 4) 5 else 3, 1, WHITE)
+        } else {
+            p.fill(b.x + 5, b.cy - 1, b.w - 10, 3, Pixels.INK)
+            for (i in 0..8) p.fill(b.x + 7 + i * (b.w - 14) / 8, b.y + 3, 1, if (i == 4) 5 else 3, WHITE)
+        }
     }
 
     private fun drawPlatter(p: Pixels, b: Box, d: Int) {
@@ -201,12 +202,15 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         if (b.w > 120) p.text(percent, b.right - 4 - percent.length * 6, b.y + 18, WHITE)
         p.fill(box, Pixels.INK)
         val done = (deck.needle / track.frames).coerceIn(0.0, 1.0)
+        fun place(frame: Double) = box.x + (frame / track.frames * (box.w - 1)).roundToInt().coerceIn(0, box.w - 1)
+        deck.loop?.let { p.fill(place(it.start), box.y, max(2, place(it.end) - place(it.start)), box.h, WAVE[d]) }
         for (x in 0 until box.w) {
             val i = (x.toLong() * track.full.size / box.w).toInt()
             val tall = (track.low[i] * box.h).roundToInt().coerceIn(1, box.h)
             p.fill(box.x + x, box.bottom - tall, 1, tall, if (x < done * box.w) LIGHT[d] else 0xFF6A5FC9.toInt())
         }
-        p.fill(box.x + (done * (box.w - 1)).toInt(), box.y - 1, 2, box.h + 2, WHITE)
+        if (deck.spot >= 0) p.fill(place(deck.spot) - 1, box.y - 2, 3, 4, SPOT)
+        p.fill(place(deck.needle.coerceIn(0.0, track.frames.toDouble())), box.y - 1, 2, box.h + 2, WHITE)
     }
 
     /** The song passing the needle. The two waves grow from the line between them, so beats can be seen to meet. */
@@ -214,16 +218,19 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.fill(b.x - 1, b.y - 1, b.w + 2, b.h + 2, Pixels.INK)
         val deck = board.mixer.decks[d]
         val track = deck.track ?: return
-        val perPixel = track.rate * deck.pitch / WAVE_SPEED
+        val perPixel = track.rate * deck.pitch / Board.WAVE_SPEED
         val needle = deck.needle
         val bars = track.full.size
         fun column(x: Int, tall: Int, c: Int) = p.fill(x, if (d == 0) b.bottom - tall else b.y, 1, tall, c)
+        val loop = deck.loop
         var before = Math.floor(deck.beat() + (-b.w / 2 - 1) * perPixel / track.beatFrames)
         for (i in 0 until b.w) {
             val x = b.x + i
             val frame = needle + (i - b.w / 2) * perPixel
             var bar = Math.floor(frame / track.framesPerBar).toInt()
             if (track.loops) bar = Math.floorMod(bar, bars)
+            val inLoop = loop != null && frame >= loop.start && frame < loop.end
+            if (inLoop) column(x, b.h, LOOPED[d])
             val beat = Math.floor((frame - track.firstBeat) / track.beatFrames)
             if (beat != before) {
                 column(x, b.h, if (Math.floorMod(beat.toLong(), 4L) == 0L) 0xFF8F86FF.toInt() else 0xFF473A86.toInt())
@@ -232,7 +239,9 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             if (bar !in 0 until bars) continue
             val next = if (bar + 1 < bars) bar + 1 else bar
             column(x, (max(track.full[bar], track.full[next]) * b.h * .7f).toInt(), WAVE[d])
-            column(x, (max(track.low[bar], track.low[next]).let { it * it } * b.h * .95f).toInt(), LIGHT[d])
+            column(x, (max(track.low[bar], track.low[next]).let { it * it } * b.h * .95f).toInt(), if (inLoop) WHITE else LIGHT[d])
+            if (loop != null && (abs(frame - loop.start) <= perPixel || abs(frame - loop.end) <= perPixel)) column(x, b.h, WHITE)
+            if (deck.spot >= 0 && abs(frame - deck.spot) <= perPixel) column(x, b.h, SPOT)
         }
     }
 
@@ -262,31 +271,72 @@ class Scene(private val board: Board, private val art: Art, private val write: (
 
         val slot = l.box(Kind.PITCH, d)
         val part = ((deck.pitch - 1) / (2 * Board.PITCH_RANGE) + .5).coerceIn(0.0, 1.0)
-        cap(p, Box(slot.x + 1, slot.y + 1 + ((slot.h - Board.CAP - 2) * part).roundToInt(), slot.w - 2, Board.CAP), d, true)
+        if (slot.h > slot.w) cap(p, Box(slot.x + 1, slot.y + 1 + ((slot.h - Board.CAP - 2) * part).roundToInt(), slot.w - 2, Board.CAP), d, true)
+        else cap(p, Box(slot.x + 1 + ((slot.w - Board.CAP - 2) * part).roundToInt(), slot.y + 1, Board.CAP, slot.h - 2), d, false)
 
-        for (kind in listOf(Kind.PLAY, Kind.CUE, Kind.SYNC, Kind.SONGS)) {
+        fun key(kind: Kind, lit: Boolean, text: String?, under: String? = null) {
             val c = l.controls.first { it.kind == kind && it.deck == d }
-            val lit = when (kind) {
-                Kind.PLAY -> deck.playing
-                Kind.SYNC -> deck.follows != null
-                Kind.SONGS -> track == null && millis / 400 % 2 == 0L
-                else -> false
+            button(p, c.box, d, lit, board.pressed(c), text, under, deck.playing)
+        }
+        key(Kind.PLAY, deck.playing, null)
+        key(Kind.CUE, deck.spot >= 0, "CUE")
+        key(Kind.SYNC, deck.follows != null, "SYNC")
+        key(Kind.SONGS, track == null && millis / 400 % 2 == 0L, "SONGS")
+        key(Kind.SHORTER, false, "-")
+        key(Kind.LONGER, false, "+")
+        val wide = l.box(Kind.LOOP, d).w > 44
+        key(Kind.LOOP, deck.loop != null, if (wide) "LOOP ${deck.loopBeats}" else "LOOP", if (wide) null else "${deck.loopBeats}")
+        key(Kind.EFFECT, deck.pad.on, deck.pad.effect.title)
+        drawPad(p, l.box(Kind.PAD, d), deck.pad, d, deck, millis)
+    }
+
+    /** The square pad: sideways a choice, upwards more of it. */
+    private fun drawPad(p: Pixels, b: Box, pad: Pad, d: Int, deck: Deck, millis: Long) {
+        p.panel(b, 0xFF241A4D.toInt())
+        val steps = pad.effect.steps
+        fun edge(i: Int) = b.x + 2 + i * (b.w - 4) / steps.size
+        val pick = steps.indexOf(pad.step)
+        if (pad.on) p.fill(edge(pick), b.y + 2, edge(pick + 1) - edge(pick), b.h - 4, 0xFF473A86.toInt())
+        for (i in 1 until steps.size) p.fill(edge(i), b.y + 2, 1, b.h - 4, 0xFF473A86.toInt())
+        for (i in 1..3) for (x in b.x + 3 until b.right - 2 step 3) p.dot(x, b.y + i * b.h / 4, 0xFF473A86.toInt())
+        val inside = Box(b.x + 1, b.y + 1, b.w - 2, b.h - 2)
+        val cx = b.x + 2 + (pad.x * (b.w - 5)).roundToInt()
+        val cy = b.bottom - 3 - (pad.y * (b.h - 5)).roundToInt()
+        if (pad.on) {
+            // light fills up from below, and rings spread from the finger on the beat
+            for (y in cy until b.bottom - 2) if ((y - cy) % 3 == 0) p.fill(edge(pick), y, edge(pick + 1) - edge(pick), 1, WAVE[d])
+            val pace = if (pad.effect == Effect.MINI_LOOP) pad.step.second else .5
+            val t = (deck.beat() / pace).let { it - Math.floor(it) }
+            val r = (4 + (8 + 14 * pad.y) * t).roundToInt()
+            for (i in 0 until 48) {
+                val x = cx + (cos(i * PI / 24) * r).roundToInt()
+                val y = cy + (sin(i * PI / 24) * r).roundToInt()
+                if (x in inside.x until inside.right && y in inside.y until inside.bottom) p.dot(x, y, LIGHT[d])
             }
-            button(p, c, lit, board.pressed(c), if (kind == Kind.PLAY) null else kind.name, deck.playing)
+            p.fill(inside.x, cy, inside.w, 1, LIGHT[d])
+            p.fill(cx, inside.y, 1, inside.h, LIGHT[d])
+            p.fill(max(inside.x, cx - 2), max(inside.y, cy - 2), 5, 5, WHITE)
+            val name = pad.step.first
+            p.text(name, if (pad.x < .5f) b.right - 3 - name.length * 6 else b.x + 4, if (pad.y > .5f) b.bottom - 11 else b.y + 4, WHITE)
+        } else {
+            // a star that waits to be touched
+            val glow = if (millis / 500 % 2 == 0L) LIGHT[d] else WAVE[d]
+            p.fill(b.cx - 5, b.cy, 11, 1, glow); p.fill(b.cx, b.cy - 5, 1, 11, glow); p.fill(b.cx - 1, b.cy - 1, 3, 3, WHITE)
         }
     }
 
-    private fun button(p: Pixels, c: Control, lit: Boolean, down: Boolean, name: String?, playing: Boolean) {
-        val b = c.box
+    /** With no [text], a play or pause sign. [under] is a second line. */
+    private fun button(p: Pixels, b: Box, d: Int, lit: Boolean, down: Boolean, text: String?, under: String? = null, playing: Boolean = false) {
         val face = if (lit) WHITE else 0xFF35339F.toInt()
-        val ink = if (lit) WAVE[c.deck] else WHITE
-        p.panel(b, if (lit) LIGHT[c.deck] else Pixels.INK)
+        val ink = if (lit) WAVE[d] else WHITE
+        p.panel(b, if (lit) LIGHT[d] else Pixels.INK)
         val top = b.y + if (down) 3 else 0
         p.panel(Box(b.x, top, b.w, b.h - 3), face)
-        p.fill(b.x + 2, top + 2, b.w - 4, 1, if (lit) LIGHT[c.deck] else 0xFF6A5FC9.toInt())
+        p.fill(b.x + 2, top + 2, b.w - 4, 1, if (lit) LIGHT[d] else 0xFF6A5FC9.toInt())
         val cy = top + (b.h - 3) / 2
         when {
-            name != null -> p.centred(name, b.cx, cy - 3, ink)
+            text != null && under != null -> { p.centred(text, b.cx, cy - 8, ink); p.centred(under, b.cx, cy + 1, ink) }
+            text != null -> p.centred(text, b.cx, cy - 3, ink)
             playing -> { p.fill(b.cx - 5, cy - 5, 4, 11, ink); p.fill(b.cx + 2, cy - 5, 4, 11, ink) }
             else -> for (i in 0..5) p.fill(b.cx - 4 + 2 * i, cy - 5 + i, 2, 11 - 2 * i, ink)
         }
@@ -303,7 +353,38 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
     }
 
-    private fun drawMixer(p: Pixels, l: Layout) {
+    private fun drawMixer(p: Pixels, l: Layout, millis: Long) {
+        val mixer = board.mixer
+        fun down(kind: Kind) = board.pressed(l.controls.first { it.kind == kind })
+        button(p, l.box(Kind.SLOWER), 0, false, down(Kind.SLOWER), "-")
+        button(p, l.box(Kind.FASTER), 1, false, down(Kind.FASTER), "+")
+        val b = l.box(Kind.AUTO)
+        p.panel(b, if (mixer.auto) 0xFF5A2EC8.toInt() else Pixels.INK)
+        val bpm = mixer.leader.bpm
+        // the number jumps a little on every beat
+        val beat = mixer.leader.takeIf { it.playing }?.beat()
+        val hop = if (beat != null && beat - Math.floor(beat) < .2) 1 else 0
+        val number = if (bpm > 0) bpm.roundToInt().toString() else "---"
+        val size = if (number.length * 12 <= b.w) 2 else 1
+        p.centred(number, b.cx, b.y + (if (size == 2) 3 else 6) - hop, WHITE, size)
+        p.centred("AUTO", b.cx, b.bottom - 9, if (mixer.auto) 0xFFFFE36E.toInt() else 0xFF6A5FC9.toInt())
+
+        val seconds = board.songs.recorded
+        fun clock(t: Int) = "%d:%02d".format(java.util.Locale.ROOT, t / 60, t % 60)
+        l.box(Kind.RECORD).let { r ->
+            button(p, r, 0, seconds >= 0, down(Kind.RECORD), "")
+            val cy = r.y + 8 + if (down(Kind.RECORD)) 3 else 0
+            if (seconds < 0 || millis / 400 % 2 == 0L) p.disc(r.x + 11, cy, 4, 0xFFFF3B6B.toInt())
+            p.text(if (seconds < 0) "REC" else clock(seconds), r.x + 21, cy - 3, if (seconds < 0) WHITE else WAVE[0])
+        }
+        if (board.songs.hasRecording) l.box(Kind.REPLAY).let { r ->
+            val on = mixer.replay.playing
+            button(p, r, 1, on, down(Kind.REPLAY), "")
+            val cy = r.y + 8 + if (down(Kind.REPLAY)) 3 else 0
+            if (on) p.fill(r.x + 8, cy - 3, 7, 7, WAVE[1]) else for (i in 0..3) p.fill(r.x + 8 + 2 * i, cy - 3 + i, 2, 7 - 2 * i, WHITE)
+            val t = mixer.replay.track
+            p.text(if (on && t != null) clock((mixer.replay.needle / t.rate).toInt()) else "MIX", r.x + 21, cy - 3, if (on) WAVE[1] else WHITE)
+        }
         for (d in 0..1) {
             val deck = board.mixer.decks[d]
             val k = l.box(Kind.BASS, d)
@@ -372,11 +453,10 @@ class Scene(private val board: Board, private val art: Art, private val write: (
 
     private companion object {
         const val WHITE = -1
-        /** The light on the headphones, as drawn. */
-        const val RING = 0xFF9FF2FF.toInt()
+        /** The remembered spot. */
+        const val SPOT = 0xFFFFE36E.toInt()
+        val LOOPED = intArrayOf(0xFF8A2C78.toInt(), 0xFF2A57B5.toInt())
         val NOTES = intArrayOf(WHITE, 0xFFFF7CC6.toInt(), 0xFF8BEBFF.toInt())
-        /** Waves move this many art pixels a second. */
-        const val WAVE_SPEED = 50.0
         // left deck pink, right deck blue
         val BODY = intArrayOf(0xFFFF9FD6.toInt(), 0xFF7CC8FF.toInt())
         val SHINE = intArrayOf(0xFFFFC9E9.toInt(), 0xFFB4E6FF.toInt())

@@ -7,7 +7,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 
 /** What the fingers do to the decks. Every finger holds the one control it came down on until it lifts. */
-class Board(val mixer: Mixer, private val songs: Songs) {
+class Board(val mixer: Mixer, val songs: Songs) {
     interface Songs {
         /** The person's own songs first, then ours. */
         val all: List<Song>
@@ -16,6 +16,13 @@ class Board(val mixer: Mixer, private val songs: Songs) {
         /** Lets the person choose files to bring in. */
         fun import(deck: Int)
         fun remove(song: Song)
+        /** Starts recording the mix, or stops and keeps it. */
+        fun record()
+        /** Seconds recorded so far, or -1 when not recording. */
+        val recorded: Int
+        /** Plays the last recording, or stops it. */
+        fun replay()
+        val hasRecording: Boolean
     }
 
     lateinit var layout: Layout
@@ -31,7 +38,16 @@ class Board(val mixer: Mixer, private val songs: Songs) {
     /** What to show in place of a deck's title while a song is being read. */
     val busy = arrayOfNulls<String>(2)
 
-    private class Hold(val control: Control, var x: Float, var y: Float, var angle: Double)
+    /** Something that just happened, for the DJ to react to. */
+    enum class Moment { PLAY, STOP, CUE, SPOT, LOOP, RECORD, KEPT, LOAD, MATCH }
+    var moment = Moment.LOAD
+        private set
+    var momentAt = Long.MIN_VALUE / 2
+        private set
+
+    fun happened(what: Moment, at: Long) { moment = what; momentAt = at }
+
+    private class Hold(val control: Control, var x: Float, var y: Float, var angle: Double, val at: Long, val hadSpot: Boolean)
     private val holds = HashMap<Int, Hold>()
     private var lastTap: Control? = null
     private var lastTapAt = 0L
@@ -48,6 +64,7 @@ class Board(val mixer: Mixer, private val songs: Songs) {
     }
 
     fun pressed(c: Control) = holds.values.any { it.control === c }
+    val touched get() = holds.isNotEmpty() || swipe != null
 
     fun down(finger: Int, x: Float, y: Float, at: Long) {
         if (list >= 0 && (x to y) in layout.bodies[list]) {
@@ -56,17 +73,37 @@ class Board(val mixer: Mixer, private val songs: Songs) {
         }
         val control = layout.controls.firstOrNull { it.hit(x, y) } ?: return
         val deck = mixer.decks[control.deck]
-        holds[finger] = Hold(control, x, y, angle(control, x, y))
+        holds[finger] = Hold(control, x, y, angle(control, x, y), at, deck.spot >= 0)
         val twice = lastTap === control && at - lastTapAt < 300
         lastTap = control
         lastTapAt = at
         when (control.kind) {
-            Kind.PLATTER -> deck.grab()
-            Kind.PLAY -> if (deck.track != null) { if (deck.playing) deck.playing = false else deck.play() }
-            Kind.CUE -> deck.cue()
-            Kind.SYNC -> if (deck.follows != null) deck.follows = null else deck.follow(mixer.decks[1 - control.deck])
+            Kind.PLATTER, Kind.WAVE -> deck.grab()
+            Kind.PLAY -> if (deck.track != null) {
+                if (deck.playing) deck.playing = false else { mixer.replay.playing = false; mixer.start(deck) }
+                happened(if (deck.playing) Moment.PLAY else Moment.STOP, at)
+            }
+            Kind.CUE -> if (deck.track != null) {
+                happened(if (deck.spot < 0) Moment.SPOT else Moment.CUE, at)
+                deck.cue()
+            }
+            Kind.SYNC -> if (deck.follows != null) deck.follows = null else { deck.follow(mixer.decks[1 - control.deck]); happened(Moment.MATCH, at) }
             Kind.SONGS -> openList(control.deck)
-            Kind.STRIP -> deck.goTo(((x - control.box.x) / control.box.w).toDouble().coerceIn(0.0, .999))
+            Kind.STRIP -> slide(control, deck, x)
+            Kind.PAD -> { touchPad(control, deck, x, y); deck.pad.on = true }
+            Kind.EFFECT -> deck.pad.effect = Effect.entries[(deck.pad.effect.ordinal + 1) % Effect.entries.size]
+            Kind.LOOP -> { deck.toggleLoop(); if (deck.loop != null) happened(Moment.LOOP, at) }
+            Kind.SHORTER -> deck.resizeLoop(longer = false)
+            Kind.LONGER -> deck.resizeLoop(longer = true)
+            Kind.SLOWER -> mixer.stepBpm(up = false)
+            Kind.FASTER -> mixer.stepBpm(up = true)
+            Kind.AUTO -> {
+                mixer.auto = !mixer.auto
+                if (!mixer.auto) mixer.decks.forEach { it.follows = null }
+                else if (mixer.decks.all { it.playing }) { mixer.leader.let { lead -> mixer.decks.first { it !== lead }.follow(lead) }; happened(Moment.MATCH, at) }
+            }
+            Kind.RECORD -> { val was = songs.recorded >= 0; songs.record(); happened(if (was) Moment.KEPT else Moment.RECORD, at) }
+            Kind.REPLAY -> songs.replay()
             Kind.PITCH -> if (twice) { deck.follows = null; deck.pitch = 1.0 }
             Kind.BASS -> if (twice) deck.bass = .5f
             Kind.VOLUME, Kind.CROSSFADER -> {}
@@ -99,33 +136,49 @@ class Board(val mixer: Mixer, private val songs: Songs) {
                 hold.angle = angle
                 deck.turn(turned / (2 * PI) * SECONDS_PER_TURN * track.rate)
             }
-            Kind.PITCH -> if (abs(dy) > 0) {
+            Kind.WAVE -> deck.track?.let { deck.turn(-dx * it.rate * deck.pitch / WAVE_SPEED) }
+            Kind.STRIP -> if (abs(dx) > 0) slide(hold.control, deck, x)
+            Kind.PAD -> touchPad(hold.control, deck, x, y)
+            Kind.PITCH -> if (abs(dy) + abs(dx) > 0) {
                 deck.follows = null
-                deck.pitch = (deck.pitch.coerceIn(1 - PITCH_RANGE, 1 + PITCH_RANGE) + dy / (box.h - CAP) * 2 * PITCH_RANGE)
+                val moved = if (box.h > box.w) dy / (box.h - CAP) else dx / (box.w - CAP)
+                deck.pitch = (deck.pitch.coerceIn(1 - PITCH_RANGE, 1 + PITCH_RANGE) + moved * 2 * PITCH_RANGE)
                     .coerceIn(1 - PITCH_RANGE, 1 + PITCH_RANGE)
             }
             Kind.VOLUME -> deck.volume = (deck.volume - dy / (box.h - CAP)).coerceIn(0f, 1f)
             Kind.BASS -> deck.bass = (deck.bass - (dy - dx) / 70).coerceIn(0f, 1f)
             Kind.CROSSFADER -> mixer.crossfader = (mixer.crossfader + dx / (box.w - CAP)).coerceIn(0f, 1f)
-            Kind.STRIP, Kind.PLAY, Kind.CUE, Kind.SYNC, Kind.SONGS -> {}
+            else -> {}
         }
         hold.x = x
         hold.y = y
     }
 
-    fun up(finger: Int) {
+    fun up(finger: Int, at: Long = 0) {
         swipe?.takeIf { it.finger == finger }?.let {
             swipe = null
             if (!it.moved && list >= 0) tapList(it.x, it.y)
             return
         }
         val hold = holds.remove(finger) ?: return
-        if (hold.control.kind == Kind.PLATTER && holds.values.none { it.control === hold.control }) mixer.decks[hold.control.deck].letGo()
+        val deck = mixer.decks[hold.control.deck]
+        fun last(vararg kinds: Kind) = hold.control.kind in kinds && holds.values.none { it.control.deck == hold.control.deck && it.control.kind in kinds }
+        if (last(Kind.PLATTER, Kind.WAVE)) deck.letGo()
+        if (last(Kind.PAD)) deck.pad.on = false
+        // holding CUE lets go of the remembered spot
+        if (hold.control.kind == Kind.CUE && hold.hadSpot && at - hold.at > 600) deck.forgetSpot()
     }
 
     fun upAll() {
         swipe = null
-        holds.keys.toList().forEach(::up)
+        holds.keys.toList().forEach { up(it) }
+    }
+
+    private fun slide(c: Control, deck: Deck, x: Float) = deck.goTo(((x - c.box.x) / c.box.w).toDouble().coerceIn(0.0, .999))
+
+    private fun touchPad(c: Control, deck: Deck, x: Float, y: Float) {
+        deck.pad.x = ((x - c.box.x) / c.box.w).coerceIn(0f, 1f)
+        deck.pad.y = (1 - (y - c.box.y) / c.box.h).coerceIn(0f, 1f)
     }
 
     private fun tapList(x: Float, y: Float) {
@@ -153,6 +206,8 @@ class Board(val mixer: Mixer, private val songs: Songs) {
         /** Height of a row in the song list. */
         const val ROW = 29
         const val PITCH_RANGE = .16
+        /** Waves move this many art pixels a second. */
+        const val WAVE_SPEED = 50.0
         /** Size of a fader's cap along its travel. */
         const val CAP = 13
     }

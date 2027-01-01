@@ -2,9 +2,12 @@ package com.digitalcookie.djdecks
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToLong
 import kotlin.math.sin
@@ -31,6 +34,23 @@ class Deck {
     @Volatile var level = 0f
         private set
 
+    /** The stretch of song going round, in frames, or null. */
+    class Loop(val start: Double, val end: Double)
+    @Volatile var loop: Loop? = null
+        private set
+    /** Length of the next loop, in beats. */
+    @Volatile var loopBeats = 4
+        private set
+    /** The remembered spot, in frames, or negative. */
+    @Volatile var spot = -1.0
+        private set
+
+    val pad = Pad()
+
+    /** How fast the record turns just now: 1 as recorded, negative backwards. */
+    @Volatile var speed = 0.0
+        private set
+
     /** The deck this one follows in speed and beat, if SYNC is on. */
     @Volatile var follows: Deck? = null
 
@@ -43,28 +63,67 @@ class Deck {
     @Volatile private var jump: Jump? = null
 
     // Sound thread only.
-    private var speed = 0.0
     /** Frames added to [hand] by the song starting over while it is held. */
     private var lap = 0.0
     private var fade = 1f
     private var gain = 0f
     private val shelf = Shelf()
     private val blockDc = FloatArray(4)
+    private val padSound = PadSound(pad)
+    private val heard = FloatArray(2)
 
     fun load(next: Track) {
         jump = Jump {
             track = next
             needle = next.firstBeat
+            loop = null
+            spot = -1.0
             speed = 0.0
             held = false
         }
         playing = false
     }
 
-    /** Back to the first beat. */
-    fun cue() { jump = Jump { needle = track?.firstBeat ?: 0.0 } }
+    /** Remembers this spot the first time; after that, plays from it. */
+    fun cue() {
+        val t = track ?: return
+        if (spot < 0) { spot = needle.coerceIn(0.0, t.frames - 1.0); return }
+        val started = !playing
+        jump = Jump {
+            needle = spot
+            loop = null
+            if (started) speed = pitch
+        }
+        playing = true
+    }
 
-    fun goTo(part: Double) { jump = Jump { track?.let { needle = part * it.frames } } }
+    fun forgetSpot() { spot = -1.0 }
+
+    /** Moves to a place in the song, 0..1. A loop that is on comes along. */
+    fun goTo(part: Double) {
+        jump = Jump { track?.let { needle = part * it.frames; if (loop != null) loopHere() } }
+    }
+
+    /** Starts looping from the beat we are on, or stops. */
+    fun toggleLoop() { if (loop != null) loop = null else loopHere() }
+
+    fun resizeLoop(longer: Boolean) {
+        loopBeats = (if (longer) loopBeats * 2 else loopBeats / 2).coerceIn(1, 32)
+        val t = track ?: return
+        loop?.let { loop = fit(t, it.start) }
+    }
+
+    private fun loopHere() {
+        val t = track ?: return
+        // pressed a touch early still means the coming beat
+        loop = fit(t, t.firstBeat + max(0.0, floor(beat() + .15)) * t.beatFrames)
+    }
+
+    private fun fit(t: Track, start: Double): Loop? {
+        val length = loopBeats * t.beatFrames
+        if (length >= t.frames) return null
+        return min(start, t.frames - length).let { Loop(it, it + length) }
+    }
 
     /** Puts a hand on the record. */
     fun grab() { hand = needle; held = true }
@@ -72,7 +131,16 @@ class Deck {
     /** Turns the held record by [frames] of the song. */
     fun turn(frames: Double) { hand += frames }
 
-    fun letGo() { held = false }
+    fun letGo() {
+        // dragged out of the loop: take the loop along
+        loop?.let { if (needle < it.start - 1 || needle > it.end) loopHere() }
+        held = false
+    }
+
+    /** Plays at [bpm], whatever the song's own tempo. */
+    fun setBpm(bpm: Double) { track?.let { follows = null; pitch = (bpm / it.bpm).coerceIn(.6, 1.6) } }
+
+    val bpm get() = track?.let { it.bpm * pitch } ?: 0.0
 
     fun play() {
         if (follows?.playing == true) jump = Jump { needle += offBeat(phrase = true); speed = pitch }
@@ -126,6 +194,8 @@ class Deck {
         val target = volume * volume * fader * 1.25f
         shelf.set(if (bass <= .5f) -30 * (1 - 2 * bass.toDouble()).pow(1.5) else 9 * (2 * bass - 1.0), outRate)
         val motor = if (t == null) 0.0 else motor(t)
+        if (t != null) padSound.prepare(outRate, t.beatFrames / t.rate / max(pitch, .1) * outRate, beat().let { it - floor(it) })
+        val fadeIn = (t?.rate ?: 0) * .004
         var loudest = 0f
         for (i in from until to) {
             val waiting = jump
@@ -154,18 +224,29 @@ class Deck {
             }
             else if (at >= t.frames) { at = t.frames.toDouble(); playing = false }
             else if (at < -t.rate) at = -t.rate.toDouble()
+            val round = loop
+            val length = if (round == null) 0.0 else round.end - round.start
+            if (round != null && !held) while (at >= round.end) at -= length
             needle = at
+            // The last moment of a loop melts into the moment before its start, so it goes round without a click.
+            val melt = if (round == null || held) 0f else ((at - round.end + fadeIn) / fadeIn).toFloat().coerceIn(0f, 1f)
 
             gain += (target - gain) * smooth
             for (side in 0..1) {
-                val raw = read(t, at, side)
+                var raw = read(t, at, side)
+                if (melt > 0) raw += (read(t, at - length, side) - raw) * melt
                 val y = raw - blockDc[side] + .9975f * blockDc[side + 2]
                 blockDc[side] = raw
                 blockDc[side + 2] = y
-                val heard = shelf.run(y, side) * gain * fade
-                out[2 * i + side] += heard
-                if (abs(heard) > loudest) loudest = abs(heard)
+                heard[side] = shelf.run(y, side) * fade
             }
+            padSound.before(heard)
+            heard[0] *= gain
+            heard[1] *= gain
+            padSound.after(heard)
+            out[2 * i] += heard[0]
+            out[2 * i + 1] += heard[1]
+            loudest = max(loudest, max(abs(heard[0]), abs(heard[1])))
         }
         level = maxOf(loudest, level * .997f)
     }
@@ -223,11 +304,30 @@ private class Shelf {
     }
 }
 
-/** Both decks and the crossfader. */
+/** Both decks, the crossfader, and a third player that only plays back recordings. */
 class Mixer {
     val decks = listOf(Deck(), Deck())
+    val replay = Deck().apply { volume = .9f }
     /** 0 = only the left deck, 1 = only the right one. */
     @Volatile var crossfader = .5f
+    /** AUTO BPM: a deck that starts while the other plays takes over its tempo and beat. */
+    @Volatile var auto = true
+
+    /** The deck that sets the tempo. */
+    val leader get() = decks.firstOrNull { it.playing && it.follows == null } ?: decks.firstOrNull { it.playing }
+        ?: decks.firstOrNull { it.track != null && it.follows == null } ?: decks[0]
+
+    fun start(deck: Deck) {
+        val other = decks[1 - decks.indexOf(deck)]
+        if (auto && other.playing && other.follows !== deck) deck.follow(other)
+        deck.play()
+    }
+
+    /** Steps the tempo of whatever plays to the next whole number. */
+    fun stepBpm(up: Boolean) {
+        val lead = leader
+        if (lead.track != null) lead.setBpm(if (up) floor(lead.bpm + 1.001) else ceil(lead.bpm - 1.001))
+    }
 
     fun render(out: FloatArray, frames: Int, rate: Int) {
         out.fill(0f, 0, frames * 2)
@@ -237,6 +337,7 @@ class Mixer {
             val to = minOf(from + 16, frames)
             decks[0].addTo(out, from, to, rate, cos(x))
             decks[1].addTo(out, from, to, rate, sin(x))
+            replay.addTo(out, from, to, rate, 1f)
         }
         for (i in 0 until frames * 2) out[i] = soft(out[i])
     }
