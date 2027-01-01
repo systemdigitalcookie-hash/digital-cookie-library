@@ -140,8 +140,8 @@ def barkeeper(pose):
     def arm(side, hx, hy):
         f.add(limb([(cx + side * 9, shoulder + 1), (cx + side * 13, shoulder + 3 + max(0, hy) * .6), (cx + hx, shoulder + hy)], 5.6), shirt)
         f.add(lambda d: d.ellipse(s(cx + hx - 3.6, shoulder + hy - 3.6, cx + hx + 3.6, shoulder + hy + 3.6), 255), skin)
-    def glass(x, y0):
-        f.add(lambda d: d.polygon([(a * SS, b * SS) for a, b in ((x - 4, y0 - 9), (x + 4, y0 - 9), (x + 3, y0 + 1), (x - 3, y0 + 1))], 255), "#ff7cc6")
+    def glass(x, y0, colour):
+        f.add(lambda d: d.polygon([(a * SS, b * SS) for a, b in ((x - 4, y0 - 9), (x + 4, y0 - 9), (x + 3, y0 + 1), (x - 3, y0 + 1))], 255), colour)
         f.dots([(x - 2, y0 - 7), (x - 2, y0 - 6), (x - 2, y0 - 5)], "#ffffff")
     if pose in (0, 3, 4): arm(-1, *((-12, 15) if pose != 3 else (-21, 6)))
     if pose in (0, 3, 4): arm(1, *((12, 15) if pose != 4 else (21, 6)))
@@ -170,8 +170,8 @@ def barkeeper(pose):
         f.add(lambda d: d.rounded_rectangle(s(cx + 11, shoulder + up - 12, cx + 20, shoulder + up + 4), 2 * SS, 255), "#c9c4f5")
         f.add(lambda d: d.rounded_rectangle(s(cx + 12, shoulder + up - 16, cx + 19, shoulder + up - 11), 2 * SS, 255), "#8fe6ff")
         arm(1, 17, up + 3)
-    if pose == 3: glass(cx - 21, shoulder + 5)
-    if pose == 4: glass(cx + 21, shoulder + 5)
+    if pose == 3: glass(cx - 21, shoulder + 5, "#ffb04a")
+    if pose == 4: glass(cx + 21, shoulder + 5, "#35e0f5")
     return Image.fromarray(f.px)
 
 
