@@ -91,6 +91,10 @@ class Recorder(private val timeOf: (frame: Long) -> Long?, private val done: (Fi
         val from = b.first + offset
         var waited = 0
         while (m.heard < from + n && waited < 600 && m.works) { Thread.sleep(5); waited += 5 }
+        if (waited >= 600) { // the mic has gone quiet for good: finish with the music alone
+            mic = null
+            return
+        }
         for (i in 0 until n) {
             val voice = m.sample(from + i) * VOICE
             for (side in 0..1) b.sound[2 * i + side] = soft(b.sound[2 * i + side] * UNDER_VOICE + voice)
