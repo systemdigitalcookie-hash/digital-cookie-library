@@ -20,14 +20,13 @@ def shade(c, by):
 
 
 class Figure:
-    def __init__(self, k=1):
-        self.k = k
-        self.px = np.zeros((int(H * k), int(W * k), 4), "u1")
+    def __init__(self):
+        self.px = np.zeros((H, W, 4), "u1")
 
     def add(self, draw, colour, light=True):
         """A flat shape with an ink line round it and a soft shaded side."""
         im = Image.new("L", (W * SS, H * SS)); draw(ImageDraw.Draw(im))
-        m = np.array(im.resize((int(W * self.k), int(H * self.k)), Image.BOX)) > 127
+        m = np.array(im.resize((W, H), Image.BOX)) > 127
         big = np.pad(m, 1); edge = np.zeros_like(m)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             edge |= np.roll(big, (dy, dx), (0, 1))[1:-1, 1:-1]
@@ -40,8 +39,7 @@ class Figure:
 
     def dots(self, points, colour):
         for x, y in points:
-            k = self.k
-            self.px[round(int(y) * k):round((int(y) + 1) * k), round(int(x) * k):round((int(x) + 1) * k)] = rgba(colour)
+            self.px[int(y), int(x)] = rgba(colour)
 
 
 def s(*v):
@@ -130,51 +128,6 @@ def dancer(look, pose):
     return Image.fromarray(f.px)
 
 
-def barkeeper(pose):
-    """Behind the bar: 0 stand, 1 shake high, 2 shake low, 3 hand a drink to the left, 4 to the right, 5 cheer."""
-    f = Figure(1.5)
-    skin, hair, shirt, vest = "#c98a62", "#4a2f8c", "#ffffff", "#35339f"
-    y, cx = 14 + (pose == 2), 28 + {3: -2, 4: 2}.get(pose, 0)
-    shoulder = y + 35
-    f.add(limb([(cx - 9, y + 12), (cx - 13, y + 22), (cx - 12, y + 33)], 7), shade(hair, .25))    # a side plait
-    def arm(side, hx, hy):
-        f.add(limb([(cx + side * 9, shoulder + 1), (cx + side * 13, shoulder + 3 + max(0, hy) * .6), (cx + hx, shoulder + hy)], 5.6), shirt)
-        f.add(lambda d: d.ellipse(s(cx + hx - 3.6, shoulder + hy - 3.6, cx + hx + 3.6, shoulder + hy + 3.6), 255), skin)
-    def glass(x, y0, colour):
-        f.add(lambda d: d.polygon([(a * SS, b * SS) for a, b in ((x - 4, y0 - 9), (x + 4, y0 - 9), (x + 3, y0 + 1), (x - 3, y0 + 1))], 255), colour)
-        f.dots([(x - 2, y0 - 7), (x - 2, y0 - 6), (x - 2, y0 - 5)], "#ffffff")
-    if pose in (0, 3, 4): arm(-1, *((-12, 15) if pose != 3 else (-21, 6)))
-    if pose in (0, 3, 4): arm(1, *((12, 15) if pose != 4 else (21, 6)))
-    if pose == 5: arm(-1, -20, -22); arm(1, 20, -22)
-    f.add(lambda d: d.polygon([(a * SS, b * SS) for a, b in ((cx - 10, y + 32), (cx - 6, y + 30), (cx + 6, y + 30), (cx + 10, y + 32), (36, y + 62), (20, y + 62))], 255), shirt)
-    for side in (-1, 1):
-        f.add(lambda d: d.polygon([(a * SS, b * SS) for a, b in ((cx + side * 10, y + 32), (cx + side * 6, y + 31), (cx + side * 1, y + 46), (28 + side * 1, y + 62), (28 + side * 9, y + 62))], 255), vest)
-    f.add(lambda d: d.polygon([(a * SS, b * SS) for a, b in ((cx - 5, y + 31), (cx, y + 33), (cx + 5, y + 31), (cx + 5, y + 37), (cx, y + 35), (cx - 5, y + 37))], 255), "#ff4fa8")
-    f.add(lambda d: d.ellipse(s(cx - 14, y + 4, cx + 14, y + 31), 255), skin)
-    hy = y + 4
-    f.add(lambda d: d.ellipse(s(cx - 2, hy - 10, cx + 10, hy + 2), 255), hair)
-    def fringe(d):
-        d.pieslice(s(cx - 15.5, hy - 3, cx + 15.5, hy + 27), 180, 360, 255)
-        d.polygon([(a * SS, b * SS) for a, b in ((cx - 15, hy + 11), (cx + 15, hy + 11), (cx + 14, hy + 16), (cx + 8, hy + 11), (cx - 4, hy + 17), (cx - 15, hy + 19))], 255)
-    f.add(fringe, hair)
-    f.dots([(cx - 9 + i, hy + 3 - (i > 2)) for i in range(6)], shade(hair, -.55))
-    ey, look = int(hy + 18), {3: -1, 4: 1}.get(pose, 0)
-    for ex in (cx - 6 + look, cx + 6 + look):
-        if pose in (1, 2, 5): f.dots([(ex - 1, ey + 1), (ex, ey), (ex + 1, ey), (ex + 2, ey + 1)], INK)
-        else: f.dots([(ex + a, ey + b) for a in (0, 1) for b in (-1, 0, 1)], INK); f.dots([(ex, ey - 1)], "#ffffff")
-    f.dots([(cx - 9, ey + 3), (cx - 8, ey + 3), (cx + 8, ey + 3), (cx + 9, ey + 3)], "#ff8fb4")
-    f.dots([(cx - 2 + look, ey + 4), (cx - 1 + look, ey + 5), (cx + look, ey + 5), (cx + 1 + look, ey + 5), (cx + 2 + look, ey + 4)], "#c9265f")
-    if pose in (1, 2):    # the shaker, beside her head
-        up = -12 if pose == 1 else 2
-        arm(-1, 9, up + 4)
-        f.add(lambda d: d.rounded_rectangle(s(cx + 11, shoulder + up - 12, cx + 20, shoulder + up + 4), 2 * SS, 255), "#c9c4f5")
-        f.add(lambda d: d.rounded_rectangle(s(cx + 12, shoulder + up - 16, cx + 19, shoulder + up - 11), 2 * SS, 255), "#8fe6ff")
-        arm(1, 17, up + 3)
-    if pose == 3: glass(cx - 21, shoulder + 5, "#ffb04a")
-    if pose == 4: glass(cx + 21, shoulder + 5, "#35e0f5")
-    return Image.fromarray(f.px)
-
-
 PEOPLE = [
     ("#ffd9c7", "#ff5fb4", "#35c9f5", "#35339f", "long", ""),
     ("#c98a62", "#35339f", "#ffe36e", "#5a2ec8", "spiky", "shades"),
@@ -192,11 +145,6 @@ if __name__ == "__main__":
         for pose in range(6):
             sheet.paste(dancer(look, pose), (pose * W, row * H))
     sheet.save(OUT / "dancers.png", optimize=True)
-    bar = Image.new("RGBA", (W * 3 // 2 * 6, H * 3 // 2))
-    for pose in range(6):
-        bar.paste(barkeeper(pose), (pose * (W * 3 // 2), 0))
-    bar.save(OUT / "barkeeper.png", optimize=True)
-    show = Image.new("RGBA", bar.size, "#4a3fc4"); show.alpha_composite(bar); show.resize((bar.width * 3, bar.height * 3), 0).save("/tmp/b.png")
     show = Image.new("RGBA", sheet.size, "#4a3fc4"); show.alpha_composite(sheet)
     show.crop((0, 0, W * 6, H * 4)).resize((W * 18, H * 12), Image.NEAREST).save("/tmp/club-a.png")
     show.crop((0, H * 4, W * 6, H * 8)).resize((W * 18, H * 12), Image.NEAREST).save("/tmp/club-b.png")

@@ -12,10 +12,10 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * The night club for the front screen, always wide: a crowd that dances to the song on the decks, and a bar
- * behind them where Gary and Norman get their drinks. The harder the song goes, the wilder they all get.
+ * The night club for the front screen, always wide: a crowd that dances to the song on the decks.
+ * The harder the song goes and the better the moves, the wilder they get.
  */
-class Club(private val board: Board, private val party: Party, dancers: Pixels, private val guests: Pixels, barkeeper: Pixels, private val write: (String) -> Pixels) {
+class Club(private val board: Board, private val party: Party, dancers: Pixels, private val write: (String) -> Pixels) {
     private val people = dancers.h / TALL
     /** [how far back: 0 near to 2 far][person][pose], the far ones sunk into the dark. */
     private val crowd = List(3) { far -> List(people) { who -> List(POSES) { pose ->
@@ -23,9 +23,6 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
             for (i in p.px.indices) if (p.px[i] < 0) p.px[i] = Pixels.mix(p.px[i], 0xFF35208C.toInt(), far * .2f)
         }
     } } }
-    private val keeper = List(POSES) { barkeeper.part(it * KEEPER, 0, KEEPER, barkeeper.h) }
-    private val heads = List(2) { who -> List(7) { guests.part(it * HEAD, who * HEAD, HEAD, HEAD) } }
-    private val bodies = List(2) { guests.part(HEAD * 7, it * HEAD, guests.w - HEAD * 7, 43) }
     private val sparks = Sparks(220)
     private var seenDrop = Long.MIN_VALUE / 2
     private var seenShout = 0L
@@ -38,22 +35,19 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
     fun draw(p: Pixels, millis: Long) {
         val dt = if (last < 0) 0f else ((millis - last) / 1000f).coerceIn(0f, .1f)
         last = millis
-        val counter = p.h * 2 / 5
-        val floor = counter + 28
-        val cx = p.w / 2
-        if (back.w != p.w || back.h != p.h) build(p.w, p.h, cx, counter, floor)
+        val floor = p.h * 2 / 5
+        if (back.w != p.w || back.h != p.h) build(p.w, p.h, floor)
         back.px.copyInto(p.px)
         floorLights(p, floor)
-        wall(p, cx - BAR - 14, -1, counter)
-        wall(p, cx + BAR + 14, 1, counter)
+        wall(p, -1, floor)
+        wall(p, 1, floor)
         ball(p, p.w / 8, 52, millis)
         ball(p, p.w * 7 / 8, 52, millis)
-        bar(p, cx, counter, millis)
         if (party.lead != null) for (i in 0 until 6) {
             val x = p.w * (.05f + .18f * i)
             p.beam(x, sin(party.beat * PI / 8 + i * 1.9).toFloat() * .7f, .1f, Flair.LIGHTS[(i + (party.beat / 4).toInt()) % 4], (.1 + .1 * party.strength + .1 * party.pulse * party.strength).toFloat(), p.h)
         }
-        dancers(p, counter, millis)
+        dancers(p, floor, millis)
 
         if (party.droppedAt != seenDrop) { seenDrop = party.droppedAt; sparks.confetti(p.w, 200, Flair.LIGHTS, 110f) }
         party.shout?.let { if (it.at != seenShout) { seenShout = it.at; if (it.text == "LEGEND!" || it.text == "GOT IT!") sparks.confetti(p.w, 200, Flair.LIGHTS, 110f) } }
@@ -61,7 +55,7 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
         title(p, millis)
     }
 
-    private fun build(w: Int, h: Int, cx: Int, counter: Int, floor: Int) {
+    private fun build(w: Int, h: Int, floor: Int) {
         back = Pixels(w, h)
         tile = ByteArray(w * h)
         val night = intArrayOf(0xFF1B1246.toInt(), 0xFF2A1B5E.toInt(), 0xFF3A2580.toInt(), 0xFF5A2E9E.toInt(), 0xFF8A3CB0.toInt())
@@ -79,33 +73,6 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
                 tile[y * w + x] = if (fx - fx.toInt() < 1.4f / (near * 16f)) -1 else ((row * 7 + fx.toInt() % 50 * 3) % 6).toByte()
             }
         }
-        // the back of the bar: two lit shelves of bottles
-        val b = Box(cx - BAR, TOP, BAR * 2, counter - TOP)
-        back.fill(b.x - 3, b.y - 3, b.w + 6, b.h + 3, Pixels.INK)
-        back.fill(b.x, b.y, b.w, b.h, 0xFF4A2F9E.toInt())
-        for (shelf in 0..1) {
-            val y = b.y + 27 + shelf * 29
-            for (row in 0 until 25) for (x in b.x until b.right) if (row * 16 / 25 > DITHER[(y + row) % 4 * 4 + x % 4]) back.dot(x, y - 24 + row, 0xFF7A4BD0.toInt())
-            var x = b.x + 4
-            var i = shelf * 5
-            while (x < b.right - 9) {
-                if (shelf == 0 && x in cx + 66..cx + 112) { x = cx + 113; continue } // room for Norman's antennas
-                val tall = 13 + (i * 7) % 8
-                val wide = 6 + (i * 5) % 3
-                val colour = BOTTLES[(i * 3) % BOTTLES.size]
-                back.fill(x - 1, y - tall - 1, wide + 2, tall + 1, Pixels.INK)
-                back.fill(x + wide / 2 - 2, y - tall - 6, 4, 6, Pixels.INK)
-                back.fill(x, y - tall, wide, tall, colour)
-                back.fill(x + wide / 2 - 1, y - tall - 5, 2, 6, colour)
-                back.fill(x + 1, y - tall + 1, 1, tall - 2, Pixels.mix(colour, -1, .6f))
-                back.fill(x, y - tall / 2, wide, 4, if (i % 2 == 0) 0xFFFFF0F8.toInt() else 0xFFFFE36E.toInt())
-                x += wide + 4 + i % 2
-                i++
-            }
-            back.fill(b.x, y, b.w, 1, -1)
-            back.fill(b.x, y + 1, b.w, 2, 0xFFFF7CC6.toInt())
-            back.fill(b.x, y + 3, b.w, 1, Pixels.INK)
-        }
     }
 
     private fun floorLights(p: Pixels, floor: Int) {
@@ -115,14 +82,13 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
         for (i in floor * p.w until p.px.size) { val t = tile[i].toInt(); p.px[i] = if (t < 0) 0xFF1B1246.toInt() else colours[t] }
     }
 
-    /** A wall of lamps that shows the song, from the bar at [edge] out to one [side]. The music runs outwards. */
-    private fun wall(p: Pixels, edge: Int, side: Int, counter: Int) {
-        val room = if (side < 0) edge else p.w - edge
-        val columns = (room - 8) / 14
-        val rows = (counter + 20 - TOP) / 12
-        if (columns < 1) return
+    /** One [side] of a wall of lamps that shows the song. The music runs outwards from the middle. */
+    private fun wall(p: Pixels, side: Int, floor: Int) {
+        val edge = p.w / 2
+        val columns = (edge - 12) / 14
+        val rows = (floor - TOP) / 12
         val wide = columns * 14 + 4
-        p.fill(if (side < 0) edge - wide else edge, counter + 24 - rows * 12 - 4, wide, rows * 12 + 4, Pixels.INK)
+        p.fill(if (side < 0) edge - wide else edge, floor - rows * 12 - 4, wide, rows * 12 + 5, Pixels.INK)
         val deck = party.lead
         val track = deck?.track
         for (c in 0 until columns) {
@@ -131,10 +97,10 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
                 val loud = track.full[Math.floorMod(bar, track.full.size)] * .6f + track.low[Math.floorMod(bar, track.low.size)] * .4f
                 (loud * rows).roundToInt().coerceIn(1, rows)
             }
-            val x = if (side < 0) edge - 15 - c * 14 else edge + 4 + c * 14
+            val x = if (side < 0) edge - 13 - c * 14 else edge + 1 + c * 14
             for (r in 0 until rows) {
                 val colour = if (r >= high) 0xFF35268A.toInt() else if (r > rows * .7) -1 else Pixels.mix(0xFF2FA4F5.toInt(), 0xFFFF4FA8.toInt(), r / (rows * .7f))
-                p.fill(x, counter + 12 - r * 12, 11, 9, colour)
+                p.fill(x, floor - 11 - r * 12, 11, 9, colour)
             }
         }
     }
@@ -161,86 +127,8 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
         }
     }
 
-    /**
-     * Gary on the left, Norman on the right, and the barkeeper in the middle. Every sixteen beats she
-     * shakes a drink and slides it to the next of them, who then empties it in three goes.
-     */
-    private fun bar(p: Pixels, cx: Int, counter: Int, millis: Long) {
-        val on = party.lead != null
-        val round = if (on) Math.floorMod(floor(party.beat / 16).toLong(), 2L).toInt() else 0
-        val beat = if (on) party.beat - floor(party.beat / 16) * 16 else 15.0
-        val dropped = millis - party.droppedAt < 4000
-        val count = if (on) Math.floorMod(floor(party.beat).toLong(), 64L).toInt() else 0
-        val half = if (party.part < .5) 0 else 1
-        val served = IntArray(2)
-
-        for (who in 0..1) {
-            val x = cx + (if (who == 0) -92 else 92)
-            // beats since this one's drink arrived, 0..32
-            val since = if (!on) 20.0 else (if (who == round) beat - 11 else beat + 5).let { if (it < 0) it + 32 else it }
-            val sip = on && SIPS.any { since > it && since < it + 1.6 }
-            served[who] = if (on && who == round && beat in 9.0..11.0) -1 else if (sip) 1 else 0
-            val full = if (!on) .6f else 1f - .31f * SIPS.count { since > it + .8 }
-            val nod = if (on) (3 * abs(sin(party.beat * PI))).roundToInt() else if (millis / 1100 % 2 == 0L) 1 else 0
-            val face = when {
-                dropped -> 5
-                sip -> 2
-                on && who == round && beat in 7.5..11.5 -> 6 // watching it come
-                party.strength > .6 || party.hype > .5 -> 3 + half
-                on -> if (count / 8 % 2 == 0) 1 else if (count % 8 == 7) 2 else 0
-                else -> if ((millis / 160 + who * 9) % 26 == 0L) 2 else 0
-            }
-            val sway = if (on) (2 * sin(party.beat * PI / 2 + who * PI)).roundToInt() else 0
-            p.draw(bodies[who], x - bodies[who].w / 2, counter + 2 - 41)
-            p.draw(heads[who][face], x - HEAD / 2 + sway, counter + 2 - 84 + nod)
-            if (sip) drink(p, x + (if (who == 0) 15 else -15), counter - 20 + nod, who, full)
-            else if (served[who] == 0) served[who] = 2 + (full * 100).toInt()
-        }
-
-        val pose = when {
-            !on -> 0
-            dropped -> 5
-            beat < 8 -> if (half == 0) 1 else 2
-            beat < 9 -> 3 + round
-            else -> 0
-        }
-        p.draw(keeper[pose], cx - KEEPER / 2, counter - 102 - if (on && pose == 0) (2 * abs(sin(party.beat * PI))).roundToInt() else 0)
-
-        // the counter, and what stands on it
-        val left = cx - BAR - 12
-        p.fill(left - 1, counter - 1, BAR * 2 + 26, 34, Pixels.INK)
-        p.fill(left, counter, BAR * 2 + 24, 2, 0xFFFFD3EC.toInt())
-        p.fill(left, counter + 2, BAR * 2 + 24, 4, 0xFFFF7CC6.toInt())
-        p.fill(left + 4, counter + 7, BAR * 2 + 16, 25, 0xFF35339F.toInt())
-        for (i in 0 until (BAR * 2 + 16) / 12) {
-            val lit = on && Math.floorMod(i - (party.beat * 2).toLong(), 4L) == 0L
-            p.fill(left + 7 + i * 12, counter + 11, 7, 5, if (lit) -1 else if (i % 2 == 0) 0xFFFF4FA8.toInt() else 0xFF2FA4F5.toInt())
-        }
-        for (who in 0..1) if (served[who] >= 2) drink(p, cx + (if (who == 0) -58 else 58), counter + 4, who, (served[who] - 2) / 100f)
-        if (on && beat in 9.0..11.0) {
-            val t = (beat - 9) / 2
-            val slide = 1 - (1 - t) * (1 - t) // quick at first, then it runs out
-            val side = if (round == 0) -1 else 1
-            drink(p, cx + side * (30 + 28 * slide).roundToInt(), counter + 4, round, 1f)
-        }
-    }
-
-    /** Something golden and short for Gary, something blue with a straw for Norman. [y] is the bottom of the glass. */
-    private fun drink(p: Pixels, x: Int, y: Int, who: Int, full: Float) {
-        val tall = if (who == 0) 12 else 16
-        val wide = if (who == 0) 11 else 9
-        val colour = if (who == 0) 0xFFFFB04A.toInt() else 0xFF35E0F5.toInt()
-        if (who == 1) { p.line(x, y - 6, x + 5, y - tall - 7, Pixels.INK, 3); p.line(x + 1, y - 6, x + 5, y - tall - 6, 0xFFFF7CC6.toInt(), 1) }
-        p.fill(x - wide / 2 - 1, y - tall - 1, wide + 2, tall + 2, Pixels.INK)
-        p.fill(x - wide / 2, y - tall, wide, tall, 0xFF8F86E8.toInt())
-        val level = ((tall - 2) * full.coerceIn(0f, 1f)).roundToInt()
-        p.fill(x - wide / 2 + 1, y - 1 - level, wide - 2, level, colour)
-        if (level > 1) p.fill(x - wide / 2 + 1, y - 1 - level, wide - 2, 1, -1)
-        p.fill(x - wide / 2, y - tall, 1, tall, 0xFFE4E0FF.toInt())
-    }
-
-    private fun dancers(p: Pixels, counter: Int, millis: Long) {
-        val first = counter + 86
+    private fun dancers(p: Pixels, floor: Int, millis: Long) {
+        val first = floor + 60
         val rows = max(3, (p.h - first) / 32 + 2)
         val scratch = board.mixer.decks.firstOrNull { it.held && it.track != null }
         val roll = board.mixer.decks.firstOrNull { it.pad.on && it.playing && it.pad.effect == Effect.MINI_LOOP }?.pad
@@ -279,13 +167,13 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
         }
     }
 
-    /** The song's name in neon over the bar, walking by when it is long. */
+    /** The song's name in neon over the crowd, walking by when it is long. */
     private fun title(p: Pixels, millis: Long) {
         val name = party.lead?.track?.title ?: board.mixer.decks.firstNotNullOfOrNull { it.track?.title } ?: return
         if (titles.size > 40) titles.clear()
         val s = titles.getOrPut(name) { write(name) }
         val k = 3
-        val room = BAR * 2 + 20
+        val room = 292
         val left = (p.w - room) / 2
         val wide = s.w * k
         val x = left + if (wide < room) (room - wide) / 2 else room - ((millis / 14) % (wide + room)).toInt()
@@ -301,14 +189,8 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
         const val WIDE = 56
         const val TALL = 94
         const val POSES = 6
-        const val HEAD = 56
-        const val KEEPER = 84
-        /** Half the width of the bar, and where its shelves begin. */
-        const val BAR = 136
-        const val TOP = 36
-        /** When a guest drinks, in beats after being served. */
-        val SIPS = doubleArrayOf(3.0, 11.0, 19.0)
-        val BOTTLES = intArrayOf(0xFFFF7CC6.toInt(), 0xFF35C9F5.toInt(), 0xFFFFB04A.toInt(), 0xFF6FE0B0.toInt(), 0xFFB9A2FF.toInt(), 0xFFFF5F8F.toInt(), 0xFF8BEBFF.toInt())
+        /** Where the wall of lamps begins. */
+        const val TOP = 34
         val FLOOR = intArrayOf(0xFFFF4FA8.toInt(), 0xFF2FA4F5.toInt(), 0xFF8A5CF0.toInt(), 0xFF35C9F5.toInt(), 0xFFFF7CC6.toInt(), 0xFF5A4BE0.toInt())
         /** Four beats each; the last two only come out when it's going well. */
         val DANCES = listOf(intArrayOf(1, 0, 1, 0), intArrayOf(2, 0, 3, 0), intArrayOf(2, 1, 3, 1), intArrayOf(4, 1, 4, 1), intArrayOf(5, 1, 2, 3))

@@ -88,7 +88,7 @@ class MainActivity : Activity(), Board.Songs {
         val view = DecksView(this, board, scene)
         setContentView(view)
         front = FrontScreen(this, scope, ::say) { screen ->
-            ClubView(screen, Club(board, scene.party, picture("dancers"), picture("guests"), picture("barkeeper"), ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
+            ClubView(screen, Club(board, scene.party, picture("dancers"), ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
         }
         scope.launch {
             WindowInfoTracker.getOrCreate(this@MainActivity).windowLayoutInfo(this@MainActivity).collect { info ->
