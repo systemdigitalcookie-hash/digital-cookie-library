@@ -32,7 +32,7 @@ class Club(private val board: Board, private val party: Party, private val dj: D
     fun draw(p: Pixels, millis: Long) {
         val dt = if (last < 0) 0f else ((millis - last) / 1000f).coerceIn(0f, .1f)
         last = millis
-        val floor = if (p.h > p.w) p.h * 45 / 100 else p.h * 52 / 100
+        val floor = if (p.h > p.w) p.h * 45 / 100 else p.h * 62 / 100
         if (back.w != p.w || back.h != p.h) build(p.w, p.h, floor)
         back.px.copyInto(p.px)
         val cx = p.w / 2
@@ -191,16 +191,20 @@ class Club(private val board: Board, private val party: Party, private val dj: D
         val name = party.lead?.track?.title ?: board.mixer.decks.firstNotNullOfOrNull { it.track?.title } ?: return
         if (titles.size > 40) titles.clear()
         val s = titles.getOrPut(name) { write(name) }
-        val k = if (p.h > p.w) 4 else 3
+        val tall = p.h > p.w
+        val k = if (tall) 4 else 3
+        // across the top, or beside her when the picture is wide
+        val left = if (tall) 0 else p.w * 2 / 3
+        val room = p.w - left
         val wide = s.w * k
-        val x = if (wide < p.w - 16) (p.w - wide) / 2 else p.w - ((millis / 14) % (wide + p.w)).toInt()
-        val y = if (p.h > p.w) 34 else 8 // clear of the camera and the clock
-        for (row in 0 until s.h) for (col in 0 until s.w) if (s.px[row * s.w + col] < 0) {
-            p.fill(x + col * k - 2, y + row * k - 2, k + 4, k + 4, 0xFF8A1F6E.toInt())
+        val x = left + if (wide < room - 16) (room - wide) / 2 else room - ((millis / 14) % (wide + room)).toInt()
+        val y = if (tall) 34 else 12 // clear of the camera and the clock
+        fun each(draw: (Int, Int, Int) -> Unit) {
+            for (row in 0 until s.h) for (col in 0 until s.w) if (s.px[row * s.w + col] < 0 && x + col * k - 2 >= left) draw(x + col * k, y + row * k, row)
         }
-        for (row in 0 until s.h) for (col in 0 until s.w) if (s.px[row * s.w + col] < 0) {
-            p.fill(x + col * k, y + row * k, k, k, if (party.pulse > .5) -1 else if (row < s.h / 2) 0xFFFFD3EC.toInt() else 0xFFFF7CC6.toInt())
-        }
+        each { a, b, _ -> p.fill(a - 2, b - 2, k + 4, k + 4, 0xFF8A1F6E.toInt()) }
+        val beat = party.pulse > .5
+        each { a, b, row -> p.fill(a, b, k, k, if (beat) -1 else if (row < s.h / 2) 0xFFFFD3EC.toInt() else 0xFFFF7CC6.toInt()) }
     }
 
     private companion object {
