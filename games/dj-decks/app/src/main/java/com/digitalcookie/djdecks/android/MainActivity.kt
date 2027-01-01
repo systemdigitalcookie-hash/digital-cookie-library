@@ -50,6 +50,8 @@ class MainActivity : Activity(), Board.Songs {
     /** Counts the songs asked for per deck, so that a slow one can't replace a later pick. */
     private val asked = IntArray(2)
     private lateinit var speaker: Speaker
+    /** While a file is being chosen, the other deck plays on. */
+    private var picking = false
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
         .setOnAudioFocusChangeListener { if (it < 0 && it != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) stopDecks() }
@@ -78,18 +80,22 @@ class MainActivity : Activity(), Board.Songs {
 
     override fun onStart() {
         super.onStart()
+        picking = false
         getSystemService(AudioManager::class.java).requestAudioFocus(focus)
         speaker.start()
     }
 
     override fun onStop() {
-        stopDecks()
-        speaker.stop()
-        getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
+        if (!picking) {
+            stopDecks()
+            speaker.stop()
+            getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
+        }
         super.onStop()
     }
 
     override fun onDestroy() {
+        speaker.stop()
         scope.cancel()
         reader.shutdownNow()
         super.onDestroy()
@@ -114,7 +120,8 @@ class MainActivity : Activity(), Board.Songs {
 
     override fun pickOwn(deck: Int) {
         val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
-        runCatching { startActivityForResult(pick, deck) }.onFailure { say("This phone has no file picker") }
+        picking = true
+        runCatching { startActivityForResult(pick, deck) }.onFailure { picking = false; say("This phone has no file picker") }
     }
 
     @Deprecated("The plain Activity way, enough for one picker")
