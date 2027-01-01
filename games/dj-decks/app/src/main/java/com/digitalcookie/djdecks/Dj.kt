@@ -34,11 +34,10 @@ class Look(
 )
 
 /** The DJ herself: [look] decides how she feels about what the decks are doing, [draw] moves her there and puts her on the stage. */
-class Dj(private val board: Board, private val art: Art) {
+class Dj(private val board: Board, private val party: Party, private val art: Art) {
     private var touchedAt = -1L
     private var heldAt = -1L
     private var wild = 0.0
-    private var droppedAt = Long.MIN_VALUE / 2
     private var lastAt = -1L
 
     /** A value that glides to where it is wanted; with [bounce] it overshoots and settles, like hair. */
@@ -69,11 +68,11 @@ class Dj(private val board: Board, private val art: Art) {
         val decks = board.mixer.decks
         if (touchedAt < 0 || board.touched) touchedAt = millis
         val on = decks.filter { it.playing && it.track != null }
-        val lead = on.maxByOrNull { it.level }
-        val beat = lead?.beat() ?: 0.0
-        val part = beat - floor(beat)
+        val lead = party.lead
+        val beat = party.beat
+        val part = party.part
         val count = Math.floorMod(floor(beat).toLong(), 32L).toInt()
-        val pulse = if (lead == null) 0.0 else exp(-4 * part)
+        val pulse = party.pulse
         val wave = if (lead == null) 0.0 else sin(beat * PI / 2)
         val half = if (lead == null) 0.0 else sin(beat * PI / 4)
 
@@ -137,11 +136,8 @@ class Dj(private val board: Board, private val art: Art) {
 
         if (lead != null) {
             // She hears the song breathe: quiet stretches make her dreamy, and the beat coming back blows her away.
-            val now = lead.punch(-.1, .5)
-            val earlier = lead.punch(-4.5, -.6)
-            if (now > .3 && earlier < .14 && millis - droppedAt > 6000) droppedAt = millis
-            if (millis - droppedAt < 1700) return Look(Eyes.STAR, Mouth.SHOUT, 11 * pulse - 2, 9 * wave, shrug = 9 * pulse, sway = 6 * wave, hairs = 1.0, blush = true, sign = Sign.SPARKLE)
-            if (now < .1 && lead.punch(-1.5, 1.5) < .12) return Look(if (count / 8 % 2 == 0) Eyes.CLOSED else Eyes.HALF, if (count % 8 < 4) Mouth.SING else Mouth.LINE,
+            if (millis - party.droppedAt < 1700) return Look(Eyes.STAR, Mouth.SHOUT, 11 * pulse - 2, 9 * wave, shrug = 9 * pulse, sway = 6 * wave, hairs = 1.0, blush = true, sign = Sign.SPARKLE)
+            if (party.dreamy) return Look(if (count / 8 % 2 == 0) Eyes.CLOSED else Eyes.HALF, if (count % 8 < 4) Mouth.SING else Mouth.LINE,
                 2.0, 9 * half, .5 * half, -.7, sway = 7 * half, hairs = .2, blush = true, hand = count / 8 == 3)
         }
         return when {
@@ -172,20 +168,37 @@ class Dj(private val board: Board, private val art: Art) {
         }
     }
 
-    /** Draws her with the corner of her picture at ([x], [y]). [glow] is the light on the headphones. */
-    fun draw(s: Pixels, x: Int, y: Int, millis: Long, glow: Int) {
+    private var now = Look(Eyes.OPEN, Mouth.SMILE)
+    private var at = 0L
+    private var bodyLean = 0.0
+    private var up = 0
+    private var tip = 0.0
+    private var facing = 0.0
+    private var raise = 0.0
+    private var down = 0
+    private var flow = 0.0
+    private var loose = 0.0
+
+    /** Moves her on to [millis]. Once per moment, however many screens show her. */
+    fun move(millis: Long) {
         val dt = if (lastAt < 0) 0.0 else ((millis - lastAt) / 1000.0).coerceIn(0.0, .1)
         lastAt = millis
-        val now = look(millis, dt)
-        val bodyLean = sway.to(now.sway, dt)
-        val up = shrug.to(now.shrug, dt).roundToInt()
-        val tip = lean.to(now.lean, dt)
-        val facing = turn.to(now.turn, dt)
-        val raise = nod.to(now.nod, dt)
-        val down = dip.to(now.dip, dt).roundToInt()
-        val flow = swing.to(tip * 1.3 + bodyLean * 1.5 - facing * 7, dt) - tip - bodyLean
-        val loose = hairs.to(now.hairs + facing * .3, dt)
+        at = millis
+        now = look(millis, dt)
+        bodyLean = sway.to(now.sway, dt)
+        up = shrug.to(now.shrug, dt).roundToInt()
+        tip = lean.to(now.lean, dt)
+        facing = turn.to(now.turn, dt)
+        raise = nod.to(now.nod, dt)
+        down = dip.to(now.dip, dt).roundToInt()
+        flow = swing.to(tip * 1.3 + bodyLean * 1.5 - facing * 7, dt) - tip - bodyLean
+        loose = hairs.to(now.hairs + facing * .3, dt)
+    }
 
+    /** Puts her on [s] with the corner of her picture at ([x], [y]). The lights on her headphones follow the music. */
+    fun show(s: Pixels, x: Int, y: Int) {
+        val millis = at
+        val glow = party.lead?.let { Pixels.mix(RING, -1, it.level.coerceIn(0f, 1f)) } ?: RING
         // Her body leans from the hips, the head from the neck, and the head's rows follow both.
         fun bodyAt(row: Int) = (bodyLean * (HEIGHT - row) / HEIGHT).roundToInt()
         val neck = bodyLean * (HEIGHT - NECK) / HEIGHT
@@ -196,7 +209,7 @@ class Dj(private val board: Board, private val art: Art) {
         fun part(p: Pixels, atX: Int, atY: Int, depth: Double, lift: Double = depth) {
             val dx = (facing * depth).roundToInt()
             val dy = (raise * lift * .8).roundToInt()
-            s.drawBent(p, hx + atX + dx, hy + atY + dy, Dj.RING, glow) { row -> headAt(row + atY) }
+            s.drawBent(p, hx + atX + dx, hy + atY + dy, RING, glow) { row -> headAt(row + atY) }
         }
 
         s.drawBent(art.back, hx - (facing * 3).roundToInt(), y + (down * .7).roundToInt()) { row ->
@@ -228,7 +241,7 @@ class Dj(private val board: Board, private val art: Art) {
         }
     }
 
-    companion object {
+    private companion object {
         /** The row her head turns about, and the height of her picture. */
         private const val NECK = 190
         private const val HEIGHT = 272

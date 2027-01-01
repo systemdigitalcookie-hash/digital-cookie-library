@@ -28,6 +28,8 @@ class Track(
     /** Loudness per short slice, 0..1, for the moving wave: low sounds and everything. */
     val low: FloatArray
     val full: FloatArray
+    /** How strong the beat is on average, over the whole song. */
+    val usual: Double
 
     init {
         val n = frames / framesPerBar + 1
@@ -46,6 +48,7 @@ class Track(
             val top = max(bars.max(), 1e-4f)
             for (i in bars.indices) bars[i] /= top
         }
+        usual = max(low.average(), .05)
     }
 
     companion object { const val BARS_PER_SECOND = 100 }

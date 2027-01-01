@@ -18,7 +18,7 @@ enum class Kind {
     /** The whole song in small, and the song passing the needle: both can be slid. */
     STRIP, WAVE,
     PAD, EFFECT, LOOP, SHORTER, LONGER,
-    SLOWER, AUTO, FASTER, RECORD, MIC, REPLAY,
+    SLOWER, AUTO, FASTER, RECORD, MIC, REPLAY, CLUB,
 }
 
 class Control(val kind: Kind, val deck: Int, val box: Box) {
@@ -112,6 +112,7 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
         controls += Control(Kind.CROSSFADER, 0, Box(mixer.x + 5, mixer.bottom - 32, mixer.w - 10, 26))
         controls += Control(Kind.RECORD, 0, Box(4, info[0].bottom + 4, 58, 20))
         controls += Control(Kind.MIC, 0, Box(65, info[0].bottom + 4, 42, 20))
+        controls += Control(Kind.CLUB, 0, Box(w - 109, info[1].bottom + 4, 44, 20))
         controls += Control(Kind.REPLAY, 0, Box(w - 62, info[1].bottom + 4, 58, 20))
     }
 

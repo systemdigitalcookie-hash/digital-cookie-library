@@ -151,6 +151,8 @@ class Deck {
     }
 
     val bpm get() = track?.let { it.bpm * pitch } ?: 0.0
+    /** How far into the song the needle is. */
+    val seconds get() = track?.let { needle / it.rate } ?: 0.0
 
     fun play() {
         if (follows?.playing == true) jump = Jump { needle += offBeat(phrase = true); speed = pitch }

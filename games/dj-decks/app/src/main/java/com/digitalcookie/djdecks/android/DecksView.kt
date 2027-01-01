@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import com.digitalcookie.djdecks.Board
@@ -29,6 +30,24 @@ class DecksView(context: Context, private val board: Board, private val scene: S
     private val target = Rect()
     private val stageTarget = Rect()
     private val plain = Paint().apply { isFilterBitmap = false }
+
+    private var felt = 0L
+
+    init {
+        board.feel = { touch ->
+            val now = SystemClock.uptimeMillis()
+            // no buzzing while the mic records, as it would be heard
+            val heard = board.songs.recorded >= 0 && board.songs.micOn
+            if (!heard && (touch != Board.Touch.TICK || now - felt > 28)) {
+                felt = now
+                performHapticFeedback(when (touch) {
+                    Board.Touch.TICK -> HapticFeedbackConstants.CLOCK_TICK
+                    Board.Touch.CLICK -> HapticFeedbackConstants.VIRTUAL_KEY
+                    Board.Touch.THUD -> HapticFeedbackConstants.CONFIRM
+                })
+            }
+        }
+    }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         arrange()

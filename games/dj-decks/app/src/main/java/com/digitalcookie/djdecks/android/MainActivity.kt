@@ -24,6 +24,7 @@ import androidx.window.layout.WindowInfoTracker
 import com.digitalcookie.djdecks.Art
 import com.digitalcookie.djdecks.Beats
 import com.digitalcookie.djdecks.Board
+import com.digitalcookie.djdecks.Club
 import com.digitalcookie.djdecks.Mixer
 import com.digitalcookie.djdecks.Pixels
 import com.digitalcookie.djdecks.Scene
@@ -55,6 +56,7 @@ class MainActivity : Activity(), Board.Songs {
     /** Counts the songs asked for per deck, so that a slow one can't replace a later pick. */
     private val asked = IntArray(2)
     private lateinit var speaker: Speaker
+    private lateinit var front: FrontScreen
     private val recorder = Recorder({ speaker.timeOf(it) }) { file -> runOnUiThread { recorded(file) } }
     private val settings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
     /** Whether the person wants their voice in the recording; it also takes the phone's permission. */
@@ -79,9 +81,13 @@ class MainActivity : Activity(), Board.Songs {
         library = Library(this)
         wantsMic = settings.getBoolean("mic", true)
         refresh()
-        val scene = Scene(board, Art(::picture), ::write)
+        val art = Art(::picture)
+        val scene = Scene(board, art, ::write)
         val view = DecksView(this, board, scene)
         setContentView(view)
+        front = FrontScreen(this, scope, ::say) { screen ->
+            ClubView(screen, Club(board, scene.party, scene.dj, art, picture("dancers"), ::write), settings.getInt("clubTurn", 0)) { settings.edit().putInt("clubTurn", it).apply() }
+        }
         scope.launch {
             WindowInfoTracker.getOrCreate(this@MainActivity).windowLayoutInfo(this@MainActivity).collect { info ->
                 view.crease = info.displayFeatures.filterIsInstance<FoldingFeature>()
@@ -97,9 +103,11 @@ class MainActivity : Activity(), Board.Songs {
         picking = false
         getSystemService(AudioManager::class.java).requestAudioFocus(focus)
         speaker.start()
+        front.resume()
     }
 
     override fun onStop() {
+        front.pause()
         if (!picking) {
             stopDecks()
             mixer.replay.playing = false
@@ -139,6 +147,15 @@ class MainActivity : Activity(), Board.Songs {
     private val micAllowed get() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     override val micOn get() = wantsMic
     override val voice get() = recorder.mic?.level ?: 0f
+
+    override val club get() = front.wanted
+    override fun toggleClub() {
+        front.toggle()
+        if (front.wanted && !settings.getBoolean("clubTip", false)) {
+            settings.edit().putBoolean("clubTip", true).apply()
+            say("Tap the front screen to turn the club round")
+        }
+    }
 
     override fun record() {
         if (recorder.seconds >= 0) recorder.stop()

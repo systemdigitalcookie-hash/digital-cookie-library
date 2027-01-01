@@ -44,7 +44,9 @@ class Scene(private val board: Board, private val art: Art, private val write: (
     private var cloudsAt = -1L
     private var still: Pixels? = null
     private var drawnFor: Layout? = null
-    private val dj = Dj(board, art)
+    val party = Party(board)
+    val dj = Dj(board, party, art)
+    private val flair = Flair(board, party)
     private val titles = HashMap<String, Pixels>()
 
     fun draw(out: Pixels, millis: Long) {
@@ -57,6 +59,8 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             drawnFor = l
         }
         if (titles.size > 200) titles.clear()
+        party.update(millis)
+        dj.move(millis)
         drawStage(l, millis)
         still!!.px.copyInto(out.px)
         for (d in 0..1) {
@@ -69,6 +73,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         out.fill(l.w / 2 - 3, top - 5, 6, 2, WHITE)
         out.fill(l.w / 2 - 2, top - 3, 4, 1, WHITE)
         drawMixer(out, l, millis)
+        flair.over(out, l, millis)
     }
 
     /** Sky, drifting clouds, city, the DJ, and the notes that rise while a song plays. */
@@ -88,13 +93,13 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
         backdrop.px.copyInto(s.px)
 
-        val loud = board.mixer.decks.filter { it.playing && it.track != null }.maxByOrNull { it.level }
-        val beat = loud?.beat() ?: 0.0
-        val part = beat - Math.floor(beat)
+        flair.under(s, millis)
         val x = (s.w - art.body.w) / 2
         val y = max(-2, l.waves[0].y * FINE - art.body.h + 8)
-        dj.draw(s, x, y, millis, if (loud == null) Dj.RING else Pixels.mix(Dj.RING, WHITE, loud.level.coerceIn(0f, 1f)))
-        if (loud != null) for (back in 0..3) {
+        dj.show(s, x, y)
+        val beat = party.beat
+        val part = party.part
+        if (party.lead != null) for (back in 0..3) {
             val n = Math.floor(beat).toLong() - back
             val age = (back + part) / 4
             val side = if (Math.floorMod(n, 2L) == 0L) -1 else 1
@@ -386,6 +391,11 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             p.text("MIC", r.x + 18, cy - 3, ink)
             // fills as it hears you
             if (on && seconds >= 0) p.fill(r.x + 2, r.bottom - 5, ((r.w - 4) * min(1f, board.songs.voice * 3)).toInt(), 2, 0xFFFF3B6B.toInt())
+        }
+        l.box(Kind.CLUB).let { r ->
+            val on = board.songs.club
+            button(p, r, 0, on, down(Kind.CLUB), "CLUB")
+            if (on && party.pulse > .5) p.fill(r.x + 3, r.y + 3 + if (down(Kind.CLUB)) 3 else 0, 3, 3, 0xFFFFE36E.toInt())
         }
         if (board.songs.hasRecording) l.box(Kind.REPLAY).let { r ->
             val on = mixer.replay.playing
