@@ -1,8 +1,12 @@
 package com.digitalcookie.djdecks
 
+import java.io.File
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+/** A song that can be picked: one of ours, or a file the person brought in. */
+class Song(val title: String, val label: Int, val asset: String? = null, val bpm: Double = 0.0, val file: File? = null)
 
 /** A song in memory: interleaved 16-bit stereo at the rate its file had. */
 class Track(

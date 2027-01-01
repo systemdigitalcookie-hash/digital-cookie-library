@@ -39,10 +39,11 @@ class Pixels(val w: Int, val h: Int, val px: IntArray = IntArray(w * h)) {
         for (i in 0..steps) fill(x0 + (x1 - x0) * i / steps - thick / 2, y0 + (y1 - y0) * i / steps - thick / 2, thick, thick, c)
     }
 
-    fun draw(s: Pixels, x: Int, y: Int, clip: Box = Box(0, 0, w, h)) {
-        for (row in max(y, clip.y) until min(y + s.h, clip.bottom)) for (col in max(x, clip.x) until min(x + s.w, clip.right)) {
+    /** Draws [s] with its corner at ([x], [y]), only inside [clip], with the colour [swap] changed to [with]. */
+    fun draw(s: Pixels, x: Int, y: Int, clip: Box = Box(0, 0, w, h), swap: Int = 0, with: Int = 0) {
+        for (row in max(y, max(0, clip.y)) until min(y + s.h, min(h, clip.bottom))) for (col in max(x, max(0, clip.x)) until min(x + s.w, min(w, clip.right))) {
             val c = s.px[(row - y) * s.w + col - x]
-            if (c ushr 24 > 127) px[row * w + col] = c
+            if (c < 0) px[row * w + col] = if (c == swap) with else c // a set top bit means the pixel is there
         }
     }
 

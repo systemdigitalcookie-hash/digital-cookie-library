@@ -24,7 +24,9 @@ class DecksView(context: Context, private val board: Board, private val scene: S
     private var size = 1
     private var picture = Pixels(1, 1)
     private var bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    private var stage = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     private val target = Rect()
+    private val stageTarget = Rect()
     private val plain = Paint().apply { isFilterBitmap = false }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -48,6 +50,11 @@ class DecksView(context: Context, private val board: Board, private val scene: S
 
     override fun onDraw(canvas: Canvas) {
         scene.draw(picture, System.currentTimeMillis())
+        val s = scene.stage
+        if (stage.width != s.w || stage.height != s.h) stage = Bitmap.createBitmap(s.w, s.h, Bitmap.Config.ARGB_8888)
+        stage.setPixels(s.px, 0, s.w, 0, 0, s.w, s.h)
+        stageTarget.set(0, 0, width, board.layout.show.h * height / picture.h)
+        canvas.drawBitmap(stage, null, stageTarget, plain)
         bitmap.setPixels(picture.px, 0, picture.w, 0, 0, picture.w, picture.h)
         canvas.drawBitmap(bitmap, null, target, plain)
         postInvalidateOnAnimation()

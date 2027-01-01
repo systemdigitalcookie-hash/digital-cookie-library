@@ -5,7 +5,7 @@ import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import android.net.Uri
+import java.io.File
 import java.nio.ByteBuffer
 
 /** Interleaved stereo read from a sound file. */
@@ -19,8 +19,7 @@ object AudioFile {
     fun readAsset(context: Context, name: String, progress: (Int) -> Unit) =
         context.assets.openFd(name).use { read(progress) { e -> e.setDataSource(it.fileDescriptor, it.startOffset, it.length) } }
 
-    fun readUri(context: Context, uri: Uri, progress: (Int) -> Unit) =
-        read(progress) { it.setDataSource(context, uri, null) }
+    fun readFile(file: File, progress: (Int) -> Unit) = read(progress) { it.setDataSource(file.path) }
 
     private fun read(progress: (Int) -> Unit, open: (MediaExtractor) -> Unit): Sound {
         val extractor = MediaExtractor()

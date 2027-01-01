@@ -10,9 +10,7 @@ import android.graphics.Paint
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -26,27 +24,30 @@ import com.digitalcookie.djdecks.Board
 import com.digitalcookie.djdecks.Mixer
 import com.digitalcookie.djdecks.Pixels
 import com.digitalcookie.djdecks.Scene
+import com.digitalcookie.djdecks.Song
 import com.digitalcookie.djdecks.Track
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 class MainActivity : Activity(), Board.Songs {
-    private class BuiltIn(val name: String, val file: String, val bpm: Double)
     private val builtIn = listOf(
-        BuiltIn("NEON KOI", "neon-koi.ogg", 120.0),
-        BuiltIn("ROOFTOP SODA", "rooftop-soda.ogg", 114.0),
-        BuiltIn("MOON ARCADE", "moon-arcade.ogg", 126.0),
-        BuiltIn("RAINY TAPE", "rainy-tape.ogg", 108.0),
+        Song("NEON KOI", 0, "neon-koi.ogg", 120.0),
+        Song("ROOFTOP SODA", 1, "rooftop-soda.ogg", 114.0),
+        Song("MOON ARCADE", 2, "moon-arcade.ogg", 126.0),
+        Song("RAINY TAPE", 3, "rainy-tape.ogg", 108.0),
     )
-    override val names = builtIn.map { it.name }
+    private lateinit var library: Library
+    override var all = builtIn
+        private set
 
     private val scope = MainScope()
     private val mixer = Mixer()
     private val board = Board(mixer, this)
     private val reader = Executors.newFixedThreadPool(2)
-    private val ready = arrayOfNulls<Track>(builtIn.size)
+    private val ready = ConcurrentHashMap<Song, Track>()
     /** Counts the songs asked for per deck, so that a slow one can't replace a later pick. */
     private val asked = IntArray(2)
     private lateinit var speaker: Speaker
@@ -65,7 +66,9 @@ class MainActivity : Activity(), Board.Songs {
         }
         window.setDecorFitsSystemWindows(false)
         speaker = Speaker(this, mixer)
-        val scene = Scene(board, Art(picture("sky"), picture("dj"), picture("dj-blink"), picture("labels")), ::write)
+        library = Library(this)
+        refresh()
+        val scene = Scene(board, Art(::picture), ::write)
         val view = DecksView(this, board, scene)
         setContentView(view)
         scope.launch {
@@ -74,8 +77,8 @@ class MainActivity : Activity(), Board.Songs {
                     .firstOrNull { it.state == FoldingFeature.State.HALF_OPENED && it.orientation == FoldingFeature.Orientation.HORIZONTAL }?.bounds
             }
         }
-        load(0, 0)
-        load(1, 1)
+        load(0, builtIn[0])
+        load(1, builtIn[1])
     }
 
     override fun onStart() {
@@ -111,29 +114,55 @@ class MainActivity : Activity(), Board.Songs {
 
     private fun stopDecks() = mixer.decks.forEach { it.playing = false }
 
-    override fun load(deck: Int, song: Int) = put(deck) { progress ->
-        ready[song] ?: builtIn[song].let {
-            val sound = AudioFile.readAsset(this, it.file, progress)
-            Track(it.name, sound.pcm, sound.rate, it.bpm, 0.0, 16, true, song)
-        }.also { ready[song] = it }
+    private fun refresh() { all = library.songs() + builtIn }
+
+    override fun load(deck: Int, song: Song) = put(deck) { progress ->
+        val file = song.file
+        if (file == null) ready.getOrPut(song) {
+            val sound = AudioFile.readAsset(this, song.asset!!, progress)
+            Track(song.title, sound.pcm, sound.rate, song.bpm, 0.0, 16, true, song.label)
+        } else {
+            val sound = AudioFile.readFile(file, progress)
+            if (sound.cut) runOnUiThread { say("Long song: only the first 12 minutes are loaded") }
+            val (bpm, first) = Beats.find(sound.pcm, sound.rate)
+            Track(song.title, sound.pcm, sound.rate, bpm, first, 1, false, song.label)
+        }
     }
 
-    override fun pickOwn(deck: Int) {
-        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+    override fun remove(song: Song) {
+        song.file?.delete()
+        refresh()
+    }
+
+    override fun import(deck: Int) {
+        // Some phones file music under odd names, so ask for those too.
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "application/ogg", "application/x-ogg", "application/x-flac"))
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         picking = true
         runCatching { startActivityForResult(pick, deck) }.onFailure { picking = false; say("This phone has no file picker") }
     }
 
     @Deprecated("The plain Activity way, enough for one picker")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null || requestCode !in 0..1) return
-        val title = titleOf(uri)
-        put(requestCode) { progress ->
-            val sound = AudioFile.readUri(this, uri, progress)
-            if (sound.cut) runOnUiThread { say("Long file: only the first 12 minutes are loaded") }
-            val (bpm, first) = Beats.find(sound.pcm, sound.rate)
-            Track(title, sound.pcm, sound.rate, bpm, first, 1, false, OWN_LABEL)
+        if (resultCode != RESULT_OK || data == null || requestCode !in 0..1) return
+        val picked = data.clipData?.let { clip -> List(clip.itemCount) { clip.getItemAt(it).uri } } ?: listOfNotNull(data.data)
+        val deck = requestCode
+        say(if (picked.size == 1) "Importing…" else "Importing ${picked.size} songs…")
+        reader.execute {
+            val added = mutableListOf<Song>()
+            val failed = mutableListOf<String>()
+            // last one first, so that the list, newest on top, keeps the order they were picked in
+            for (uri in picked.asReversed()) runCatching { library.add(uri) }.onSuccess(added::add).onFailure {
+                Log.w("DjDecks", "could not import", it)
+                failed += library.nameOf(uri)
+            }
+            runOnUiThread {
+                refresh()
+                if (failed.isNotEmpty()) say("Couldn't import: ${failed.joinToString()}. The app can't read ${if (failed.size == 1) "this file" else "these files"}.")
+                else if (added.size > 1) say("${added.size} songs imported")
+                if (added.size == 1 && picked.size == 1) load(deck, added[0]) else if (added.isNotEmpty()) board.openList(deck)
+            }
         }
     }
 
@@ -154,13 +183,6 @@ class MainActivity : Activity(), Board.Songs {
         }
     }
 
-    private fun titleOf(uri: Uri): String {
-        val name = runCatching {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
-        }.getOrNull()
-        return name?.substringBeforeLast('.') ?: "MY SONG"
-    }
-
     private fun say(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
     private fun picture(name: String): Pixels {
@@ -178,6 +200,4 @@ class MainActivity : Activity(), Board.Songs {
         Canvas(b).drawText(s, 0f, 8f, paint)
         return pixels(b)
     }
-
-    private companion object { const val OWN_LABEL = 4 }
 }

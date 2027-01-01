@@ -88,10 +88,6 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
 
     fun box(kind: Kind, deck: Int = 0) = controls.first { it.kind == kind && it.deck == deck }.box
 
-    /** The song list covers one whole deck. */
-    fun listRows(deck: Int, count: Int): List<Box> {
-        val body = bodies[deck]
-        val rowH = min(34, (body.h - 22) / count)
-        return List(count) { Box(body.x + 6, body.y + 18 + it * rowH, body.w - 12, rowH - 3) }
-    }
+    /** The song list covers one whole deck; its rows scroll in this part of it. */
+    fun listArea(deck: Int) = bodies[deck].let { Box(it.x + 5, it.y + 19, it.w - 10, it.h - 23) }
 }
