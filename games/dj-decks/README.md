@@ -2,7 +2,7 @@
 
 Two record decks for a foldable Android phone, in pixel art. Spin and scratch the records, mix with the
 crossfader, a volume fader and a bass knob for each side, and bring in your own sound files with SONGS, IMPORT SONGS.
-Loops, a remembered cue spot, AUTO BPM for both decks, and REC keeps a mix to play back. Files are copied into the app and stay in its list. Nothing leaves the phone: the app has no internet permission.
+Loops, a remembered cue spot, AUTO BPM for both decks, and REC keeps a mix to play back, with your voice if MIC is on. Files are copied into the app and stay in its list. Nothing leaves the phone: the app has no internet permission.
 
 Opened flat, the decks sit under the waves. Half folded like a laptop, the waves stand on the top half and
 everything you press lies on the bottom one.

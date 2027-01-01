@@ -140,6 +140,16 @@ class Deck {
     /** Plays at [bpm], whatever the song's own tempo. */
     fun setBpm(bpm: Double) { track?.let { follows = null; pitch = (bpm / it.bpm).coerceIn(.6, 1.6) } }
 
+    /** How strong the beat is, 0..1, on average from [from] to [to] seconds away from the needle. */
+    fun punch(from: Double, to: Double): Double {
+        val t = track ?: return 0.0
+        val first = ((needle / t.rate + from) * Track.BARS_PER_SECOND).toInt()
+        val last = ((needle / t.rate + to) * Track.BARS_PER_SECOND).toInt()
+        var sum = 0.0
+        for (i in first until last) sum += if (t.loops) t.low[Math.floorMod(i, t.low.size)] else t.low.getOrElse(i) { 0f }
+        return sum / max(1, last - first)
+    }
+
     val bpm get() = track?.let { it.bpm * pitch } ?: 0.0
 
     fun play() {

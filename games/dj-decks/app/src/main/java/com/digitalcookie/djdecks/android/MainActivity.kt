@@ -1,7 +1,9 @@
 package com.digitalcookie.djdecks.android
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -53,7 +55,11 @@ class MainActivity : Activity(), Board.Songs {
     /** Counts the songs asked for per deck, so that a slow one can't replace a later pick. */
     private val asked = IntArray(2)
     private lateinit var speaker: Speaker
-    private val recorder = Recorder { file -> runOnUiThread { recorded(file) } }
+    private val recorder = Recorder({ speaker.timeOf(it) }) { file -> runOnUiThread { recorded(file) } }
+    private val settings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+    /** Whether the person wants their voice in the recording; it also takes the phone's permission. */
+    private var wantsMic = true
+    private var recordAfterAsking = false
     private var lastMix: Song? = null
     /** While a file is being chosen, the other deck plays on. */
     private var picking = false
@@ -71,6 +77,7 @@ class MainActivity : Activity(), Board.Songs {
         window.setDecorFitsSystemWindows(false)
         speaker = Speaker(this, mixer, recorder)
         library = Library(this)
+        wantsMic = settings.getBoolean("mic", true)
         refresh()
         val scene = Scene(board, Art(::picture), ::write)
         val view = DecksView(this, board, scene)
@@ -105,6 +112,7 @@ class MainActivity : Activity(), Board.Songs {
 
     override fun onDestroy() {
         speaker.stop()
+        closeMic()
         scope.cancel()
         reader.shutdownNow()
         super.onDestroy()
@@ -128,11 +136,49 @@ class MainActivity : Activity(), Board.Songs {
     override val recorded get() = recorder.seconds
     override val hasRecording get() = lastMix != null
 
+    private val micAllowed get() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    override val micOn get() = wantsMic
+    override val voice get() = recorder.mic?.level ?: 0f
+
     override fun record() {
-        if (recorder.seconds >= 0) recorder.stop() else recorder.start(library.newRecording(), speaker.rate, speaker.burst)
+        if (recorder.seconds >= 0) recorder.stop()
+        else if (wantsMic && !micAllowed) { recordAfterAsking = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC) }
+        else startRecording()
+    }
+
+    private fun startRecording() {
+        if (wantsMic) openMic()
+        recorder.start(library.newRecording(), speaker.rate, speaker.burst)
+    }
+
+    override fun toggleMic() {
+        setMic(!wantsMic)
+        if (wantsMic && !micAllowed) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC)
+        else if (recorder.seconds >= 0) { if (wantsMic) openMic() else closeMic() }
+    }
+
+    private fun setMic(on: Boolean) { wantsMic = on; settings.edit().putBoolean("mic", on).apply() }
+
+    private fun openMic() {
+        val mic = Mic(this, speaker.rate)
+        if (mic.works) recorder.mic = mic else say("The mic didn't open, so this records the music only")
+    }
+
+    private fun closeMic() { recorder.mic?.close(); recorder.mic = null }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode != ASK_MIC) return
+        val go = recordAfterAsking
+        recordAfterAsking = false
+        if (!micAllowed) {
+            setMic(false)
+            say(if (go) "Recording the music only" else "To use the mic, allow it for DJ Decks in the phone's settings")
+        } else if (recorder.seconds >= 0) openMic()
+        if (go) startRecording()
     }
 
     private fun recorded(file: File?) {
+        closeMic()
         val mix = file?.let(library::keep)
         refresh()
         say(if (mix != null) "Saved as ${mix.title}. Tap MIX to hear it, or find it in SONGS." else "That recording didn't work")
@@ -235,4 +281,6 @@ class MainActivity : Activity(), Board.Songs {
         Canvas(b).drawText(s, 0f, 8f, paint)
         return pixels(b)
     }
+
+    private companion object { const val ASK_MIC = 7 }
 }

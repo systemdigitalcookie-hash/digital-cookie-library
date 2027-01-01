@@ -1,19 +1,17 @@
-"""Draws the DJ: long dark hair with a straight fringe, clear rose-gold glasses, cat-ear headphones,
-a white and navy track jacket and blue mitts. Shapes are drawn big as curves and settled into clean
-single pixels."""
+"""Draws the DJ. She is an original character: short fluffy blue hair with cyan tips, cat-ear headphones,
+a white and navy track jacket, and mitts on the rare moment a hand shows. What she feels is in her face,
+hair and shoulders. Shapes are drawn big as curves and settled into clean single pixels."""
 import numpy as np
 from PIL import Image, ImageDraw
 
 W, H, SS = 256, 272, 4
 INK = "#2a1b5e"
-HAIR = ["#24172f", "#34213a", "#492f48", "#6b4557", "#a0727c", "#f0c9c9"]
-LINE = "#1b1027"
-SKIN = ["#ffe8d9", "#ffd0bd", "#fbab9f", "#d9776f"]
-GOLD = ["#8a3c55", "#e27f86", "#ffcfc4"]
-DROP = ["#6cb8ff", "#8fe6ff"]
-MITT = ["#2f5fd6", "#4f8ff7", "#8cc6ff", "#dcefff"]
+HAIR = ["#2b3fb0", "#3460dc", "#4687f6", "#6cb8ff", "#8fe6ff", "#d9f8ff"]
+LINE = "#22308f"
+SKIN = ["#fff0ea", "#ffd9d6", "#ffb4c6", "#e8809f"]
 PINK = ["#a81f7c", "#dc3397", "#ff55ad", "#ff90cc", "#ffd3ec"]
 WHITE = ["#8f8ae0", "#bdb9f6", "#dedcff", "#fbf9ff"]
+MITT = ["#c92f8f", "#ff6db8", "#ffa6d6", "#ffe3f4"]
 NAVY = ["#211c6b", "#35339f", "#5452cc"]
 
 
@@ -120,25 +118,32 @@ Y, X = np.mgrid[0:H, 0:W]
 CHECK = (X + Y) % 2 == 0
 
 
-def strand(s, points, lit=False):
-    """One lock of hair: darker along one side, a thread of light along the other."""
+def strand(s, points, tip, lit=False):
+    """One lock of hair: darker along one side, paler towards its tip."""
     m = blob(points)
     s.put(m, HAIR[2], LINE)
-    s.on(m & ~moved(m, -3, 0), HAIR[1])
+    s.on(m & ~moved(m, -4, 1), HAIR[1])
+    s.on((Y > tip - 20) & ((Y > tip - 15) | CHECK), HAIR[3])
+    s.on((Y > tip - 9) & ((Y > tip - 6) | CHECK), HAIR[4])
     if lit:
-        s.on(m & ~moved(m, 2, 0), HAIR[3])
+        s.on(m & ~moved(m, 3, 0), HAIR[3])
     return m
 
 
 def hair_back():
     s = Sheet()
-    m = blob([(64, 64), (50, 104), (46, 150), (44, 196), (42, 226), (52, 240, 1), (60, 232), (70, 246, 1), (84, 236), (128, 226), (172, 236),
-              (186, 246, 1), (196, 232), (204, 240, 1), (214, 226), (212, 196), (210, 150), (206, 104), (192, 64), (128, 30)])
+    shape = [(64, 64), (50, 104), (47, 142), (39, 168), (22, 181, 1), (43, 184), (37, 201, 1), (58, 193), (66, 207, 1), (84, 190),
+             (128, 184), (172, 190), (190, 207, 1), (198, 193), (219, 201, 1), (213, 184), (234, 181, 1), (217, 168), (209, 142), (206, 104), (192, 64), (128, 30)]
+    m = blob(shape)
     s.put(m, HAIR[0], INK)
     for side in (lambda p: p, mirror):
-        for a in ([(56, 120), (51, 170), (50, 228)], [(64, 130), (59, 180), (60, 232)], [(74, 150), (70, 190), (72, 236)]):
-            s.on(brush(side(a), [1, 3, 1]), HAIR[1], m)
-        s.on(brush(side([(53, 196), (50, 214), (52, 232)]), [.6, 2.4, 1]), HAIR[3], m)
+        for a, tip in (([(60, 120), (50, 158), (26, 180, 1), (50, 178), (68, 150)], 181),
+                       ([(70, 130), (60, 176), (40, 199, 1), (62, 190), (80, 160)], 200),
+                       ([(84, 140), (74, 180), (67, 204, 1), (84, 190), (96, 160)], 204)):
+            k = blob(side(a)) & m
+            s.on(k, HAIR[1], m)
+            s.on(k & (Y > tip - 14) & ((Y > tip - 10) | CHECK), HAIR[2], m)
+            s.on(k & (Y > tip - 6), HAIR[3], m)
     return s
 
 
@@ -176,7 +181,7 @@ def body():
     return s
 
 
-FACE = [(74, 80), (72, 112), (74, 138), (82, 158), (99, 173), (117, 181), (128, 182.5), (139, 181), (157, 173), (174, 158), (182, 138), (184, 112), (182, 80)]
+FACE = [(74, 80), (73, 112), (77, 138), (87, 157), (106, 173), (121, 181), (128, 182.5), (135, 181), (150, 173), (169, 157), (179, 138), (183, 112), (182, 80)]
 
 
 def eye(s, flip, mood):
@@ -186,6 +191,17 @@ def eye(s, flip, mood):
     brow = {"wide": -8, "star": -5, "sad": 0, "focus": 5}.get(mood, 0)
     tilt = {"focus": 5, "sad": -6}.get(mood, 0)   # towards the nose: down when focused, up when sad
     s.on(brush(side([(88, 111 + brow), (100, 107 + brow + tilt * .4), (113, 111 + brow + tilt)]), [1, 2.4, 1.4]), HAIR[1], face)
+    if mood == "dizzy":            # a spiral
+        turns = np.linspace(0, 4.4 * np.pi, 26)
+        s.on(oval(cx, 135, 15, 18), "#ffffff", face)
+        s.on(brush([(cx + (1 + t * .95) * np.cos(t) * (1 if not flip else -1), 135 + (1 + t * 1.12) * np.sin(t)) for t in turns], [2.6]), INK, face)
+        return
+    if mood == "heart":
+        h = blob([(cx, 127), (cx + 7, 120), (cx + 15, 126), (cx + 13, 137), (cx, 152, 1), (cx - 13, 137), (cx - 15, 126), (cx - 7, 120)])
+        s.on(h | ring(h), INK, face); s.on(h, PINK[2], face)
+        s.on(h & ~moved(h, -3, -3), PINK[1], face); s.on(oval(cx - 7, 128, 3, 4, 30), "#ffffff", face)
+        s.on(brush(side([(83, 124), (92, 116), (104, 114), (116, 119)]), [1.5, 3.6, 3.6, 1.5]), INK, face)
+        return
     if mood in ("closed", "happy", "squeeze"):
         if mood == "squeeze":      # > <
             s.on(brush(side([(88, 126), (110, 136)]), [3.4, 3.6]), INK, face)
@@ -207,13 +223,13 @@ def eye(s, flip, mood):
     small = mood == "wide"
     px, py = cx + look, 135
     iris = oval(px, py, 9 if small else 13.4, 12 if small else 18) & white
-    s.on(iris, "#3a1b22", face)
+    s.on(iris, "#3b1f9e", face)
     star = mood == "star"
     tones = ((126, "#a81f9e"), (132, "#e63fb0"), (138, "#ff6fc0"), (143, "#ff9ad4"), (147, "#ffd3ec")) if star else \
-            ((128, "#57291f"), (134, "#7d3f28"), (139, "#ab6238"), (143, "#db9450"), (147, "#ffcf8f"))
+            ((128, "#5a34d6"), (134, "#8a4af0"), (139, "#d65cf0"), (143, "#ff86cf"), (147, "#ffc4e6"))
     for top, colour in tones:
         s.on(iris & ((Y > top) | ((Y > top - 2) & CHECK)), colour, face)
-    s.on(iris & ~(oval(px, py, 7.8 if small else 12, 10.8 if small else 16.6)), "#3a1b22", face)
+    s.on(iris & ~(oval(px, py, 7.8 if small else 12, 10.8 if small else 16.6)), "#3b1f9e", face)
     if star:
         a = [np.pi * (i / 5 - .5) for i in range(10)]
         s.on(blob([(px + (9.5 if i % 2 == 0 else 4) * np.cos(t), 135 + (9.5 if i % 2 == 0 else 4) * np.sin(t), 1) for i, t in enumerate(a)]) & iris, "#fff3a8", face)
@@ -221,7 +237,7 @@ def eye(s, flip, mood):
     else:
         s.on(oval(px, 134, 2.6 if small else 4.6, 3.6 if small else 7) & iris, INK, face)
         if not small:
-            s.on(oval(px, 137.5, 2, 2.6) & iris, "#7d3f28", face)
+            s.on(oval(px, 137.5, 2, 2.6) & iris, "#8a4af0", face)
         s.on(oval(px - (3.5 if small else 5), 127 + drop + (4 if small else 0), 2.6 if small else 4.8, 3 if small else 6, 20) & white, "#ffffff", face)
         s.on(oval(px + (3 if small else 6), 142 - (2 if small else 0), 1.6 if small else 2.4, 1.8 if small else 2.8) & white, "#ffffff", face)
     if mood == "sad":
@@ -230,12 +246,13 @@ def eye(s, flip, mood):
     s.on(brush(side(lid), [2, 5, 5.2, 4.4, 3.4, 1.2]), INK, face)
     for a in ([(87, 124 + drop), (80, 121 + drop)], [(85, 129 + drop), (78, 129 + drop)], [(91, 119 + drop), (86, 114 + drop)]):
         s.on(brush(side(a), [3, .8]), INK, face)
-    s.on(brush(side([(92, 153), (101, 155), (109, 153)]), [.8, 1.6, .8]), "#9c5058", face)
+    s.on(brush(side([(92, 153), (101, 155), (109, 153)]), [.8, 1.6, .8]), "#7a3b8c", face)
 
 
 EYES = {"open": ("open",) * 2, "half": ("half",) * 2, "closed": ("closed",) * 2, "happy": ("happy",) * 2, "wink": ("open", "happy"),
         "star": ("star",) * 2, "wide": ("wide",) * 2, "focus": ("focus",) * 2, "sad": ("sad",) * 2, "squeeze": ("squeeze",) * 2,
-        "left": ("left",) * 2, "right": ("right",) * 2}
+        "left": ("left",) * 2, "right": ("right",) * 2,
+        "heart": ("heart",) * 2, "dizzy": ("dizzy",) * 2, "smirk": ("half", "open")}
 
 
 def eyes(mood):
@@ -245,7 +262,7 @@ def eyes(mood):
     return s
 
 
-MOUTHS = ("smile", "laugh", "sing", "oh", "cat", "line", "pout")
+MOUTHS = ("smile", "laugh", "sing", "oh", "cat", "line", "pout", "shout", "grin", "tongue", "wavy", "yawn")
 
 
 def mouth(kind):
@@ -261,6 +278,22 @@ def mouth(kind):
         s.on(oval(128, 173.5, 6, 4.5), "#ff7fa0"); s.on(Y < 162, "#ffffff")
     elif kind == "oh":
         s.put(oval(128, 166, 4.2, 5.4), "#a8205c", INK); s.on(oval(128, 169.5, 3, 2.4), "#ff7fa0")
+    elif kind == "shout":
+        s.put(blob([(112, 157), (128, 155.5), (144, 157), (143, 168), (136, 178), (128, 180.5), (120, 178), (113, 168)]), "#a8205c", INK)
+        s.on(oval(128, 180, 10, 7.5), "#ff7fa0"); s.on(Y < 160.5, "#ffffff")
+    elif kind == "grin":
+        m = blob([(112, 159, 1), (128, 162), (144, 159, 1), (139, 169), (128, 172.5), (117, 169)])
+        s.put(m, "#ffffff", INK); s.on(brush([(115, 165), (128, 167.5), (141, 165)], [1]), WHITE[1])
+        for x in (121, 128, 135):
+            s.on((X == x) & (Y > 160), WHITE[2])
+    elif kind == "tongue":
+        t = blob([(127, 165), (137, 164), (138, 172), (133, 176.5), (128, 173)])
+        s.put(t, "#ff7fa0", INK); s.on(brush([(132.5, 167), (133, 172)], [1.2]), "#e0507c")
+        s.on(brush([(115, 161), (121, 166), (128, 166.5), (135, 166), (141, 161)], [1.4, 2.2, 2.2, 2.2, 1.4]), INK, everywhere)
+    elif kind == "wavy":
+        s.on(brush([(114, 166), (119, 162.5), (124, 166.5), (129, 162.5), (134, 166.5), (138, 163), (142, 166)], [1.4, 2.3, 2.3, 2.3, 2.3, 2.3, 1.4]), INK, everywhere)
+    elif kind == "yawn":
+        s.put(oval(128, 169, 8, 10.5), "#a8205c", INK); s.on(oval(128, 177, 6.5, 5), "#ff7fa0")
     elif kind == "cat":
         s.on(brush([(115, 161), (119, 166), (124, 166), (128, 161.5)], [1.4, 2.2, 2.2, 1.6]), INK, everywhere)
         s.on(brush([(128, 161.5), (132, 166), (137, 166), (141, 161)], [1.6, 2.2, 2.2, 1.4]), INK, everywhere)
@@ -277,7 +310,7 @@ def face():
     s.put(m, SKIN[0])
     s.on(m & ~moved(m, -5, -2) & (X > 128) & (Y > 120), SKIN[1])
     # shade cast by the fringe
-    s.on(blob([(70, 70), (74, 126), (100, 124), (128, 126), (156, 124), (182, 126), (186, 70)]), SKIN[1])
+    s.on(blob([(70, 70), (74, 124), (84, 112), (92, 122), (106, 112), (118, 126), (130, 116), (142, 124), (156, 112), (168, 122), (184, 124), (186, 70)]), SKIN[1])
     for cx in (87, 168):
         s.on(oval(cx, 153, 9, 4.6) & CHECK, SKIN[2], m)
         s.on(oval(cx, 153, 6.5, 3.2), SKIN[2], m)
@@ -290,62 +323,35 @@ def face():
 
 
 def hair_front(s):
-    crown = blob([(62, 128), (57, 96), (64, 60), (88, 32), (128, 21), (168, 32), (192, 60), (199, 96), (194, 128), (180, 100), (128, 92), (76, 100)])
+    crown = blob([(62, 128), (57, 96), (64, 60), (88, 32), (128, 21), (168, 32), (192, 60), (199, 96), (194, 128), (180, 104), (128, 92), (76, 104)])
     s.put(crown, HAIR[2], LINE)
     s.on(crown & ~moved(crown, -7, 2), HAIR[1])
-    # long hair down both sides of the face, over the jacket, turning in at the ends
-    for side, lit in ((lambda p: p, True), (mirror, False)):
-        m = strand(s, side([(70, 76), (60, 112), (57, 150), (55, 190), (58, 222), (70, 246, 1), (76, 236), (83, 244, 1), (86, 222), (82, 190), (78, 160), (76, 130), (86, 92)]), lit)
-        for a, w in (([(68, 110), (64, 160), (66, 226)], 1.8), ([(74, 130), (71, 176), (76, 232)], 1.8), ([(62, 130), (60, 180), (62, 216)], 1.2)):
-            s.on(brush(side(a), [.5, w, .5]), HAIR[1] if lit else HAIR[0], m)
-        s.on(brush(side([(66, 186), (67, 206), (73, 228)]), [.5, 2.2, .6]), HAIR[4] if lit else HAIR[3], m)
-        s.on(brush(side([(61, 196), (62, 212), (67, 230)]), [.5, 1.4, .5]), HAIR[3], m)
-    # a straight, full fringe: even ends just over the glasses
-    for a, lit in (([(84, 60), (70, 88), (69, 110), (72, 127, 1), (82, 125, 1), (86, 108), (100, 84)], True),
-                   ([(172, 60), (186, 88), (187, 110), (184, 127, 1), (174, 125, 1), (170, 108), (156, 84)], False),
-                   ([(98, 56), (82, 88), (80, 108), (82, 123, 1), (88, 120, 1), (95, 122, 1), (99, 104), (110, 80)], True),
-                   ([(158, 56), (174, 88), (176, 108), (174, 124, 1), (168, 120, 1), (160, 122, 1), (157, 104), (146, 80)], False),
-                   ([(146, 54), (160, 86), (163, 106), (161, 121, 1), (154, 118, 1), (147, 121, 1), (144, 102), (134, 78)], False),
-                   ([(112, 54), (96, 86), (93, 106), (94, 120, 1), (101, 118, 1), (108, 123, 1), (112, 102), (122, 78)], True),
-                   ([(132, 52), (146, 84), (149, 104), (148, 120, 1), (140, 117, 1), (132, 122, 1), (129, 102), (126, 76)], False),
-                   ([(122, 52), (108, 84), (106, 104), (107, 119, 1), (113, 116, 1), (121, 114, 1), (126, 100), (134, 76)], True)):
-        strand(s, [(x, y - 7, *sharp) if sharp else (x, y) for x, y, *sharp in a], lit)
+    # long locks in front of the ears, then the fringe, outside to inside
+    strand(s, [(68, 78), (61, 112), (64, 142), (76, 171, 1), (80, 146), (80, 122), (90, 92)], 171, True)
+    strand(s, [(188, 78), (195, 112), (192, 142), (180, 171, 1), (176, 146), (176, 122), (166, 92)], 171)
+    strand(s, [(84, 62), (70, 90), (68, 110), (71, 128, 1), (77, 119, 1), (83, 130, 1), (92, 112), (102, 92), (108, 70)], 130, True)
+    strand(s, [(172, 62), (185, 90), (187, 112), (183, 134, 1), (177, 121, 1), (172, 128, 1), (164, 108), (152, 90), (148, 70)], 133)
+    strand(s, [(152, 58), (167, 84), (171, 106), (170, 124, 1), (161, 111, 1), (155, 119, 1), (146, 102), (138, 86), (134, 64)], 123)
+    strand(s, [(102, 56), (85, 86), (82, 104), (84, 121, 1), (91, 112, 1), (99, 126, 1), (109, 106), (117, 88), (122, 62)], 125, True)
+    strand(s, [(146, 54), (154, 82), (157, 102), (154, 120, 1), (146, 107, 1), (140, 114, 1), (132, 98), (128, 82), (124, 58)], 119)
+    strand(s, [(114, 52), (102, 82), (103, 102), (110, 117, 1), (115, 108, 1), (129, 131, 1), (134, 110), (136, 86), (132, 54)], 130, True)
     # blend the roots back into the crown
-    roots = blob([(64, 88), (66, 58), (90, 34), (128, 24), (166, 34), (190, 58), (192, 88), (170, 80), (128, 74), (86, 80)])
+    roots = blob([(64, 84), (66, 58), (90, 34), (128, 24), (166, 34), (190, 58), (192, 84), (170, 72), (128, 66), (86, 72)])
     s.last = roots | crown
     s.on(roots, HAIR[2], roots)
     s.on(roots & ~moved(roots, -7, 3) & (X > 128), HAIR[1], roots)
-    for a in ([(122, 27), (100, 44), (86, 82)], [(124, 27), (110, 46), (100, 80)], [(127, 27), (121, 46), (115, 78)], [(129, 27), (130, 46), (130, 76)],
-              [(130, 27), (142, 46), (147, 78)], [(132, 27), (156, 44), (163, 80)], [(118, 27), (84, 46), (70, 84)], [(138, 27), (172, 46), (187, 84)]):
+    for a in ([(122, 27), (100, 44), (86, 78)], [(124, 27), (110, 46), (101, 78)], [(127, 27), (124, 46), (126, 66)],
+              [(130, 27), (140, 46), (144, 66)], [(132, 27), (156, 44), (166, 70)], [(118, 27), (84, 46), (70, 80)], [(138, 27), (172, 46), (187, 80)]):
         s.on(brush(a, [.6, 1.7, 1.2]), HAIR[1], roots)
-    # finer hairs inside the locks
-    for a in ([(92, 84), (87, 100), (88, 114)], [(104, 82), (100, 100), (101, 112)], [(118, 80), (114, 98), (113, 110)], [(136, 78), (139, 98), (140, 110)],
-              [(150, 80), (153, 98), (154, 111)], [(164, 82), (167, 100), (168, 113)], [(78, 92), (75, 106), (77, 120)]):
-        s.on(brush(a, [.5, 1.5, .5]), HAIR[1], s.solid())
-    # the glossy ring, broken by the locks
-    for g, pale in (([(70, 78, 1), (76, 65), (88, 55), (103, 49), (119, 47, 1), (117, 54, 1), (110, 53, 1), (104, 62, 1), (98, 57, 1), (90, 70, 1), (85, 64, 1)], HAIR[4]),
-                    ([(135, 47, 1), (150, 49), (163, 54), (172, 61, 1), (166, 66, 1), (160, 58, 1), (153, 62, 1), (147, 54, 1), (138, 55, 1)], HAIR[3])):
+    for a in ([(95, 84), (89, 100), (90, 112)], [(113, 80), (110, 98), (118, 112)], [(122, 78), (122, 100), (127, 118)], [(141, 80), (147, 98), (151, 110)],
+              [(156, 82), (162, 98), (166, 112)], [(174, 84), (180, 102), (181, 120)], [(78, 90), (74, 106), (77, 117)], [(69, 110), (71, 136), (75, 156)], [(187, 110), (185, 136), (181, 156)]):
+        s.on(brush(a, [.5, 1.6, .5]), HAIR[1], s.solid())
+    # the glossy ring: a zigzag band that breaks between the locks
+    gloss = [(70, 76, 1), (77, 62), (89, 52), (104, 46), (118, 44, 1), (114, 53, 1), (108, 49, 1), (102, 62, 1), (96, 54, 1), (88, 72, 1), (84, 62, 1)]
+    for g, pale in ((gloss, HAIR[4]), ([(134, 44, 1), (150, 46), (162, 51), (170, 57, 1), (164, 64, 1), (158, 55, 1), (152, 60, 1), (146, 51, 1), (138, 53, 1)], HAIR[3])):
         k = blob(g)
         s.on(k, pale, s.last)
-        s.on(k & ~moved(k, 0, 2), HAIR[5] if pale == HAIR[4] else HAIR[4], s.last)
-
-
-def glasses():
-    """Clear frames that sweep up at the outer corners."""
-    s = Sheet()
-    for side, flip in ((lambda p: p, False), (mirror, True)):
-        outer = blob(side([(76, 113, 1), (88, 110), (104, 110), (118, 115), (122, 128), (119, 145), (108, 157), (94, 157), (83, 147), (78, 130)]))
-        inner = blob(side([(81.5, 117), (90, 114), (104, 114), (115, 118.5), (118, 128), (115, 143), (106, 153), (95, 153), (87, 145), (82, 130)]))
-        rim = outer & ~inner
-        s.px[rim] = rgba(GOLD[1])
-        s.px[rim & (~moved(outer, -1, -1) | ~moved(outer, 1, 0))] = rgba(GOLD[0])
-        s.px[rim & ~moved(outer, 0, 2) & (Y < 122)] = rgba(GOLD[2])
-        s.px[brush(side([(76, 115), (68, 119), (64, 122)]), [3, 2.4]) & ~outer] = rgba(GOLD[0])
-        glint = brush([(89, 147), (97, 120)] if not flip else [(141, 147), (149, 120)], [1.4]) & inner
-        s.px[glint & CHECK] = rgba("#ffffff")
-    bridge = brush([(121, 127), (128, 123.5), (135, 127)], [2.6])
-    s.px[bridge] = rgba(GOLD[1]); s.px[bridge & ~moved(bridge, 0, -1)] = rgba(GOLD[0])
-    return s
+        s.on(k & ~moved(k, 0, 3), HAIR[5] if pale == HAIR[4] else HAIR[4], s.last)
 
 
 def headphones(s):
@@ -405,7 +411,7 @@ def cuff(s, points, stripe):
 
 
 def arm_ear():
-    """A mitt on the headphones."""
+    """A mitt resting on the headphones. It is the only hand she shows, and it keeps still."""
     s = Sheet()
     sleeve = blob([(212, 166), (208, 194), (196, 216), (206, 246), (226, 254), (243, 236), (244, 206), (238, 162)])
     s.put(sleeve, WHITE[3])
@@ -418,36 +424,31 @@ def arm_ear():
     return s
 
 
-def raised(s, glove):
-    sleeve = blob([(206, 268), (196, 240), (204, 218), (212, 190), (215, 160), (243, 156), (246, 190), (240, 226), (232, 268)])
-    s.put(sleeve, WHITE[3])
-    s.on(blob([(234, 150), (238, 190), (230, 228), (222, 270), (250, 270), (252, 150)]), WHITE[2])
-    s.on(blob([(241, 160), (244, 192), (236, 230), (230, 270), (252, 270), (252, 160)]), WHITE[1])
-    for a in ([(204, 222), (216, 228), (222, 238)], [(212, 196), (222, 200), (228, 208)], [(200, 240), (210, 246), (214, 254)]):
-        s.on(brush(a, [.6, 2, .6]), WHITE[1])
-    wear(s, glove)
-    cuff(s, [(212, 146), (213, 161), (229, 164), (246, 158), (244, 144), (229, 149)], [(213, 156), (229, 160), (246, 154)])
-    return s
-
-
-def arm_up():
-    """A mitt in the air."""
-    return raised(Sheet(), mitt(230, 130))
-
-
-def arm_wave():
-    """The same arm with the mitt tipped, for waving."""
-    return raised(Sheet(), mitt(231, 129, 14))
-
-
 def hair():
     s = Sheet()
     hair_front(s)
     headphones(s)
-    # two loose hairs on top, over the band
-    for a in ([(122, 22), (128, 8), (142, 4)], [(130, 22), (140, 14), (152, 15)]):
-        k = brush(a, [4, 3, 1])
+    return s
+
+
+def antenna():
+    """The two loose hairs on top: they stand up, droop and wobble with her mood."""
+    s = Sheet()
+    for a in ([(122, 24), (127, 8), (141, 3)], [(130, 24), (140, 13), (153, 14)]):
+        k = brush(a, [5, 4, 1.2])
         s.px[ring(k) & ~k] = rgba(INK); s.px[k] = rgba(HAIR[2]); s.px[k & ~moved(k, 1, 1)] = rgba(HAIR[4])
+    return s
+
+
+def blush():
+    """Extra colour on her cheeks for the big feelings."""
+    s = Sheet()
+    for cx in (86, 169):
+        s.px[oval(cx, 152, 12, 6.5) & CHECK] = rgba(SKIN[2])
+        s.px[oval(cx, 152, 9.5, 5)] = rgba("#ff9cb8")
+        for i in (-5, -1, 3, 7):
+            s.px[brush([(cx + i, 149), (cx + i - 3, 155)], [1.3])] = rgba(SKIN[3])
+    s.px[~blob(FACE)] = 0
     return s
 
 
@@ -473,7 +474,7 @@ def signs():
             s.put(m, "#ffffff"); s.on(m & ~moved(m, -2, 0), WHITE[1])
         elif kind == "drop":
             m = blob([(14, 3, 1), (21, 15), (14, 23), (7, 15)])
-            s.put(m, DROP[1]); s.on(m & ~moved(m, -3, -2), DROP[0]); s.on(oval(11, 15, 1.6, 3), "#ffffff")
+            s.put(m, HAIR[4]); s.on(m & ~moved(m, -3, -2), HAIR[3]); s.on(oval(11, 15, 1.6, 3), "#ffffff")
         else:
             m = brush([(7, 6), (21, 6)], [4]) | brush([(21, 6), (7, 21)], [4]) | brush([(7, 21), (21, 21)], [4])
             s.put(m, "#ffffff")
@@ -481,11 +482,11 @@ def signs():
     return strip
 
 
-EYE_BOX, MOUTH_BOX = (68, 92, 188, 162), (104, 152, 152, 184)   # Dj.kt knows these places
+EYE_BOX, MOUTH_BOX = (68, 92, 188, 162), (104, 150, 152, 184)   # Dj.kt knows these places
 
 
 def parts():
-    """Back to front: hair behind, body, face, eyes, glasses, mouth, hair in front, arms. Eyes and mouths are strips of cut-outs."""
+    """Back to front: hair behind, body, face, eyes, mouth, hair in front, arms. Eyes and mouths are strips of cut-outs."""
     looks = [eyes(m).image().crop(EYE_BOX) for m in EYES]
     mouths = [mouth(m).image().crop(MOUTH_BOX) for m in MOUTHS]
     def strip(ims):
@@ -494,27 +495,25 @@ def parts():
             out.paste(im, (0, i * im.height))
         return out
     return {"dj-back": hair_back().image(), "dj-body": body().image(), "dj-face": face().image(), "dj-eyes": strip(looks), "dj-mouths": strip(mouths),
-            "dj-hair": hair().image(), "dj-arm-ear": arm_ear().image(), "dj-arm-up": arm_up().image(), "dj-arm-wave": arm_wave().image(), "dj-glasses": glasses().image(), "signs": signs()}
+            "dj-hair": hair().image(), "dj-antenna": antenna().image(), "dj-blush": blush().image(), "dj-arm-ear": arm_ear().image(), "signs": signs()}
 
 
-def dressed(p, eye="open", mouth="smile", arm="ear", left=False):
+def dressed(p, eye="open", mouth="smile", arm=False, red=False):
     im = Image.new("RGBA", (W, H))
-    for k in ("dj-back", "dj-body", "dj-face"):
+    for k in ("dj-back", "dj-body", "dj-face") + (("dj-blush",) if red else ()):
         im.alpha_composite(p[k])
-    h = EYE_BOX[3] - EYE_BOX[1]; i = list(EYES).index(eye); im.alpha_composite(p["dj-eyes"].crop((0, i * h, 120, i * h + h)), EYE_BOX[:2]); im.alpha_composite(p["dj-glasses"])
+    h = EYE_BOX[3] - EYE_BOX[1]; i = list(EYES).index(eye); im.alpha_composite(p["dj-eyes"].crop((0, i * h, 120, i * h + h)), EYE_BOX[:2])
     h = MOUTH_BOX[3] - MOUTH_BOX[1]; i = MOUTHS.index(mouth); im.alpha_composite(p["dj-mouths"].crop((0, i * h, 48, i * h + h)), MOUTH_BOX[:2])
-    im.alpha_composite(p["dj-hair"])
-    if arm: im.alpha_composite(p[f"dj-arm-{arm}"])
-    if left: im.alpha_composite(p["dj-arm-up"].transpose(Image.FLIP_LEFT_RIGHT))
+    for k in ("dj-hair", "dj-antenna") + (("dj-arm-ear",) if arm else ()):
+        im.alpha_composite(p[k])
     return im
 
 
 if __name__ == "__main__":
     p = parts()
-    poses = [("open", "sing", "up", True), ("wink", "cat", "wave", False), ("star", "laugh", "up", True), ("wide", "oh", "ear", False),
-             ("focus", "line", "ear", False), ("squeeze", "laugh", "up", False), ("sad", "pout", None, False), ("right", "smile", None, False)]
-    look = Image.new("RGBA", (W * 4, H * 2 + 30), "#ff9fd6")
+    poses = [("open", "sing", False, False), ("heart", "laugh", False, True), ("star", "shout", False, True), ("dizzy", "wavy", False, False),
+             ("closed", "line", True, True), ("wink", "tongue", False, False), ("smirk", "grin", False, False), ("half", "yawn", False, False)]
+    look = Image.new("RGBA", (W * 4, H * 2), "#ff9fd6")
     for i, pose in enumerate(poses):
         look.alpha_composite(dressed(p, *pose), (i % 4 * W, i // 4 * H))
-    look.alpha_composite(p["signs"], (0, H * 2))
     look.resize((look.width * 2, look.height * 2), Image.NEAREST).save("/tmp/dj.png")

@@ -44,19 +44,17 @@ class Pixels(val w: Int, val h: Int, val px: IntArray = IntArray(w * h)) {
         for (row in max(y, max(0, clip.y)) until min(y + s.h, min(h, clip.bottom))) drawRow(s, row - y, x, row, max(0, clip.x), min(w, clip.right), swap, with)
     }
 
-    /** Draws [s] leaning: its row [pivot] stays at [x], rows above it lean over by up to [lean] pixels at the top. */
-    fun drawLeaning(s: Pixels, x: Int, y: Int, lean: Float, pivot: Int, swap: Int = 0, with: Int = 0) {
-        for (row in max(y, 0) until min(y + s.h, h)) drawRow(s, row - y, x + (lean * (pivot - (row - y)) / pivot).roundToInt(), row, 0, w, swap, with)
+    /** Draws [s] with every row moved sideways by [bend], with the colour [swap] changed to [with]. */
+    inline fun drawBent(s: Pixels, x: Int, y: Int, swap: Int = 0, with: Int = 0, bend: (Int) -> Int) {
+        for (row in max(y, 0) until min(y + s.h, h)) drawRow(s, row - y, x + bend(row - y), row, 0, w, swap, with)
     }
 
-    private fun drawRow(s: Pixels, from: Int, x: Int, row: Int, left: Int, right: Int, swap: Int, with: Int) {
+    fun drawRow(s: Pixels, from: Int, x: Int, row: Int, left: Int, right: Int, swap: Int, with: Int) {
         for (col in max(x, left) until min(x + s.w, right)) {
             val c = s.px[from * s.w + col - x]
             if (c < 0) px[row * w + col] = if (c == swap) with else c // a set top bit means the pixel is there
         }
     }
-
-    fun mirrored() = Pixels(w, h).also { for (row in 0 until h) for (col in 0 until w) it.px[row * w + col] = px[row * w + w - 1 - col] }
 
     /** Draws [s] turned by [angle] about its middle, which lands on ([cx], [cy]). */
     fun drawTurned(s: Pixels, cx: Int, cy: Int, angle: Double) {

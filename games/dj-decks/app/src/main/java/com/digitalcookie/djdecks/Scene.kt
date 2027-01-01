@@ -22,11 +22,9 @@ class Art(load: (String) -> Pixels) {
     val eyes = rows(load("dj-eyes"), Eyes.entries.size)
     val mouths = rows(load("dj-mouths"), Mouth.entries.size)
     val hair = load("dj-hair")
-    val glasses = load("dj-glasses")
+    val antenna = load("dj-antenna")
+    val blush = load("dj-blush")
     val armEar = load("dj-arm-ear")
-    val armUp = load("dj-arm-up")
-    val leftArmUp = armUp.mirrored()
-    val armWave = load("dj-arm-wave")
     val signs = load("signs").let { s -> List(s.w / s.h) { s.part(it * s.h, 0, s.h, s.h) } }
     val labels = load("labels").let { s -> List(s.w / s.h) { s.part(it * s.h, 0, s.h, s.h) } }
 
@@ -377,6 +375,17 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             val cy = r.y + 8 + if (down(Kind.RECORD)) 3 else 0
             if (seconds < 0 || millis / 400 % 2 == 0L) p.disc(r.x + 11, cy, 4, 0xFFFF3B6B.toInt())
             p.text(if (seconds < 0) "REC" else clock(seconds), r.x + 21, cy - 3, if (seconds < 0) WHITE else WAVE[0])
+        }
+        l.box(Kind.MIC).let { r ->
+            val on = board.songs.micOn
+            button(p, r, 1, on, down(Kind.MIC), "")
+            val cy = r.y + 8 + if (down(Kind.MIC)) 3 else 0
+            val ink = if (on) WAVE[1] else 0xFF8F86FF.toInt()
+            p.fill(r.x + 7, cy - 5, 4, 7, ink); p.fill(r.x + 5, cy - 1, 1, 3, ink); p.fill(r.x + 12, cy - 1, 1, 3, ink); p.fill(r.x + 6, cy + 2, 6, 1, ink); p.fill(r.x + 8, cy + 3, 2, 2, ink)
+            if (!on) p.line(r.x + 4, cy + 4, r.x + 13, cy - 5, 0xFFFF3B6B.toInt(), 2)
+            p.text("MIC", r.x + 18, cy - 3, ink)
+            // fills as it hears you
+            if (on && seconds >= 0) p.fill(r.x + 2, r.bottom - 5, ((r.w - 4) * min(1f, board.songs.voice * 3)).toInt(), 2, 0xFFFF3B6B.toInt())
         }
         if (board.songs.hasRecording) l.box(Kind.REPLAY).let { r ->
             val on = mixer.replay.playing

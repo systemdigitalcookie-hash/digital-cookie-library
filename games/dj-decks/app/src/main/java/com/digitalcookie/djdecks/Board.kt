@@ -20,6 +20,10 @@ class Board(val mixer: Mixer, val songs: Songs) {
         fun record()
         /** Seconds recorded so far, or -1 when not recording. */
         val recorded: Int
+        /** Whether REC takes the person's voice too, and how loud it is just now. */
+        val micOn: Boolean
+        val voice: Float
+        fun toggleMic()
         /** Plays the last recording, or stops it. */
         fun replay()
         val hasRecording: Boolean
@@ -64,6 +68,8 @@ class Board(val mixer: Mixer, val songs: Songs) {
     }
 
     fun pressed(c: Control) = holds.values.any { it.control === c }
+    /** Where a finger is moving a knob or slider, as parts of the width and height, for the DJ to watch. */
+    val gaze get() = holds.values.firstOrNull { it.control.kind in SLIDERS }?.let { it.x / layout.w.toDouble() to it.y / layout.h.toDouble() }
     val touched get() = holds.isNotEmpty() || swipe != null
 
     fun down(finger: Int, x: Float, y: Float, at: Long) {
@@ -102,7 +108,8 @@ class Board(val mixer: Mixer, val songs: Songs) {
                 if (!mixer.auto) mixer.decks.forEach { it.follows = null }
                 else if (mixer.decks.all { it.playing }) { mixer.leader.let { lead -> mixer.decks.first { it !== lead }.follow(lead) }; happened(Moment.MATCH, at) }
             }
-            Kind.RECORD -> { val was = songs.recorded >= 0; songs.record(); happened(if (was) Moment.KEPT else Moment.RECORD, at) }
+            Kind.RECORD -> { happened(if (songs.recorded >= 0) Moment.KEPT else Moment.RECORD, at); songs.record() }
+            Kind.MIC -> songs.toggleMic()
             Kind.REPLAY -> songs.replay()
             Kind.PITCH -> if (twice) { deck.follows = null; deck.pitch = 1.0 }
             Kind.BASS -> if (twice) deck.bass = .5f
@@ -201,6 +208,7 @@ class Board(val mixer: Mixer, val songs: Songs) {
     private fun angle(c: Control, x: Float, y: Float) = atan2((y - c.box.cy).toDouble(), (x - c.box.cx).toDouble())
 
     companion object {
+        private val SLIDERS = setOf(Kind.PITCH, Kind.VOLUME, Kind.BASS, Kind.CROSSFADER, Kind.STRIP)
         /** A record at 33 1/3 turns a minute. */
         const val SECONDS_PER_TURN = 1.8
         /** Height of a row in the song list. */
