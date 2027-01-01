@@ -17,7 +17,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
-/** The phone is the club. Everything is in assets/www, and it needs no internet. */
+/** Swipe to hit, lean to steer. Everything is in assets/www, and it needs no internet. */
 public class MainActivity extends Activity implements SensorEventListener {
     private WebView web;
     private SensorManager sensors;
@@ -27,7 +27,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     private class Phone {
         private Vibrator motor() { return (Vibrator) getSystemService(Context.VIBRATOR_SERVICE); }
-        /** Can this phone feel a swing? If not, the game takes a swipe. */
+        /** Can this phone feel how it leans? If not, the game steers with a finger. */
         @JavascriptInterface public boolean club() { return turn != null && down != null; }
         @JavascriptInterface public void feel(int ms, int strength) {
             Vibrator v = motor(); if (v == null || !v.hasVibrator()) return; boolean fine = v.hasAmplitudeControl(); if (!fine && strength < 70) return;
@@ -42,7 +42,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         sensors.unregisterListener(this); at = 0; g = null;
         if (!on || turn == null || down == null) return;
         sensors.registerListener(this, down, 8000);
-        sensors.registerListener(this, turn, 5000); // 200 times a second: a club is fast
+        sensors.registerListener(this, turn, 8000);
     }
     @Override public void onSensorChanged(SensorEvent e) {
         float[] v = e.values;

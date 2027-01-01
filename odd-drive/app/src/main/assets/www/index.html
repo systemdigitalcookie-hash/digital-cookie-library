@@ -11,6 +11,9 @@ div{pointer-events:none}
 #far{position:absolute;left:0;right:0;top:20px;text-align:center;color:#ffe08a;text-shadow:3px 3px 0 #15161d,-2px 0 0 #15161d;font-size:54px}
 #far span{font-size:32px;color:#ffc4d8;display:block;line-height:.95}
 #test{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#a9cfc6;text-shadow:2px 2px 0 #15161d;font-size:22px}
+#maps{position:absolute;left:0;right:0;top:38px;display:flex;justify-content:center;gap:12px}
+#maps button{pointer-events:auto;font:30px/1 Jersey,monospace;color:#f6ead0;background:#14181dd9;border:2px solid #6a7a8a;box-shadow:0 0 0 3px #14181d;padding:13px 20px 15px;min-width:132px}
+#maps button.on{background:#ffd9a0;color:#2a1a3a;border-color:#fff4d8}
 @keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.15)}}
-</style></head><body><canvas id="c" aria-label="A golf ball on a tee at dusk. A club copies your phone."></canvas><div id="far" hidden></div><div id="word" hidden></div><div id="hint" hidden></div><div id="test" hidden></div>
-<script src="art.js"></script><script src="feel.js"></script><script src="look.js"></script><script src="club.js"></script><script src="sound.js"></script><script src="flight.js"></script><script src="range.js"></script><script src="game.js"></script></body></html>
+</style></head><body><canvas id="c" aria-label="A golf ball on a tee. Swipe up to hit it."></canvas><div id="maps"><button data-map="sabah">SABAH</button><button data-map="wild">FOREST</button></div><div id="far" hidden></div><div id="word" hidden></div><div id="hint" hidden></div><div id="test" hidden></div>
+<script src="art.js"></script><script src="feel.js"></script><script src="look.js"></script><script src="club.js"></script><script src="sound.js"></script><script src="flight.js"></script><script src="sabah.js"></script><script src="range.js"></script><script src="game.js"></script></body></html>
