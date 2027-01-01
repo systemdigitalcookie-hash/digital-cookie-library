@@ -22,10 +22,11 @@ class Art(load: (String) -> Pixels) {
     val eyes = rows(load("dj-eyes"), Eyes.entries.size)
     val mouths = rows(load("dj-mouths"), Mouth.entries.size)
     val hair = load("dj-hair")
+    val glasses = load("dj-glasses")
     val armEar = load("dj-arm-ear")
     val armUp = load("dj-arm-up")
     val leftArmUp = armUp.mirrored()
-    val armPeace = load("dj-arm-peace")
+    val armWave = load("dj-arm-wave")
     val signs = load("signs").let { s -> List(s.w / s.h) { s.part(it * s.h, 0, s.h, s.h) } }
     val labels = load("labels").let { s -> List(s.w / s.h) { s.part(it * s.h, 0, s.h, s.h) } }
 

@@ -11,7 +11,7 @@ import kotlin.math.sin
 enum class Eyes { OPEN, HALF, CLOSED, HAPPY, WINK, STAR, WIDE, FOCUS, SAD, SQUEEZE, LEFT, RIGHT }
 enum class Mouth { SMILE, LAUGH, SING, OH, CAT, LINE, POUT }
 enum class Sign { HEART, SPARKLE, BANG, WHAT, DROP, Z }
-enum class Arm { NONE, EAR, UP, PEACE }
+enum class Arm { NONE, EAR, UP, WAVE }
 
 /** One moment of the DJ: what her face, arms and body do. Distances are in stage pixels. */
 class Look(
@@ -72,15 +72,15 @@ class Dj(private val board: Board, private val art: Art) {
         if (since in 0..1500) {
             val hop = -7 * sin((since / 260.0).coerceAtMost(1.0) * PI)
             when (board.moment) {
-                Board.Moment.PLAY -> return Look(Eyes.WINK, Mouth.CAT, Arm.PEACE, dip = hop, lean = 9.0, sign = Sign.HEART)
+                Board.Moment.PLAY -> return Look(Eyes.WINK, Mouth.CAT, Arm.WAVE, dip = hop, lean = 9.0, sign = Sign.HEART)
                 Board.Moment.STOP -> if (on.isEmpty()) return Look(Eyes.SAD, Mouth.POUT, Arm.NONE, dip = 5.0, lean = -7.0, sign = Sign.DROP)
                 Board.Moment.CUE -> if (since < 700) return Look(Eyes.HAPPY, Mouth.SING, Arm.UP, dip = hop, lift = -hop, sign = Sign.BANG)
                 Board.Moment.SPOT -> return Look(Eyes.WINK, Mouth.SMILE, dip = hop, lean = -7.0, sign = Sign.SPARKLE)
                 Board.Moment.LOOP -> return Look(Eyes.STAR, Mouth.LAUGH, Arm.UP, dip = hop, lift = 8 * pulse, lean = 6 * sway, sign = Sign.SPARKLE)
-                Board.Moment.RECORD -> return Look(Eyes.WIDE, Mouth.SMILE, Arm.PEACE, dip = hop, sign = Sign.BANG)
-                Board.Moment.KEPT -> return Look(Eyes.HAPPY, Mouth.LAUGH, Arm.PEACE, true, dip = hop, lift = -hop, sign = Sign.HEART)
+                Board.Moment.RECORD -> return Look(Eyes.WIDE, Mouth.SMILE, Arm.WAVE, dip = hop, sign = Sign.BANG)
+                Board.Moment.KEPT -> return Look(Eyes.HAPPY, Mouth.LAUGH, Arm.WAVE, true, dip = hop, lift = -hop, sign = Sign.HEART)
                 Board.Moment.LOAD -> return Look(if (since / 500 % 2 == 0L) Eyes.LEFT else Eyes.RIGHT, Mouth.OH, dip = hop / 2, lean = 6.0, sign = Sign.WHAT)
-                Board.Moment.MATCH -> return Look(Eyes.FOCUS, Mouth.CAT, Arm.PEACE, dip = hop, sign = Sign.SPARKLE)
+                Board.Moment.MATCH -> return Look(Eyes.FOCUS, Mouth.CAT, Arm.WAVE, dip = hop, sign = Sign.SPARKLE)
             }
         }
 
@@ -123,13 +123,14 @@ class Dj(private val board: Board, private val art: Art) {
         s.draw(art.body, x, y + (dip * .35).roundToInt())
         head(art.face)
         face(s, art.eyes[now.eyes.ordinal], EYES_AT, hx, hy, lean)
+        head(art.glasses)
         face(s, art.mouths[now.mouth.ordinal], MOUTH_AT, hx, hy, lean)
         head(art.hair)
         when (now.arm) {
             Arm.NONE -> {}
             Arm.EAR -> head(art.armEar)
             Arm.UP -> s.draw(art.armUp, x, y + 4 - now.lift.roundToInt())
-            Arm.PEACE -> s.draw(art.armPeace, x, y + 4 - now.lift.roundToInt())
+            Arm.WAVE -> s.drawLeaning(art.armWave, x - 2, y + 4 - now.lift.roundToInt(), (4 * sin(millis / 95.0)).toFloat(), 250)
         }
         if (now.leftArm) s.draw(art.leftArmUp, x, y + 4 - now.leftLift.roundToInt())
         now.sign?.let { sign ->
