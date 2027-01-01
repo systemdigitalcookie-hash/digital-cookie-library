@@ -3,7 +3,9 @@ package com.digitalcookie.djdecks.android
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -77,16 +79,16 @@ class MainActivity : Activity(), Board.Songs {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         window.setDecorFitsSystemWindows(false)
+        turnToFit()
         speaker = Speaker(this, mixer, recorder)
         library = Library(this)
         wantsMic = settings.getBoolean("mic", true)
         refresh()
-        val art = Art(::picture)
-        val scene = Scene(board, art, ::write)
+        val scene = Scene(board, Art(::picture), ::write)
         val view = DecksView(this, board, scene)
         setContentView(view)
         front = FrontScreen(this, scope, ::say) { screen ->
-            ClubView(screen, Club(board, scene.party, scene.dj, art, picture("dancers"), ::write), settings.getInt("clubTurn", 0)) { settings.edit().putInt("clubTurn", it).apply() }
+            ClubView(screen, Club(board, scene.party, picture("dancers"), picture("guests"), picture("barkeeper"), ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
         }
         scope.launch {
             WindowInfoTracker.getOrCreate(this@MainActivity).windowLayoutInfo(this@MainActivity).collect { info ->
@@ -134,6 +136,19 @@ class MainActivity : Activity(), Board.Songs {
         }
     }
 
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config)
+        turnToFit()
+    }
+
+    /** Always sideways, except on a long narrow screen, such as a closed phone's, where two decks only fit upright. */
+    private fun turnToFit() {
+        val screen = windowManager.maximumWindowMetrics.bounds
+        val narrow = maxOf(screen.width(), screen.height()) > minOf(screen.width(), screen.height()) * 1.6
+        val way = if (narrow) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        if (requestedOrientation != way) requestedOrientation = way
+    }
+
     private fun stopDecks() = mixer.decks.forEach { it.playing = false }
 
     private fun refresh() {
@@ -153,7 +168,7 @@ class MainActivity : Activity(), Board.Songs {
         front.toggle()
         if (front.wanted && !settings.getBoolean("clubTip", false)) {
             settings.edit().putBoolean("clubTip", true).apply()
-            say("Tap the front screen to turn the club round")
+            say("Is the club upside down? Tap the front screen to turn it over")
         }
     }
 

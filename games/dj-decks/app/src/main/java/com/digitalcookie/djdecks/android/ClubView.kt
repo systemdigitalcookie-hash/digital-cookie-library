@@ -8,15 +8,18 @@ import android.graphics.Rect
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
+import android.view.Display
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.digitalcookie.djdecks.Club
 import com.digitalcookie.djdecks.Pixels
 
-/** Draws the club on a thread of its own, half as often as the decks, so that it never holds them up. A tap turns the picture. */
+/** Draws the club on a thread of its own, half as often as the decks, so that it never holds them up.
+ * It is always wide: on an upright screen it lies on its side, the right way up for whoever sits opposite. A tap turns it over. */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class ClubView(context: Context, private val club: Club, @Volatile private var turn: Int, private val turned: (Int) -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
+class ClubView(context: Context, private val club: Club, private val deckScreen: Display, @Volatile private var over: Boolean, private val turned: (Boolean) -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
     private var painter: Painter? = null
 
     init {
@@ -32,7 +35,7 @@ class ClubView(context: Context, private val club: Club, @Volatile private var t
     override fun surfaceDestroyed(holder: SurfaceHolder) { painter?.finish(); painter = null }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) { turn = (turn + 1) % 4; turned(turn) }
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) { over = !over; turned(over) }
         return true
     }
 
@@ -51,7 +54,9 @@ class ClubView(context: Context, private val club: Club, @Volatile private var t
                 val began = SystemClock.uptimeMillis()
                 // A slip here must never stop the music, so a picture that fails is left out.
                 runCatching {
-                    val side = turn % 2 == 1
+                    val side = w < h
+                    // The front screen looks the other way, so what leans left there leans right here.
+                    val turn = (if (!side) 0 else if (deckScreen.rotation == Surface.ROTATION_270) 1 else 3) + if (over) 2 else 0
                     val across = if (side) h else w
                     val down = if (side) w else h
                     val size = (minOf(w, h) / 300).coerceAtLeast(1)

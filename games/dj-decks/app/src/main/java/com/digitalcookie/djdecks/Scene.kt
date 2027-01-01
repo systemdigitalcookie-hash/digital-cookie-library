@@ -45,7 +45,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
     private var still: Pixels? = null
     private var drawnFor: Layout? = null
     val party = Party(board)
-    val dj = Dj(board, party, art)
+    private val dj = Dj(board, party, art)
     private val flair = Flair(board, party)
     private val titles = HashMap<String, Pixels>()
 
