@@ -4,7 +4,7 @@ const Sabah = (() => {
   A.LAND = [{ fog: '#f2b08c', out: ['#e2bd84', '#ecca94'], edge: '#fbe8ba', way: ['#f2d69e', '#f8e2b2'], line: ['#e8906a', '#fff4d8'], tuft: ['#c8a468', '#a88050', '#e0bc84', '#c89c60'] },
     { fog: '#4a3a66', out: ['#4c4666', '#544e70'], edge: '#8a84a0', way: ['#2b2a3e', '#302f45'], line: ['#ffd23a', '#26253a'], tuft: [] },
     { fog: '#9cc4b0', out: ['#1b4732', '#225339'], edge: '#3a6a3e', way: ['#4b7d45', '#588d4d'], line: ['#c8b070', '#e8d890'], tuft: ['#2f6a44', '#16382a', '#78b05a', '#3c6c3c'] },
-    { fog: '#e4c4cc', out: ['#74768c', '#7e8096'], edge: '#a8a6b6', way: ['#9a9aae', '#a6a6ba'], line: ['#f4f0ee', '#ffffff'], tuft: [] }];
+    { fog: '#e4c4cc', out: ['#74768c', '#7e8096'], edge: '#a8a6b6', way: ['#9a9aae', '#a6a6ba'], line: ['#f4f0ee', '#ffffff'], tuft: ['#62647a', '#54566c', '#82849a', '#6c6e84'] }];
   A.SKIES = [['#3a2a66', '#6a3a80', '#a84a86', '#e0607a', '#ff8a66', '#ffb264', '#ffd47e', '#ffe9ae'], ['#0c0e2a', '#141640', '#201f56', '#33296a', '#4f3478', '#7a4280', '#a85a80', '#d08078'],
     ['#2c4a86', '#4a6ca8', '#6c8ec0', '#92aed0', '#bac8d8', '#e0d4d0', '#f6dcc0', '#fff0d4'], ['#1c2460', '#34388a', '#5c50a6', '#9468b4', '#d880ac', '#ffa08a', '#ffc884', '#fff0c0']];
   A.WATER = { 3: ['#3a8a9a', '#58b0b0', '#e6fff0'], 4: ['#1c2440', '#2c3a62', '#8a9ad0'], 5: ['#5a5a34', '#767846', '#d8dcb0'], 6: ['#5a7a9a', '#7c9cba', '#eaf4ff'] }; // deep, shallow, edge
