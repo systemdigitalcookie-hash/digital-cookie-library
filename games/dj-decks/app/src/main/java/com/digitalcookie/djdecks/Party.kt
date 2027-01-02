@@ -105,6 +105,9 @@ class Party(private val board: Board) {
         if (bestWord == 4 && hype < .6) bestWord = 2
     }
 
+    /** Everything at once: for a first full mix. */
+    fun celebrate(millis: Long) { droppedAt = millis; hype = 1.0; bestWord = 4; say("LEGEND!", millis, -1); cut(Eyes.STAR, millis, big = true) }
+
     private fun moment(millis: Long) {
         val onBeat = lead != null && (part < .14 || part > .86)
         val good = when (board.moment) {

@@ -18,7 +18,7 @@ enum class Kind {
     /** The whole song in small, and the song passing the needle: both can be slid. */
     STRIP, WAVE,
     PAD, EFFECT, LOOP, SHORTER, LONGER,
-    SLOWER, AUTO, FASTER, CLUB,
+    SLOWER, AUTO, FASTER, CLUB, LEARN,
     /** Two little recordings to play over the music; the deck number tells them apart. */
     CLIP,
 }
@@ -119,7 +119,8 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
         val row2 = info[0].bottom + 5
         val rowH = min(38, waves[0].y - 4 - row2)
         for (i in 0..1) controls += Control(Kind.CLIP, i, Box(4 + i * 54, row2, 52, rowH))
-        controls += Control(Kind.CLUB, 0, Box(w - 66, row2, 62, rowH))
+        controls += Control(Kind.CLUB, 0, Box(w - 56, row2, 52, rowH))
+        controls += Control(Kind.LEARN, 0, Box(w - 110, row2, 52, rowH))
     }
 
     private fun loopRow(d: Int, x: Int, y: Int, w: Int, h: Int) {

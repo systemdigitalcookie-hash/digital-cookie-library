@@ -33,6 +33,7 @@ import com.digitalcookie.djdecks.Mixer
 import com.digitalcookie.djdecks.Pixels
 import com.digitalcookie.djdecks.Queue
 import com.digitalcookie.djdecks.Scene
+import com.digitalcookie.djdecks.School
 import com.digitalcookie.djdecks.Song
 import com.digitalcookie.djdecks.Track
 import kotlinx.coroutines.Job
@@ -89,7 +90,9 @@ class MainActivity : Activity(), Board.Songs {
         clipStore = ClipStore(this)
         reader.execute { for (i in 0 until Clips.COUNT) clipStore.load(i)?.let { mixer.clips[i] = it } }
         refresh()
-        val scene = Scene(board, Art(::picture), ::write)
+        lateinit var scene: Scene
+        board.school = School(board, { scene.party }, Lessons())
+        scene = Scene(board, Art(::picture), ::write, ::picture)
         val view = DecksView(this, board, scene)
         setContentView(view)
         front = FrontScreen(this, scope, ::say) { screen ->
@@ -103,6 +106,7 @@ class MainActivity : Activity(), Board.Songs {
         }
         put(0, builtIn[0], play = false)
         put(1, builtIn[1], play = false)
+        board.school?.offer()
         scope.launch { while (true) { queue.tick(SystemClock.uptimeMillis()); delay(50) } }
     }
 
@@ -113,6 +117,7 @@ class MainActivity : Activity(), Board.Songs {
         getSystemService(AudioManager::class.java).requestAudioFocus(focus)
         speaker.start()
         front.resume()
+        board.school?.again(SystemClock.uptimeMillis())
     }
 
     override fun onStop() {
@@ -154,6 +159,21 @@ class MainActivity : Activity(), Board.Songs {
         val narrow = maxOf(screen.width(), screen.height()) > minOf(screen.width(), screen.height()) * 1.6
         val way = if (narrow) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         if (requestedOrientation != way) requestedOrientation = way
+    }
+
+    /** What the lessons need from the phone. */
+    private inner class Lessons : School.Host {
+        override fun ours(song: Int, done: (Track?) -> Unit) = readAhead(builtIn[song], {}, done)
+        override fun hold(on: Boolean) {
+            queue.paused = on
+            for (d in 0..1) if (on) { asked[d]++; board.busy[d] = null; queue.taken[d] = false } else if (mixer.decks[d].wanted == null) put(d, builtIn[d], play = false)
+        }
+        override var learned
+            get() = settings.getInt("learned", 0)
+            set(value) = settings.edit().putInt("learned", value).apply()
+        override var offered
+            get() = settings.getBoolean("lessonsOffered", false)
+            set(value) = settings.edit().putBoolean("lessonsOffered", value).apply()
     }
 
     private fun stopDecks() { mixer.decks.forEach { it.playing = false }; mixer.ranOut = false }

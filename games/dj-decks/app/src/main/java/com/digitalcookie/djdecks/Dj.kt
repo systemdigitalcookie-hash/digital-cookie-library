@@ -76,6 +76,18 @@ class Dj(private val board: Board, private val party: Party, private val art: Ar
         val wave = if (lead == null) 0.0 else sin(beat * PI / 2)
         val half = if (lead == null) 0.0 else sin(beat * PI / 4)
 
+        // The teacher: she talks, looks where you should, and is glad with you.
+        board.school?.takeIf { it.running || it.state == School.State.OFFER }?.let { s ->
+            val since = millis - s.praisedAt
+            if (since in 0..1100) return Look(if (since < 600) Eyes.STAR else Eyes.HAPPY, Mouth.LAUGH, -9 * sin((since / 280.0).coerceAtMost(1.0) * PI), 6.0, shrug = 5.0, hairs = 1.0, blush = true, sign = Sign.HEART)
+            if (s.state == School.State.OFFER) return Look(if (millis % 3900 < 130) Eyes.CLOSED else Eyes.OPEN, Mouth.CAT, 2 + 2 * sin(millis / 400.0), 7.0, hairs = .5, blush = true)
+            val talk = millis - s.saidAt
+            if (talk < s.words.length * 45L) {
+                val way = s.pointers.firstOrNull()?.let { (kind, deck) -> board.layout.box(kind, deck).cx.toDouble() / board.layout.w - .5 } ?: 0.0
+                return Look(if (talk < 700 || abs(way) < .1) Eyes.OPEN else if (way < 0) Eyes.LEFT else Eyes.RIGHT, if (talk / 120 % 3 == 0L) Mouth.SMILE else if (talk / 120 % 3 == 1L) Mouth.SING else Mouth.OH, 2 * pulse + 2, 4 * sin(talk / 300.0), way, hairs = .3)
+            }
+        }
+
         // Scratching: surprise, then fun, then too much fun.
         val held = decks.firstOrNull { it.held && it.track != null }
         if (held == null) heldAt = -1 else if (heldAt < 0) heldAt = millis

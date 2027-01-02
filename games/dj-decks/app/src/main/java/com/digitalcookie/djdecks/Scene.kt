@@ -37,7 +37,7 @@ class Art(load: (String) -> Pixels) {
  * Draws the board into two small pictures: [stage], the fine one with the DJ, and over it the decks
  * and panels, see-through where the stage shows. What never moves is drawn once per layout.
  */
-class Scene(private val board: Board, private val art: Art, private val write: (String) -> Pixels) {
+class Scene(private val board: Board, private val art: Art, private val write: (String) -> Pixels, load: (String) -> Pixels) {
     var stage = Pixels(1, 1)
         private set
     private var backdrop = Pixels(1, 1)
@@ -45,6 +45,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
     private var still: Pixels? = null
     private var drawnFor: Layout? = null
     val party = Party(board)
+    private val lessons = board.school?.let { SchoolView(it, load) }?.also { v -> board.schoolTap = { x, y, at -> v.tap(board.layout, x, y, at) } }
     private val dj = Dj(board, party, art)
     private val flair = Flair(board, party)
     private val fires = List(2) { Fire(72, 12) }
@@ -61,6 +62,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
         if (titles.size > 200) titles.clear()
         party.update(millis)
+        board.school?.tick(millis)
         dj.move(millis)
         drawStage(l, millis)
         still!!.px.copyInto(out.px)
@@ -75,6 +77,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         out.fill(l.w / 2 - 2, top - 3, 4, 1, WHITE)
         drawMixer(out, l, millis)
         flair.over(out, l, millis)
+        lessons?.draw(out, l, millis, party.pulse)
     }
 
     /** Sky, drifting clouds, city, the DJ, and the notes that rise while a song plays. */
@@ -250,7 +253,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         if (track == null) return
         p.text("%.1f BPM".format(java.util.Locale.ROOT, track.bpm * deck.pitch), b.x + 4, b.y + 18, LIGHT[d])
         val percent = "%+.1f%%".format(java.util.Locale.ROOT, (deck.pitch - 1) * 100)
-        if (board.songs.queue.deck === deck && !deck.playing) { // waiting for its turn
+        if (board.songs.queue.deck === deck && !deck.playing && board.school?.running != true) { // waiting for its turn
             p.panel(Box(b.right - 33, b.y + 16, 29, 11), if (millis / 500 % 2 == 0L) SPOT else 0xFFFFB04A.toInt())
             p.text("NEXT", b.right - 30, b.y + 18, Pixels.INK)
         } else if (b.w > 120) p.text(percent, b.right - 4 - percent.length * 6, b.y + 18, WHITE)
@@ -350,7 +353,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         key(Kind.SYNC, deck.follows != null, "SYNC")
         key(Kind.SONGS, track == null && millis / 400 % 2 == 0L, "SONGS")
         board.songs.queue.songs.size.let { n -> // how many are lined up
-            if (n > 0) l.box(Kind.SONGS, d).let { c -> val text = min(n, 99).toString(); val w = text.length * 6 + 5; p.panel(Box(c.right - w + 2, c.y - 5, w, 11), SPOT); p.text(text, c.right - w + 5, c.y - 3, Pixels.INK) }
+            if (n > 0 && board.school?.running != true) l.box(Kind.SONGS, d).let { c -> val text = min(n, 99).toString(); val w = text.length * 6 + 5; p.panel(Box(c.right - w + 2, c.y - 5, w, 11), SPOT); p.text(text, c.right - w + 5, c.y - 3, Pixels.INK) }
         }
         key(Kind.SHORTER, false, "-")
         key(Kind.LONGER, false, "+")
@@ -439,12 +442,16 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.centred(number, b.cx, b.y + (if (size == 2) 3 else 6) - hop, WHITE, size)
         p.centred("AUTO", b.cx, b.bottom - 9, if (mixer.auto) 0xFFFFE36E.toInt() else 0xFF6A5FC9.toInt())
 
-        l.box(Kind.CLUB).let { r ->
+        if (board.school?.running != true) l.box(Kind.LEARN).let { r ->
+            button(p, r, 1, false, down(Kind.LEARN), "LEARN")
+            if (board.school.let { it != null && it.learned == 0 } && millis / 600 % 2 == 0L) p.fill(r.x + 3, r.y + 3, 3, 3, SPOT)
+        }
+        if (board.school?.running != true) l.box(Kind.CLUB).let { r ->
             val on = board.songs.club
             button(p, r, 0, on, down(Kind.CLUB), "CLUB")
             if (on && party.pulse > .5) p.fill(r.x + 3, r.y + 3 + if (down(Kind.CLUB)) 3 else 0, 3, 3, 0xFFFFE36E.toInt())
         }
-        for (i in 0..1) drawClip(p, l.box(Kind.CLIP, i), i, board.pressed(l.controls.first { it.kind == Kind.CLIP && it.deck == i }), millis)
+        if (board.school?.running != true) for (i in 0..1) drawClip(p, l.box(Kind.CLIP, i), i, board.pressed(l.controls.first { it.kind == Kind.CLIP && it.deck == i }), millis)
         for (d in 0..1) {
             val deck = board.mixer.decks[d]
             val k = l.box(Kind.BASS, d)

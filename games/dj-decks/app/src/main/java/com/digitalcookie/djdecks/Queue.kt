@@ -54,8 +54,13 @@ class Queue(
 
     private fun quiet() = mixer.decks.none { it.running }
 
+    /** Keeps its hands off the decks, as while a lesson is on. */
+    var paused = false
+        set(value) { field = value; eager = false; forget() }
+
     /** To be called often. */
     fun tick(now: Long) {
+        if (paused) return
         for ((i, d) in mixer.decks.withIndex()) if (d.running || d.held || abs(d.needle - needles[i]) > 1) { needles[i] = d.needle; restless[i] = now }
         if (list.isEmpty() || !quiet()) eager = false
 
@@ -77,7 +82,7 @@ class Queue(
             reading = true
             progress = 0
             read(song, { if (first === song) progress = it }) { got ->
-                if (first === song) {
+                if (first === song && !paused) {
                     reading = false
                     progress = -1
                     if (got == null) list.remove(song) else track = got

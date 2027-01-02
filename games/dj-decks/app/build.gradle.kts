@@ -10,8 +10,8 @@ android {
         applicationId = "com.digitalcookie.djdecks"
         minSdk = 30
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.2"
+        versionCode = 13
+        versionName = "1.3"
     }
     // One shared test key, so a new build installs over the old one.
     signingConfigs.getByName("debug") { storeFile = file("debug.keystore") }

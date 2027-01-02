@@ -34,6 +34,9 @@ class Board(val mixer: Mixer, val songs: Songs) {
     }
 
     lateinit var layout: Layout
+    var school: School? = null
+    /** Takes a finger that is meant for the school's own words and buttons. */
+    var schoolTap: (Float, Float, Long) -> Boolean = { _, _, _ -> false }
     /** Deck whose song list is open, or -1. */
     var list = -1
         private set
@@ -90,11 +93,13 @@ class Board(val mixer: Mixer, val songs: Songs) {
     val touched get() = holds.isNotEmpty() || swipe != null
 
     fun down(finger: Int, x: Float, y: Float, at: Long) {
+        if (schoolTap(x, y, at)) { feel(Touch.CLICK); return }
         if (list >= 0 && (x to y) in layout.bodies[list]) {
             if (swipe == null) swipe = Swipe(finger, x, y, y)
             return
         }
         val control = layout.controls.firstOrNull { it.hit(x, y) } ?: return
+        school?.let { if (it.running && !it.allows(control)) { it.stray(at); feel(Touch.TICK); return } }
         val deck = mixer.decks[control.deck]
         holds[finger] = Hold(control, x, y, angle(control, x, y), at, if (control.kind == Kind.CLIP) mixer.clips[control.deck] != null else deck.spot >= 0)
         val twice = lastTap === control && at - lastTapAt < 300
@@ -127,6 +132,7 @@ class Board(val mixer: Mixer, val songs: Songs) {
                 else if (mixer.decks.all { it.playing }) { mixer.leader.let { lead -> mixer.decks.first { it !== lead }.follow(lead) }; happened(Moment.MATCH, at) }
             }
             Kind.CLUB -> songs.toggleClub()
+            Kind.LEARN -> { list = -1; school?.openMenu() }
             Kind.CLIP -> if (mixer.clips[control.deck] != null) mixer.clips.play(control.deck) else if (songs.clip < 0) songs.startClip(control.deck)
             Kind.PITCH -> if (twice) { deck.follows = null; deck.pitch = 1.0 }
             Kind.BASS -> if (twice) deck.bass = .5f

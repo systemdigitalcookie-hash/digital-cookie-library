@@ -107,6 +107,27 @@ class Deck {
         }
     }
 
+    /** Puts on a song just so: at this place, this fast, playing or not. */
+    fun place(next: Track, at: Double, play: Boolean, pitch: Double, spot: Double = -1.0, beats: Int = 4, beside: Deck? = null) {
+        wanted = next
+        ended = false
+        due = play
+        playing = false
+        jump = Jump {
+            put(next)
+            needle = at
+            this.pitch = pitch
+            this.spot = spot
+            loopBeats = beats
+            follows = beside
+            if (play) { speed = pitch; playing = true }
+            due = false
+        }
+    }
+
+    /** Moves the needle on by [frames] without touching anything else. */
+    fun nudge(frames: Double) { jump = Jump { needle += frames } }
+
     private fun put(next: Track) {
         track = next
         needle = next.firstBeat

@@ -159,7 +159,7 @@ class Pixels(val w: Int, val h: Int, px: IntArray? = null, val k: Int = 1) {
         for (ch in s.uppercase()) {
             val code = if (ch in ' '..'Z') ch - ' ' else 31
             val glyph = GLYPHS.getOrPut(code * 64 + n) {
-                Pixels(5, 7).also { g -> for (col in 0 until 5) for (row in 0 until 7) if (FONT[code * 5 + col].code shr row and 1 == 1) g.px[row * 5 + col] = -1 }.let { g -> if (n > 3 && n % 2 == 0) g.twice().blown(n / 2) else g.grown(n) } // big letters keep their blocks
+                Pixels(5, 7).also { g -> for (col in 0 until 5) for (row in 0 until 7) if (FONT[code * 5 + col].code shr row and 1 == 1) g.px[row * 5 + col] = -1 }.let { g -> if (n > 3) g.blown(n) else g.grown(n) } // big letters keep their blocks
             }
             for (row in 0 until glyph.h) {
                 var from = 0
