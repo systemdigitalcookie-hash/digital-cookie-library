@@ -1,0 +1,52 @@
+name: Odd Drive (temporary)
+on:
+  push:
+    branches: [claude/odd-drive-sabah]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { gradle-version: "8.14.3" }
+      - run: gradle assembleDebug
+        working-directory: odd-drive
+      - name: Hand over
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          base64 -w0 odd-drive/app/build/outputs/apk/debug/app-debug.apk | jq -Rs '{content: ., encoding: "base64"}' > /tmp/blob.json
+          echo "::notice title=apk::$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/blob.json --jq .sha)"
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          git fetch -q --depth=1 origin 837b2483cbd267a035c3b353db287701f72d1ba8
+          git worktree add /tmp/old 837b2483cbd267a035c3b353db287701f72d1ba8
+          A=odd-drive/app/src/main/assets/www
+          node odd-drive/fold.mjs /tmp/old/$A "$PWD/$A"
+      - run: node odd-drive/smoke.mjs "$PWD/odd-drive/app/src/main/assets/www"
+      - name: Hand over
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tar czf /tmp/s.tgz -C /tmp/shots . && base64 -w0 /tmp/s.tgz | jq -Rs '{content: ., encoding: "base64"}' > /tmp/blob.json
+          echo "::notice title=shots::$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/blob.json --jq .sha)"
+  perf:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { part: [1, 2] } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          git worktree add /tmp/r21 837b2483cbd267a035c3b353db287701f72d1ba8
+          A=odd-drive/app/src/main/assets/www
+          node odd-drive/perf.mjs /tmp/r21/$A "$PWD/$A" ${{ matrix.part }}

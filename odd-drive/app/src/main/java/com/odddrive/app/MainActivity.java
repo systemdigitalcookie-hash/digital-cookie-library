@@ -61,6 +61,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setTextZoom(100);
+        web.getSettings().setSupportZoom(false); // two fingers must never make the picture bigger
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Phone(), "Phone");
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
