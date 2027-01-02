@@ -33,14 +33,3 @@ jobs:
         run: |
           tar czf /tmp/s.tgz -C /tmp/shots . && base64 -w0 /tmp/s.tgz | jq -Rs '{content: ., encoding: "base64"}' > /tmp/blob.json
           echo "::notice title=shots::$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/blob.json --jq .sha)"
-  perf:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - run: |
-          git worktree add /tmp/r18 1a70030 && git worktree add /tmp/r19 8762df4
-          A=odd-drive/app/src/main/assets/www
-          node odd-drive/perf.mjs /tmp/r18/$A /tmp/r19/$A "$PWD/$A"
