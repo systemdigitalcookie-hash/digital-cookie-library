@@ -4,11 +4,17 @@ Swipe up and the ball flies. Lean the phone to steer, or drag a finger. Hold a l
 
 There are two maps, and you pick one on the tee.
 
-**Sabah.** Every stage ends at a portal that sucks the ball into the next one.
+**Sabah.** One long run with no stops. Everything you land on throws you on faster.
 
-- Tanjung Aru beach at sunset. Ride on a sea turtle, and watch out for coconuts.
-- Kota Kinabalu at night, until the power goes. In the blackout you steer by the ball's own light, the reflectors on the poles and the flowers. Fly through fireflies and you see further. Cars bounce you, and go beep.
-- Gunung Kinabalu. A proboscis monkey bounces you off his nose, an orangutan swings you, a hornbill carries you over the trees, and a rafflesia smells so bad that the screen goes green. Then it goes around the mountain, faster and faster, up to the top at 4095 m, and off the peak into the portal back to the beach.
+- The sea at sunset. Hop from turtle to turtle. Land on one just as the dolphins jump and the next hop goes much further. An elephant waits at the end of a good run.
+- Kampung Air, the houses on stilts. Race down the water between them, from roof to roof.
+- Kota Kinabalu at night. Heavy traffic: land on a car or a bus and it throws you on, and a truck's board is a ramp. Then the power goes, and you steer by the ball's own light, the reflectors and the wind.
+- Deep jungle. Proboscis monkeys on vines catch the ball at full speed and whip it on to the next one. You only steer.
+- Gunung Kinabalu. Around and around it, with hornbills to fly behind and shoot past, while the view backs away until you see the whole mountain. Then off the top at 4095 m, all the way down to the sea.
+
+There is wind here instead of flowers. Fly through a curl and it comes along as a ribbon, with the sound of a gong. More ribbons, more speed. Hit something and some of it blows away. Tap just as you land for a bigger hop.
+
+After about two minutes a portal opens with the other map inside. Arrows point at it. Fly in, or leave it. It works both ways.
 
 **Forest.** The forest gives way to a sea of flowers, then to snow, and around again. Flowers part around the ball and spring back. Turn hard and petals or powder fly.
 
