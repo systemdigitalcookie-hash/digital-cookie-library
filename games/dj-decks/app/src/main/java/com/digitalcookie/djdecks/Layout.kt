@@ -18,7 +18,7 @@ enum class Kind {
     /** The whole song in small, and the song passing the needle: both can be slid. */
     STRIP, WAVE,
     PAD, EFFECT, LOOP, SHORTER, LONGER,
-    SLOWER, AUTO, FASTER, CLUB, DROP,
+    SLOWER, AUTO, FASTER, CLUB,
     /** Two little recordings to play over the music; the deck number tells them apart. */
     CLIP,
 }
@@ -67,7 +67,6 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
         val infoW = min((w - 104) / 2, 150)
         info = List(2) { Box(if (it == 0) 4 else w - 4 - infoW, 6, infoW, 46) }
 
-        val dropH = if (folded) 24 else 30
         for (d in 0..1) {
             val left = bodies[d].x + 5
             val right = bodies[d].right - 5
@@ -107,7 +106,7 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
             val knobTop = mixer.y + if (folded) 34 else 43
             add(Kind.BASS, x + (half - knob) / 2, knobTop, knob, knob)
             val faderTop = knobTop + knob + if (folded) 4 else 13
-            add(Kind.VOLUME, x + (half - 24) / 2 + if (d == 0) -4 else 4, faderTop, 24, mixer.bottom - 40 - dropH - 3 - faderTop)
+            add(Kind.VOLUME, x + (half - 24) / 2 + if (d == 0) -4 else 4, faderTop, 24, mixer.bottom - 40 - faderTop)
             add(Kind.STRIP, info[d].x + 4, info[d].y + 29, info[d].w - 8, 13)
             controls += Control(Kind.WAVE, d, waves[d])
         }
@@ -117,7 +116,6 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
         controls += Control(Kind.AUTO, 0, Box(row.x + third + 1, row.y, row.w - 2 * third - 2, row.h))
         controls += Control(Kind.FASTER, 0, Box(row.right - third, row.y, third, row.h))
         controls += Control(Kind.CROSSFADER, 0, Box(mixer.x + 5, mixer.bottom - 32, mixer.w - 10, 26))
-        controls += Control(Kind.DROP, 0, Box(mixer.x + 4, mixer.bottom - 35 - dropH, mixer.w - 8, dropH))
         val row2 = info[0].bottom + 5
         val rowH = min(38, waves[0].y - 4 - row2)
         for (i in 0..1) controls += Control(Kind.CLIP, i, Box(4 + i * 54, row2, 52, rowH))

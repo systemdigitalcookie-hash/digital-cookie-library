@@ -93,7 +93,7 @@ class Board(val mixer: Mixer, val songs: Songs) {
         holds[finger] = Hold(control, x, y, angle(control, x, y), at, if (control.kind == Kind.CLIP) mixer.clips[control.deck] != null else deck.spot >= 0)
         val twice = lastTap === control && at - lastTapAt < 300
         lastTap = control
-        feel(when (control.kind) { Kind.PLAY, Kind.CUE, Kind.LOOP, Kind.DROP -> Touch.THUD; Kind.PITCH, Kind.VOLUME, Kind.BASS, Kind.CROSSFADER -> Touch.TICK; else -> Touch.CLICK })
+        feel(when (control.kind) { Kind.PLAY, Kind.CUE, Kind.LOOP -> Touch.THUD; Kind.PITCH, Kind.VOLUME, Kind.BASS, Kind.CROSSFADER -> Touch.TICK; else -> Touch.CLICK })
         lastTapAt = at
         when (control.kind) {
             Kind.PLATTER, Kind.WAVE -> deck.grab()
@@ -121,7 +121,6 @@ class Board(val mixer: Mixer, val songs: Songs) {
                 else if (mixer.decks.all { it.playing }) { mixer.leader.let { lead -> mixer.decks.first { it !== lead }.follow(lead) }; happened(Moment.MATCH, at) }
             }
             Kind.CLUB -> songs.toggleClub()
-            Kind.DROP -> mixer.rise.held = true
             Kind.CLIP -> if (mixer.clips[control.deck] != null) mixer.clips.play(control.deck) else if (songs.clip < 0) songs.startClip(control.deck)
             Kind.PITCH -> if (twice) { deck.follows = null; deck.pitch = 1.0 }
             Kind.BASS -> if (twice) deck.bass = .5f
@@ -200,7 +199,6 @@ class Board(val mixer: Mixer, val songs: Songs) {
         fun last(vararg kinds: Kind) = hold.control.kind in kinds && holds.values.none { it.control.deck == hold.control.deck && it.control.kind in kinds }
         if (last(Kind.PLATTER, Kind.WAVE)) deck.letGo()
         if (last(Kind.PAD)) deck.pad.on = false
-        if (last(Kind.DROP)) mixer.rise.held = false
         if (hold.control.kind == Kind.CLIP && songs.clip == hold.control.deck) songs.stopClip()
         // holding CUE lets go of the remembered spot
         if (hold.control.kind == Kind.CUE && hold.hadSpot && at - hold.at > 600) deck.forgetSpot()

@@ -87,7 +87,7 @@ class MainActivity : Activity(), Board.Songs {
         val view = DecksView(this, board, scene)
         setContentView(view)
         front = FrontScreen(this, scope, ::say) { screen ->
-            ClubView(screen, Club(board, scene.party, picture("dancers"), picture("duck"), ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
+            ClubView(screen, Club(board, scene.party, ::picture, ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
         }
         scope.launch {
             WindowInfoTracker.getOrCreate(this@MainActivity).windowLayoutInfo(this@MainActivity).collect { info ->
@@ -155,9 +155,9 @@ class MainActivity : Activity(), Board.Songs {
     override val club get() = front.wanted
     override fun toggleClub() {
         front.toggle()
-        if (front.wanted && !settings.getBoolean("clubTip2", false)) {
-            settings.edit().putBoolean("clubTip2", true).apply()
-            say("Tap and swipe the club. Hold a finger on it to turn it over.")
+        if (front.wanted && !settings.getBoolean("clubTip3", false)) {
+            settings.edit().putBoolean("clubTip3", true).apply()
+            say("Play with the crowd. Hold two fingers on it to turn it over.")
         }
     }
 

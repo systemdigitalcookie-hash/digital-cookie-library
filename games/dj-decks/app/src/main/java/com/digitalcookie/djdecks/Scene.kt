@@ -53,7 +53,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
     fun draw(out: Pixels, millis: Long) {
         val l = board.layout
         if (drawnFor !== l) {
-            still = Pixels(l.w, l.h).also { drawStill(it, l) }
+            still = Pixels(l.w, l.h, k = out.k).also { drawStill(it, l) }
             stage = Pixels(l.show.w * FINE, l.show.h * FINE)
             backdrop = Pixels(stage.w, stage.h)
             cloudsAt = -1
@@ -75,7 +75,6 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         out.fill(l.w / 2 - 2, top - 3, 4, 1, WHITE)
         drawMixer(out, l, millis)
         flair.over(out, l, millis)
-        drawDrop(out, l, millis)
     }
 
     /** Sky, drifting clouds, city, the DJ, and the notes that rise while a song plays. */
@@ -98,10 +97,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         flair.under(s, millis)
         val x = (s.w - art.body.w) / 2
         val y = max(-2, l.waves[0].y * FINE - art.body.h + 8)
-        // the whole stage jolts when the drop lands
-        val jolt = (millis - party.slammedAt).let { if (it in 0..300) (5 * (1 - it / 300f) * sin(it / 18f)).roundToInt() else 0 }
-        dj.show(s, x + jolt, y)
-        flair.dim(s)
+        dj.show(s, x, y)
         cutIn(s, l, millis)
         val beat = party.beat
         val part = party.part
@@ -133,18 +129,21 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         val half = ((bottom - top) / 2 * open).toInt()
         val mid = (top + bottom) / 2
         if (half < 2) return
+        // pink for the left deck, blue for the right one, violet for the two together
+        val (high, low) = CUTS[party.cutDeck + 1]
+        val way = if (party.cutDeck == 1) -1 else 1
         for (y in mid - half until mid + half) for (x in 0 until s.w) {
             val at = (y - top).toFloat() / (bottom - top)
-            s.px[y * s.w + x] = if (at + (x * 7 + y * 13) % 5 * .04f > .55f) 0xFF7A1FA8.toInt() else 0xFFC22E9A.toInt()
+            s.px[y * s.w + x] = if (at + (x * 7 + y * 13) % 5 * .04f > .55f) low else high
         }
         for (i in 0 until 26) { // speed lines
             val y = mid - half + 3 + (i * 37) % max(1, 2 * half - 6)
             val long = 60 + (i * 53) % 140
-            val x = s.w - ((millis * (3 + i % 4) / 2 + i * 211) % (s.w + long)).toInt()
+            val x = s.w - ((millis * (3 + i % 4) / 2 + i * 211) % (s.w + long)).toInt().let { if (way > 0) it else s.w + long - it }
             s.fill(x, y, long, 1 + i % 2, if (i % 3 == 0) WHITE else if (i % 3 == 1) 0xFFFFB0DC.toInt() else 0xFF8BEBFF.toInt())
         }
         // she comes in fast, then hardly moves
-        val slide = (-260 * exp(-age / 55f) + age / 45f).roundToInt()
+        val slide = (way * (-260 * exp(-age / 55f) + age / 45f)).roundToInt()
         s.draw(face, (s.w - face.w) / 2 + slide, mid - face.h / 2, Box(0, mid - half, s.w, 2 * half))
         for ((y, c, h) in listOf(Triple(mid - half - 4, Pixels.INK, 4), Triple(mid + half, Pixels.INK, 4), Triple(mid - half, WHITE, 2), Triple(mid + half - 2, WHITE, 2))) s.fill(0, y, s.w, h, c)
     }
@@ -211,18 +210,20 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.disc(b.cx, b.cy, r, Pixels.INK)
         p.disc(b.cx, b.cy, r - 1, 0xFFC9C4FA.toInt())
         p.disc(b.cx, b.cy, r - 5, Pixels.INK)
-        val edge = r - 6
+        val k = p.k
+        val edge = (r - 6) * k
         for (dy in -edge..edge) for (dx in -edge..edge) {
             val at = sqrt((dx * dx + dy * dy).toFloat())
             if (at > edge) continue
             // flat light in two opposite wedges, the way cel-drawn vinyl shines
             val side = (dx * .83f + dy * .55f) / max(at, 1f)
-            val lit = abs(side) > .955f
-            val groove = at.toInt() % 6 == 0
-            p.dot(b.cx + dx, b.cy + dy, when {
-                lit -> if (groove) 0xFF6A5FC9.toInt() else 0xFF8B80EA.toInt()
-                abs(side) > .88f -> if (groove) 0xFF2D2263.toInt() else 0xFF453A8C.toInt()
-                else -> if (groove) 0xFF3A2F78.toInt() else 0xFF241A4D.toInt()
+            val groove = at.toInt() % (4 * k) == 0
+            val gap = at.toInt() / (4 * k) % 5 == 3 // the dark band between two songs
+            p.fine(b.cx * k + dx, b.cy * k + dy, 1, 1, when {
+                abs(side) > .965f -> if (groove) 0xFF7A6FD9.toInt() else 0xFF9A8FF2.toInt()
+                abs(side) > .935f -> if (groove) 0xFF4D4296.toInt() else 0xFF6A5FC9.toInt()
+                abs(side) > .87f -> if (groove) 0xFF2D2263.toInt() else 0xFF40357F.toInt()
+                else -> if (groove) 0xFF3A2F78.toInt() else if (gap) 0xFF1D143F.toInt() else 0xFF261C50.toInt()
             })
         }
     }
@@ -264,30 +265,39 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.fill(b.x - 1, b.y - 1, b.w + 2, b.h + 2, Pixels.INK)
         val deck = board.mixer.decks[d]
         val track = deck.track ?: return
-        val perPixel = track.rate * deck.pitch / Board.WAVE_SPEED
+        val k = p.k
+        val perPixel = track.rate * deck.pitch / Board.WAVE_SPEED / k
         val needle = deck.needle
         val bars = track.full.size
-        fun column(x: Int, tall: Int, c: Int) = p.fill(x, if (d == 0) b.bottom - tall else b.y, 1, tall, c)
+        val high = b.h * k
+        val wide = b.w * k
+        fun column(x: Int, tall: Int, c: Int) = p.fine(x, if (d == 0) b.bottom * k - tall else b.y * k, 1, tall, c)
         val loop = deck.loop
-        var before = Math.floor(deck.beat() + (-b.w / 2 - 1) * perPixel / track.beatFrames)
-        for (i in 0 until b.w) {
-            val x = b.x + i
-            val frame = needle + (i - b.w / 2) * perPixel
-            var bar = Math.floor(frame / track.framesPerBar).toInt()
+        var before = Math.floor(deck.beat() + (-wide / 2 - 1) * perPixel / track.beatFrames)
+        for (i in 0 until wide) {
+            val x = b.x * k + i
+            val frame = needle + (i - wide / 2) * perPixel
+            val at = frame / track.framesPerBar
+            var bar = Math.floor(at).toInt()
+            val part = (at - bar).toFloat()
             if (track.loops) bar = Math.floorMod(bar, bars)
             val inLoop = loop != null && frame >= loop.start && frame < loop.end
-            if (inLoop) column(x, b.h, LOOPED[d])
+            if (inLoop) column(x, high, LOOPED[d])
             val beat = Math.floor((frame - track.firstBeat) / track.beatFrames)
             if (beat != before) {
-                column(x, b.h, if (Math.floorMod(beat.toLong(), 4L) == 0L) 0xFF8F86FF.toInt() else 0xFF473A86.toInt())
+                column(x, high, if (Math.floorMod(beat.toLong(), 4L) == 0L) 0xFF8F86FF.toInt() else 0xFF473A86.toInt())
                 before = beat
             }
             if (bar !in 0 until bars) continue
             val next = if (bar + 1 < bars) bar + 1 else bar
-            column(x, (max(track.full[bar], track.full[next]) * b.h * .7f).toInt(), WAVE[d])
-            column(x, (max(track.low[bar], track.low[next]).let { it * it } * b.h * .95f).toInt(), if (inLoop) WHITE else LIGHT[d])
-            if (loop != null && (abs(frame - loop.start) <= perPixel || abs(frame - loop.end) <= perPixel)) column(x, b.h, WHITE)
-            if (deck.spot >= 0 && abs(frame - deck.spot) <= perPixel) column(x, b.h, SPOT)
+            val full = track.full[bar] * (1 - part) + track.full[next] * part
+            val low = track.low[bar] * (1 - part) + track.low[next] * part
+            column(x, (full * high * .7f).toInt(), DEEP[d])
+            column(x, (full * high * .55f).toInt(), WAVE[d])
+            column(x, (low * low * high * .95f).toInt(), if (inLoop) WHITE else LIGHT[d])
+            column(x, (low * low * high * .5f).toInt(), if (inLoop) LIGHT[d] else WHITE)
+            if (loop != null && (abs(frame - loop.start) <= perPixel * k || abs(frame - loop.end) <= perPixel * k)) column(x, high, WHITE)
+            if (deck.spot >= 0 && abs(frame - deck.spot) <= perPixel * k) column(x, high, SPOT)
         }
     }
 
@@ -482,30 +492,6 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
     }
 
-    /** The big one. It fills up while it is held, and stays bright while the rest goes dark. */
-    private fun drawDrop(p: Pixels, l: Layout, millis: Long) {
-        val b = l.box(Kind.DROP)
-        val climb = party.climb
-        val down = climb > 0 || party.hush
-        val shake = if (climb > .5f) (millis / 30 % 3 - 1).toInt() else 0
-        val top = b.y + if (down) 3 else 0
-        p.panel(b, if (party.hush) WHITE else 0xFFC2276F.toInt())
-        p.panel(Box(b.x, top, b.w, b.h - 3), if (party.hush) WHITE else 0xFFFF4FA8.toInt())
-        if (!party.hush) {
-            p.fill(b.x + 2, top + 2, b.w - 4, 1, 0xFFFFB0DC.toInt())
-            val full = ((b.w - 2) * climb).roundToInt()
-            p.fill(b.x + 1, top + 1, full, b.h - 5, 0xFFFFC04A.toInt())
-            p.fill(b.x + 1, top + 1, full, 3, 0xFFFFF3B0.toInt())
-            if (full > 1) p.fill(b.x + full - 1, top + 1, 2, b.h - 5, WHITE)
-            // it breathes with the beat, asking to be pressed
-            if (climb == 0f && party.lead != null && party.pulse > .45) { p.fill(b.x + 1, top, b.w - 2, 1, WHITE); p.fill(b.x + 1, top + b.h - 4, b.w - 2, 1, WHITE); p.fill(b.x, top + 1, 1, b.h - 5, WHITE); p.fill(b.right - 1, top + 1, 1, b.h - 5, WHITE) }
-        }
-        val y = top + (b.h - 3) / 2 - 7
-        val text = if (climb >= 1f) "NOW!" else "DROP"
-        for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 2, 1 to 2)) p.centred(text, b.cx + dx + shake, y + dy, if (party.hush) 0xFFFFB0DC.toInt() else Pixels.INK, 2)
-        p.centred(text, b.cx + shake, y, if (party.hush) 0xFFFF4FA8.toInt() else WHITE, 2)
-    }
-
     private fun drawList(p: Pixels, l: Layout, d: Int) {
         val body = l.bodies[d]
         p.panel(body, 0xFF35339F.toInt())
@@ -514,7 +500,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.text("X", body.right - 13, body.y + 7, LIGHT[d])
 
         val area = l.listArea(d)
-        val page = Pixels(area.w, area.h)
+        val page = Pixels(area.w, area.h, k = p.k)
         val songs = board.songList
         val first = (board.scroll / Board.ROW).toInt()
         for (i in first..min(songs.size, first + area.h / Board.ROW + 1)) {
@@ -548,10 +534,12 @@ class Scene(private val board: Board, private val art: Art, private val write: (
 
     private companion object {
         const val WHITE = -1
+        val CUTS = listOf(0xFFC22E9A.toInt() to 0xFF7A1FA8.toInt(), 0xFFFF4FA8.toInt() to 0xFFC2276F.toInt(), 0xFF2F8CF0.toInt() to 0xFF3A3FC8.toInt())
         /** How long a cut-in lasts. */
         const val CUT = 850
         /** The remembered spot. */
         const val SPOT = 0xFFFFE36E.toInt()
+        val DEEP = intArrayOf(0xFFB82A86.toInt(), 0xFF2A5FC8.toInt())
         val LOOPED = intArrayOf(0xFF8A2C78.toInt(), 0xFF2A57B5.toInt())
         val NOTES = intArrayOf(WHITE, 0xFFFF7CC6.toInt(), 0xFF8BEBFF.toInt())
         // left deck pink, right deck blue

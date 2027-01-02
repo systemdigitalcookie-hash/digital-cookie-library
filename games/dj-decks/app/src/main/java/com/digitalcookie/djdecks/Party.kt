@@ -28,16 +28,13 @@ class Party(private val board: Board) {
     /** When the beat last came crashing back. */
     var droppedAt = Long.MIN_VALUE / 2
         private set
-    /** How far the DROP button has wound the room up, 0..1, and whether it holds its breath for the beat. */
-    val climb get() = board.mixer.rise.height
-    val hush get() = board.mixer.rise.stage == Rise.Stage.HUSH
-    /** When the button last let everything loose, and from how high. */
-    var slammedAt = Long.MIN_VALUE / 2
-        private set
     /** When her eyes last flashed across the stage, and how she looked. */
     var cutAt = Long.MIN_VALUE / 2
         private set
     var cutEyes = Eyes.FOCUS
+        private set
+    /** The deck it was for, or -1 for both. */
+    var cutDeck = -1
         private set
     /** FEVER: on once the moves are good enough, until they have been lacking for a while. */
     var fever = false
@@ -54,14 +51,15 @@ class Party(private val board: Board) {
     var shout: Shout? = null
         private set
 
-    private var drops = 0
-    private var hits = 0
     private var last = -1L
     private var seenMoment = Long.MIN_VALUE
     private var bestWord = 0
     private var faderWas = .5f
     private var faderLeft = -1L
     private var faderFrom = 0
+    private var feverAt = 0L
+    private val turns = IntArray(2)
+    private val way = IntArray(2)
 
     fun update(millis: Long) {
         val dt = if (last < 0) 0.0 else ((millis - last) / 1000.0).coerceIn(0.0, .1)
@@ -76,9 +74,10 @@ class Party(private val board: Board) {
         val before = (lead?.punch(-4.5, -.6) ?: 0.0) / usual
         strength += (min(1.0, now * .6) - strength) * min(1.0, dt * 3)
         dreamy = lead != null && lead!!.punch(-1.5, 1.5) < .55 * usual
-        if (lead?.held == false && now > .85 && now > 1.6 * before && lead!!.seconds > 5 && millis - droppedAt > 8000 && climb == 0f && !hush) {
+        if (lead?.held == false && now > .85 && now > 1.6 * before && lead!!.seconds > 5 && millis - droppedAt > 8000) {
             droppedAt = millis
-            say("DROP!", millis, -1)
+            say("BOOM!", millis, -1)
+            cut(Eyes.STAR, millis)
             hype = min(1.0, hype + .2)
         }
 
@@ -91,24 +90,17 @@ class Party(private val board: Board) {
         }
         hype = (hype - dt * .035).coerceIn(0.0, 1.0)
 
-        val rise = board.mixer.rise
-        if (rise.hits != hits) { hits = rise.hits; board.feel(Board.Touch.TICK) }
-        if (rise.drops != drops) {
-            drops = rise.drops
-            board.feel(Board.Touch.THUD)
-            slammedAt = millis
-            hype = min(1.0, hype + .06 + .36 * rise.power)
-            if (rise.power > .2f) { droppedAt = millis; say("DROP!", millis, -1) }
-            if (rise.power > .4f) cut(Eyes.FOCUS, millis)
-        }
+        scratch(millis)
         val wasHot = fever
         fever = if (fever) hype > .3 else hype >= .7
-        if (fever && !wasHot) cut(Eyes.STAR, millis)
+        if (fever && !wasHot) { feverAt = millis; cut(Eyes.STAR, millis, big = true) }
+        // a long streak is worth another look
+        if (fever && millis - feverAt > 40_000) { feverAt = millis; cut(Eyes.WINK, millis); say("ON FIRE!", millis, -1) }
         heat += ((if (fever) 1f else max(0.0, (hype - .3) * .9).toFloat()) - heat) * min(1.0, dt * 2.5).toFloat()
 
         // Each step up earns a better word, once, until things have calmed down.
         val step = when { hype >= .95 -> 4; hype >= .7 -> 3; hype >= .45 -> 2; hype >= .22 -> 1; else -> 0 }
-        if (step > bestWord) { if (step == 4) cut(Eyes.SMIRK, millis); bestWord = step; if (millis - slammedAt > 900 || step >= 3) say(WORDS[step - 1], millis, -1) }
+        if (step > bestWord) { if (step == 4) cut(Eyes.SMIRK, millis, big = true); bestWord = step; if (step >= 3 || millis - (shout?.at ?: 0) > 900) say(WORDS[step - 1], millis, -1) }
         if (hype < .1) bestWord = 0
         if (bestWord == 4 && hype < .6) bestWord = 2
     }
@@ -118,7 +110,7 @@ class Party(private val board: Board) {
         val good = when (board.moment) {
             Board.Moment.CUE -> if (onBeat) { say("ON BEAT!", millis, board.momentDeck); .16 } else .05
             Board.Moment.LOOP -> { say("LOOP!", millis, board.momentDeck); .1 }
-            Board.Moment.PLAY -> if (board.mixer.decks.all { it.playing }) { say("IN SYNC!", millis, board.momentDeck); .15 } else 0.0
+            Board.Moment.PLAY -> if (board.mixer.decks.all { it.playing }) { say("IN SYNC!", millis, board.momentDeck); cut(Eyes.WINK, millis, board.momentDeck); .15 } else 0.0
             else -> 0.0
         }
         hype += good
@@ -132,12 +124,28 @@ class Party(private val board: Board) {
         if (was != 0 && side == 0) { faderLeft = millis; faderFrom = was }
         if (side != 0 && was == 0 && side == -faderFrom && millis - faderLeft < 450 && both) {
             say("SWITCH!", millis, if (side < 0) 0 else 1)
+            cut(Eyes.SMIRK, millis, if (side < 0) 0 else 1)
             hype += .14
         }
         faderWas = x
     }
 
-    private fun cut(eyes: Eyes, millis: Long) { if (millis - cutAt > 4000) { cutAt = millis; cutEyes = eyes } }
+    /** A scratch with a few quick turns back and forth is a good one. */
+    private fun scratch(millis: Long) {
+        for ((i, d) in board.mixer.decks.withIndex()) {
+            if (d.held && d.track != null) {
+                val now = if (d.speed > .6) 1 else if (d.speed < -.6) -1 else 0
+                if (now != 0 && now != way[i]) { way[i] = now; turns[i]++ }
+                if (turns[i] == 7 && lead != null) { turns[i]++; say("SCRATCH!", millis, i); cut(Eyes.FOCUS, millis, i); hype += .1 }
+            } else { turns[i] = 0; way[i] = 0 }
+        }
+    }
+
+    /** Her eyes flash by, but rarely enough to stay special. The [big] moments may come sooner. */
+    private fun cut(eyes: Eyes, millis: Long, deck: Int = -1, big: Boolean = false) {
+        if (millis - cutAt < if (big) 3000 else 6500) return
+        cutAt = millis; cutEyes = eyes; cutDeck = deck
+    }
 
     private fun say(text: String, millis: Long, deck: Int) { shout = Shout(text, millis, deck) }
 
@@ -187,16 +195,22 @@ class Sparks(private val most: Int) {
     }
 }
 
-/** A cone of light from ([x], 0), leaning by [slope], laid thinly over what is there. */
-fun Pixels.beam(x: Float, slope: Float, spread: Float, colour: Int, strength: Float, until: Int) {
-    for (row in 0 until min(until, h)) {
-        val middle = x + slope * row
-        val half = 2 + spread * row
-        val light = strength * (1 - .75f * row / until)
-        for (col in max(0, (middle - half).toInt())..min(w - 1, (middle + half).toInt())) {
-            val edge = 1 - abs(col - middle) / half
-            val i = row * w + col
-            px[i] = Pixels.mix(px[i], colour, light * (if (edge > .55f) 1f else .55f))
-        }
+/** Lays [part] of 256 of a colour over pixel [i]. */
+fun Pixels.lay(i: Int, c: Int, part: Int) {
+    val p = px[i]
+    val keep = 256 - part
+    px[i] = 0xFF000000.toInt() or (((p and 0xFF00FF) * keep + (c and 0xFF00FF) * part ushr 8) and 0xFF00FF) or (((p and 0xFF00) * keep + (c and 0xFF00) * part ushr 8) and 0xFF00)
+}
+
+/** A cone of light from ([x], [from]), leaning by [slope], laid thinly over what is there. */
+fun Pixels.beam(x: Float, slope: Float, spread: Float, colour: Int, strength: Float, until: Int, from: Int = 0) {
+    for (row in max(0, from) until min(until, h)) {
+        val middle = x + slope * (row - from)
+        val half = 2 + spread * (row - from)
+        val light = (256 * strength * (1 - .75f * (row - from) / (until - from))).toInt()
+        val start = max(0, (middle - half).toInt())
+        val end = min(w - 1, (middle + half).toInt())
+        val core = half * .45f
+        for (col in start..end) lay(row * w + col, colour, if (abs(col - middle) < core) light else light * 55 / 100)
     }
 }

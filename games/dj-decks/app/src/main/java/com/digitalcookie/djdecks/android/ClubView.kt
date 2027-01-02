@@ -19,7 +19,7 @@ import com.digitalcookie.djdecks.Pixels
 import kotlin.math.hypot
 
 /** Draws the club on a thread of its own, half as often as the decks, so that it never holds them up.
- * It is always wide: on an upright screen it lies on its side, the right way up for whoever sits opposite. Holding a finger still turns it over. */
+ * It is always wide: on an upright screen it lies on its side, the right way up for whoever sits opposite. Holding two fingers still turns it over. */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class ClubView(context: Context, private val club: Club, private val deckScreen: Display, @Volatile private var over: Boolean, private val turned: (Boolean) -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
     private var painter: Painter? = null
@@ -43,16 +43,32 @@ class ClubView(context: Context, private val club: Club, private val deckScreen:
     override fun surfaceDestroyed(holder: SurfaceHolder) { painter?.finish(); painter = null }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        val what = when (e.actionMasked) { MotionEvent.ACTION_DOWN -> Club.Poke.DOWN; MotionEvent.ACTION_MOVE -> Club.Poke.MOVE; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> Club.Poke.UP; else -> return true }
-        if (what == Club.Poke.DOWN) { startX = e.x; startY = e.y; postDelayed(turnOver, HOLD) }
-        else if (what == Club.Poke.UP || hypot(e.x - startX, e.y - startY) > 24 * resources.displayMetrics.density) removeCallbacks(turnOver)
-        // from the screen to the picture, which may lie on its side or upside down
-        val x = e.x - width / 2f
-        val y = e.y - height / 2f
+        val i = e.actionIndex
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { startX = e.x; startY = e.y; poke(Club.Poke.DOWN, e, i) }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                poke(Club.Poke.DOWN, e, i)
+                startX = e.x; startY = e.y
+                removeCallbacks(turnOver)
+                if (e.pointerCount == 2) postDelayed(turnOver, HOLD)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (hypot(e.x - startX, e.y - startY) > 24 * resources.displayMetrics.density) removeCallbacks(turnOver)
+                for (p in 0 until e.pointerCount) poke(Club.Poke.MOVE, e, p)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { removeCallbacks(turnOver); poke(Club.Poke.UP, e, i) }
+            MotionEvent.ACTION_CANCEL -> { removeCallbacks(turnOver); poke(Club.Poke.CANCEL, e, i) }
+        }
+        return true
+    }
+
+    /** From the screen to the picture, which may lie on its side or upside down. */
+    private fun poke(what: Club.Poke, e: MotionEvent, i: Int) {
+        val x = e.getX(i) - width / 2f
+        val y = e.getY(i) - height / 2f
         val (u, v) = when (turnNow) { 0 -> x to y; 1 -> y to -x; 2 -> -x to -y; else -> -y to x }
         val side = turnNow % 2 == 1
-        club.poke(what, (u + (if (side) height else width) / 2f) / size, (v + (if (side) width else height) / 2f) / size, SystemClock.uptimeMillis())
-        return true
+        club.poke(what, e.getPointerId(i), (u + (if (side) height else width) / 2f) / size, (v + (if (side) width else height) / 2f) / size, e.eventTime)
     }
 
     private inner class Painter(private val holder: SurfaceHolder, private val w: Int, private val h: Int) : Thread("club") {
@@ -76,7 +92,7 @@ class ClubView(context: Context, private val club: Club, private val deckScreen:
                     turnNow = turn
                     val across = if (side) h else w
                     val down = if (side) w else h
-                    size = (minOf(w, h) / 300).coerceAtLeast(1)
+                    size = (minOf(w, h) / 430).coerceAtLeast(1)
                     if (picture.w != across / size || picture.h != down / size) {
                         picture = Pixels(across / size, down / size)
                         sheets = List(2) { Bitmap.createBitmap(picture.w, picture.h, Bitmap.Config.ARGB_8888) }
@@ -96,5 +112,5 @@ class ClubView(context: Context, private val club: Club, private val deckScreen:
         }
     }
 
-    private companion object { const val HOLD = 1000L }
+    private companion object { const val HOLD = 800L }
 }

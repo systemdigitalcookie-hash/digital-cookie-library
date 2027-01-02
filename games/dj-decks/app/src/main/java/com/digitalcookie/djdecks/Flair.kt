@@ -17,8 +17,6 @@ class Flair(private val board: Board, private val party: Party) {
     private var seenShout = 0L
     private var ringAt = Long.MIN_VALUE / 2
     private var ringDeck = -1
-    private var seenSlam = Long.MIN_VALUE / 2
-    private var slamRing = Long.MIN_VALUE / 2
     private class Trail { val x = FloatArray(14); val y = FloatArray(14); var n = 0 }
     private val trails = List(2) { Trail() }
 
@@ -43,7 +41,6 @@ class Flair(private val board: Board, private val party: Party) {
     fun over(p: Pixels, l: Layout, millis: Long) {
         val dt = if (last < 0) 0f else ((millis - last) / 1000f).coerceIn(0f, .1f)
         last = millis
-        suspense(p, l, millis)
         rims(p, l)
         fingers(p, l)
         moments(l, millis)
@@ -55,36 +52,6 @@ class Flair(private val board: Board, private val party: Party) {
         }
         sparks.draw(p, dt, millis)
         words(p, l, millis)
-    }
-
-    /** DROP: the room darkens while it is held and everything is drawn to the button; one flash when it lets go. */
-    private fun suspense(p: Pixels, l: Layout, millis: Long) {
-        val dark = if (party.hush) 185 else (130 * party.climb).toInt()
-        if (dark > 0) p.tint(NIGHT, dark)
-        val after = millis - party.slammedAt
-        if (after in 0..260) p.tint(FLASH, (100 * (1 - after / 260f)).toInt())
-        val b = l.box(Kind.DROP)
-        if (party.climb > 0) repeat(1 + (5 * party.climb).toInt()) {
-            val a = sparks.chance() * 6.283f
-            val far = 90f + 90 * sparks.chance()
-            val x = cos(a) * far
-            val y = sin(a) * far
-            sparks.throwOne(b.cx + x, b.cy + y, -x * 2.2f, -y * 2.2f, .42f, LIGHTS[(sparks.chance() * 4).toInt()], 2, 0f)
-        }
-        if (party.slammedAt != seenSlam) {
-            seenSlam = party.slammedAt
-            if (after < 1000) { sparks.burst(b.cx.toFloat(), b.cy.toFloat(), 70, 320f, LIGHTS, 3, 60f, 1.1f); slamRing = millis }
-        }
-        for (i in 0..2) {
-            val age = (millis - slamRing - i * 90) / 600f
-            if (age in 0f..1f) circle(p, b.cx, b.cy, (20 + 260 * age).roundToInt(), LIGHTS[i], if (age < .4f) 4 else 2)
-        }
-    }
-
-    /** The dark over the scene behind, to go with the decks. */
-    fun dim(stage: Pixels) {
-        val dark = if (party.hush) 185 else (130 * party.climb).toInt()
-        if (dark > 0) stage.tint(NIGHT, dark)
     }
 
     /** The platters' edges light up on the beat, more the better it is going. */
@@ -176,8 +143,6 @@ class Flair(private val board: Board, private val party: Party) {
     }
 
     companion object {
-        const val FLASH = 0xFFE0C8FF.toInt()
-        private const val NIGHT = 0xFF0E0828.toInt()
         val LIGHTS = intArrayOf(0xFFFF7CC6.toInt(), 0xFF8BEBFF.toInt(), 0xFFB9A2FF.toInt(), 0xFFFFE36E.toInt())
         private val GLOW = intArrayOf(0xFFFFB0DC.toInt(), 0xFF8BEBFF.toInt())
         private val SPARK = listOf(intArrayOf(0xFFFF4FA8.toInt(), 0xFFFFB0DC.toInt(), 0xFFFFE36E.toInt()), intArrayOf(0xFF2FA4F5.toInt(), 0xFF8BEBFF.toInt(), 0xFFFFE36E.toInt()))

@@ -135,11 +135,6 @@ class Dj(private val board: Board, private val party: Party, private val art: Ar
         if (lead != null) {
             // She hears the song breathe: quiet stretches make her dreamy, and the beat coming back blows her away.
             if (millis - party.droppedAt < 1700) return Look(Eyes.STAR, Mouth.SHOUT, 11 * pulse - 2, 9 * wave, shrug = 9 * pulse, sway = 6 * wave, hairs = 1.0, blush = true, sign = Sign.SPARKLE)
-            if (party.hush) return Look(Eyes.SQUEEZE, Mouth.OH, 16.0, 0.0, nod = .8, shrug = 12.0, hairs = 1.0)
-            if (party.climb > .02) party.climb.let { c -> // wound up tighter and tighter, trembling
-                val shiver = sin(millis / 22.0) * 2.5 * c
-                return Look(if (c < .5f) Eyes.FOCUS else Eyes.SQUEEZE, if (c < .4f) Mouth.LINE else Mouth.WAVY, 4 + 12.0 * c, shiver, nod = .2 + .6 * c, shrug = 12.0 * c, sway = shiver, hairs = c.toDouble(), blush = c > .6f)
-            }
             if (party.dreamy) return Look(if (count / 8 % 2 == 0) Eyes.CLOSED else Eyes.HALF, if (count % 8 < 4) Mouth.SING else Mouth.LINE,
                 2.0, 9 * half, .5 * half, -.7, sway = 7 * half, hairs = .2, blush = true, hand = count / 8 == 3)
         }

@@ -61,8 +61,8 @@ class DecksView(context: Context, private val board: Board, private val scene: S
         val h = height / size
         val fold = crease
         board.layout = if (fold != null) Layout(w, h, fold.top / size, ceil(fold.bottom / size.toFloat()).toInt()) else Layout(w, h)
-        picture = Pixels(w, h)
-        bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        picture = Pixels(w, h, k = FINE)
+        bitmap = Bitmap.createBitmap(w * FINE, h * FINE, Bitmap.Config.ARGB_8888)
         target.set(0, 0, width, height)
     }
 
@@ -73,7 +73,7 @@ class DecksView(context: Context, private val board: Board, private val scene: S
         stage.setPixels(s.px, 0, s.w, 0, 0, s.w, s.h)
         stageTarget.set(0, 0, width, board.layout.show.h * height / picture.h)
         canvas.drawBitmap(stage, null, stageTarget, plain)
-        bitmap.setPixels(picture.px, 0, picture.w, 0, 0, picture.w, picture.h)
+        bitmap.setPixels(picture.px, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         canvas.drawBitmap(bitmap, null, target, plain)
         postInvalidateOnAnimation()
     }
@@ -93,4 +93,6 @@ class DecksView(context: Context, private val board: Board, private val scene: S
         }
         return true
     }
+
+    private companion object { const val FINE = Art.FINE }
 }
