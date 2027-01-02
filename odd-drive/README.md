@@ -4,9 +4,10 @@ Swipe up and the ball flies. Lean the phone to steer, or drag a finger. Both map
 
 There are two maps, and you pick one on the tee.
 
-**Sabah.** The same ball and the same weight as in the forest, in another place.
+**Sabah.** The same ball and the same weight as in the forest, in another place. It is one coast under one evening: the sun goes down on the left, Mount Kinabalu stays where it is, and the next place stands on the shore before you get there.
 
-- The sea at sunset, as wide as the forest's field. The ball itself is the boat: it glides, it leans, and it leaves a wake. Two stretches have high, even waves. Where the top shines it throws you, and you come down on the back of the next one. Turtles throw you up, and an elephant throws you far. Mount Kinabalu stands on the horizon.
+- The sea at sunset, as wide as the forest's field. The ball itself is the boat: it lies half in the water, pushes it aside, leans, and leaves a wake. Two stretches have high, even waves. Where the top shines it throws you, and you come down on the back of the next one. Turtles throw you up, and an elephant throws you far.
+- A golf course at a resort by the beach, drawn after the one in Tuaran: long dark ponds between the fairways, palms and the sea on the left, forest and a hotel on the right. Hop from golf carts to parasols to flags.
 - Kampung Air, the houses on stilts, and then straight through a longhouse: in at the front, along the wooden floor past doors and gongs, and out over the water. In the middle is a springy floor for dancing. Jump for the thing that hangs above it.
 - Kota Kinabalu in the blue hour, drawn after photographs: low white houses with red and blue roofs, lit hotels, a market by the water, and a green hill behind it all. First a wide road along the sea, with a promenade, palms and turquoise fishing boats. You can roll on the water too. Then the power goes out, and every light and its reflection with it. Two street corners and a fork lead through the dark shop streets, two more corners after the lights come back, and then a fork through the forest on the hill. Chain bus stops, fruit stalls, cars, boats, kicker plates, speed bumps and a truck.
 - Gunung Kinabalu. Around and around it, each loop tighter and faster than the last, under arches of rock. Lean onto the wall and you ride it. Then the top opens: a wide field of bare granite with South Peak, Victoria Peak, the Donkey's Ears, St John's Peak and Low's Peak around it. Their shapes, and the long outline of the mountain, were drawn after photographs.
