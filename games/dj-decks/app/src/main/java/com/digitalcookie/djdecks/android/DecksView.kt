@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import com.digitalcookie.djdecks.Art
 import com.digitalcookie.djdecks.Board
 import com.digitalcookie.djdecks.Layout
 import com.digitalcookie.djdecks.Pixels
