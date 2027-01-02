@@ -1,6 +1,6 @@
 # Odd Drive
 
-Swipe up and the ball flies. Lean the phone to steer, or drag a finger. Hold a lean through a corner and the ball drifts. The sparks go white, green, pink, and then it shoots out.
+Swipe up and the ball flies. Lean the phone to steer, or drag a finger. Both maps steer the same. How you hold the phone before you swipe is level. Hold a lean through a corner and the ball drifts. The sparks go white, green, pink, and then it shoots out.
 
 There are two maps, and you pick one on the tee.
 
