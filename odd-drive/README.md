@@ -8,11 +8,13 @@ There are two maps, and you pick one on the tee.
 
 - The sea at sunset. The waves lift the ball. Hop from turtle to turtle, and land on one just as you tap, and dolphins carry you further. An elephant waits at the end of a good run.
 - Kampung Air, the houses on stilts, and then straight through a longhouse: in at the front, along the wooden floor past doors and gongs, and out over the water. In the middle is a springy floor for dancing. Jump for the thing that hangs above it.
-- Kota Kinabalu at night. A real road with lanes, crossings and a few cars. Land on one and it throws you on, and a truck's board is a ramp. Then the power goes, and the fireflies you gathered light the way.
-- Deep jungle. Roll between the trunks, over moss and roots. Now and then a proboscis monkey on a vine catches the ball: you drop, it gets heavy, and he flings you up and to the side you lean to.
-- Gunung Kinabalu. Around and around it, past ferns, pitcher plants and waterfalls, with a hornbill to fly behind and shoot past, while the view backs away until you see the whole mountain. Then off the top at 4095 m, all the way down to the sea.
+- Kota Kinabalu at night. A real road with lanes, crossings and a few cars. Kicker plates and speed bumps send you up, and from there you hop: bus stop, fruit stall, car roof, and then up a truck's board. Then the power goes, and the fireflies you gathered light the way.
+- Gunung Kinabalu. Around and around it, past ferns and waterfalls. Bounce on pitcher plants, jump from ledges, and shoot past hornbills. Near the top the view backs away until you see the whole mountain.
+- The waterfall. From 4095 m the water goes down in five drops. There is a push in every pool, and every drop you land on well gives you more speed. Below, the clouds open and there is the sea, and at the last edge you fall into it.
 
-Every place has something calm to gather, the way the forest has petals: bubbles, paper lanterns, fireflies, seed fluff and mist. They part when you come, drift along with you and protect you, and where one place ends they turn into the next kind. Each has its own soft sound, and together they play one tune.
+Every place has something calm to gather, the way the forest has petals: bubbles, paper lanterns, fireflies and mist. They part when you come, drift along with you and protect you, and where one place ends they turn into the next kind. Each has its own soft sound, and together they play one tune.
+
+In Sabah everything you hit in a row counts as one combo.
 
 After about two minutes a portal opens with the other map inside. Arrows point at it. Fly in, or leave it. It works both ways.
 

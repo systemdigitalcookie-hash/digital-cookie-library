@@ -50,13 +50,12 @@ const Snd = (() => {
   A.count = now((t, n) => tone(520 * 2 ** (n * 3 / 12), t, .3, .2, 'triangle')); // one for every fifty metres
   A.star = now(t => [0, 4, 7, 12, 16].forEach((n, i) => tone(660 * 2 ** (n / 12), t + i * .08, .4, .16, 'triangle')));
   // Sabah
-  let waves = 0; const ambient = (n, off) => { const t = ac.currentTime; if (t < waves || ac.state == 'suspended') return; if (n == 3 || n == 7) { waves = t + 3.4; hiss(t, 2.6, .1, 500, .5, 1500, 'bandpass', .9); } else if (n == 5) { waves = t + .9 + Math.random() * 1.6; const f = 3600 + Math.random() * 1400; for (let i = 0; i < 5; i++) tone(f, t + i * .05, .03, .03, 'triangle'); if (Math.random() < .3) tone(1100, t, .2, .05, 'sine', 1900); } else if (n == 4 && off) { waves = t + .5; for (let i = 0; i < 3; i++) tone(4300, t + i * .06, .03, .03, 'square'); } else waves = t + .5; }; // the sea, the jungle, and crickets when the power is gone
+  let waves = 0; const ambient = (n, off) => { const t = ac.currentTime; if (t < waves || ac.state == 'suspended') return; if (n == 3 || n == 7) { waves = t + 3.4; hiss(t, 2.6, .1, 500, .5, 1500, 'bandpass', .9); } else if (n == 4 && off) { waves = t + .5; for (let i = 0; i < 3; i++) tone(4300, t + i * .06, .03, .03, 'square'); } else waves = t + .5; }; // the sea, the jungle, and crickets when the power is gone
   A.suck = now(t => { hiss(t, 1.3, .5, 260, 1.2, 4200, 'bandpass', .5); tone(70, t, 1.2, .4, 'sawtooth', 520, .4); tone(1400, t, 1.2, .1, 'sine', 180, .2); });
   A.tunnel = now(t => { for (let i = 0; i < 16; i++) pluck(note(i), t + i * .09, .1, .5); hiss(t, 1.5, .34, 900, 2, 3400, 'bandpass', .2); tone(55, t, 1.5, .5, 'triangle', 110, .1); });
   A.arrive = now(t => { hiss(t, .5, .6, 4200, .6, 400); tone(120, t, .3, .8, 'sine', 45); [7, 10, 12, 14].forEach((n, i) => pluck(note(n), t + .05 + i * .06, .14, .6)); });
   A.blackout = now(t => { hiss(t, .03, .8, 3000, .7); tone(110, t, .9, .5, 'sawtooth', 24, .002); tone(900, t + .02, .7, .16, 'square', 40); tone(60, t + .1, .2, .9, 'sine', 30); mute = t + 1.5; }); // clunk, and everything runs down
   A.power = now(t => { [0, .09, .3].forEach(d => hiss(t + d, .03, .4, 5200, 2)); tone(50, t + .3, .9, .3, 'sawtooth', 100, .2); [5, 9, 12].forEach((n, i) => pluck(note(n), t + .4 + i * .05, .14, .6)); });
-  A.honk = now((t, n = 1) => { const q = 1.07 ** n, b = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150 * q, t); o.frequency.linearRampToValueAtTime(230 * q, t + .07); o.frequency.linearRampToValueAtTime(130 * q, t + .3); b.type = 'bandpass'; b.frequency.value = 520 * q; b.Q.value = 2.4; env(g, t, .015, .7, .3); o.connect(b).connect(g).connect(out); o.start(t); o.stop(t + .36); }); // all through the nose
   A.beep = now((t, n = 1) => { for (const d of [0, .1]) for (const f of [392, 494]) tone(f * 1.06 ** n, t + d, .07, .11, 'square'); });
   A.splash = now((t, n = 1) => { hiss(t, .5, .6, 2000 + n * 260, .6, 700); hiss(t + .05, .25, .25, 5200, .8, 3000); });
   A.flap = now(t => { hiss(t, .16, .4, 320, .8, 900, 'bandpass', .05); });
@@ -73,11 +72,9 @@ const Snd = (() => {
     if (n == 3) { tone(f * .94, t, .16, .17, 'sine', f * 1.02, .006); tone(f * 2, t + .03, .3, .05, 'sine', f * 2.02, .01); hiss(t, .05, .03, 2600, 2, 4200); } // a bubble: round, and it slides up
     else if (n == 7) { for (const [k, v, d] of [[1, .15, 1.1], [2.01, .06, .8], [3.02, .025, .5]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * k; env(g, t, .012, v, d); o.connect(g); g.connect(out); g.connect(echo); o.start(t); o.stop(t + d + .1); } } // a lantern: a small warm bell
     else if (n == 4) { pluck(f * 2, t, .07, .3); pluck(f * 3, t + .05, .03, .25); } // a firefly: high, and gone
-    else if (n == 5) { tone(f, t, .34, .13, 'triangle', f * .995, .045); hiss(t, .3, .035, f * 2, 5, f * 2, 'bandpass', .05); } // fluff: a breath on a bamboo flute
     else { for (const [k, v] of [[.5, .1], [1, .09], [1.503, .045]]) tone(f * k, t, .9, v, 'sine', f * k, .12); } }); // mist: it swells, and fades
   A.gongs = now(t => [5, 7, 9].forEach((n, i) => gongs(note(n), t + .3 + i * .09, .16, 1.2)));
   A.board = now((t, w) => { tone(190, t, .09, .35 + .3 * w, 'triangle', 120); tone(310, t + .012, .05, .16, 'triangle', 240); hiss(t, .05, .14, 1100, .9, 500); }); // on wood
-  A.creak = now(t => { tone(240, t, .7, .05, 'sawtooth', 130, .1); hiss(t, 1, .2, 260, 1.1, 1500, 'bandpass', .5); }); // the vine takes the weight
   let mute = 0;
   A.tick = now(t => tone(1800, t, .02, .1, 'square', 1200));
   return A;

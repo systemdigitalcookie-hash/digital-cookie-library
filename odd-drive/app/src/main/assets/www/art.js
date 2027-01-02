@@ -1,7 +1,8 @@
 // Small helpers for drawing with pixels.
 const INK = '#15161d';
 let ctx;
-const R = (c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+let pix = null; // when this is set, everything is drawn by it: a picture in memory, much faster for a ground made of thousands of pieces
+const R = (c, x, y, w = 1, h = 1) => { if (pix) return pix(c, x, y, w, h); ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 const box = (c, x, y, w, h, hi) => { R(INK, x, y, w, h); R(c, x + 1, y + 1, w - 2, h - 2); if (hi) R(hi, x + 1, y + 1, w - 2, 1); };
 const rbox = (c, x, y, w, h, r = 1) => { for (let i = 0; i < r; i++) { const k = r - i; R(INK, x + k, y + i, w - k * 2, 1); R(INK, x + k, y + h - 1 - i, w - k * 2, 1); } R(INK, x, y + r, w, h - r * 2); for (let i = 1; i <= r; i++) { const k = r - i + 1; R(c, x + k, y + i, w - k * 2, 1); R(c, x + k, y + h - 1 - i, w - k * 2, 1); } R(c, x + 1, y + r, w - 2, h - r * 2); };
 const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
