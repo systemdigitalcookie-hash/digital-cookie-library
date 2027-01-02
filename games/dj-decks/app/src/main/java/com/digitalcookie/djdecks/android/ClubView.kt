@@ -9,18 +9,26 @@ import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import android.view.Display
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.digitalcookie.djdecks.Club
 import com.digitalcookie.djdecks.Pixels
+import kotlin.math.hypot
 
 /** Draws the club on a thread of its own, half as often as the decks, so that it never holds them up.
- * It is always wide: on an upright screen it lies on its side, the right way up for whoever sits opposite. A tap turns it over. */
+ * It is always wide: on an upright screen it lies on its side, the right way up for whoever sits opposite. Holding a finger still turns it over. */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class ClubView(context: Context, private val club: Club, private val deckScreen: Display, @Volatile private var over: Boolean, private val turned: (Boolean) -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
     private var painter: Painter? = null
+    /** How the picture lies just now, in quarter turns, and how big its pixels are. */
+    @Volatile private var turnNow = 0
+    @Volatile private var size = 1
+    private var startX = 0f
+    private var startY = 0f
+    private val turnOver = Runnable { over = !over; turned(over); performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
 
     init {
         holder.addCallback(this)
@@ -35,7 +43,15 @@ class ClubView(context: Context, private val club: Club, private val deckScreen:
     override fun surfaceDestroyed(holder: SurfaceHolder) { painter?.finish(); painter = null }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) { over = !over; turned(over) }
+        val what = when (e.actionMasked) { MotionEvent.ACTION_DOWN -> Club.Poke.DOWN; MotionEvent.ACTION_MOVE -> Club.Poke.MOVE; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> Club.Poke.UP; else -> return true }
+        if (what == Club.Poke.DOWN) { startX = e.x; startY = e.y; postDelayed(turnOver, HOLD) }
+        else if (what == Club.Poke.UP || hypot(e.x - startX, e.y - startY) > 24 * resources.displayMetrics.density) removeCallbacks(turnOver)
+        // from the screen to the picture, which may lie on its side or upside down
+        val x = e.x - width / 2f
+        val y = e.y - height / 2f
+        val (u, v) = when (turnNow) { 0 -> x to y; 1 -> y to -x; 2 -> -x to -y; else -> -y to x }
+        val side = turnNow % 2 == 1
+        club.poke(what, (u + (if (side) height else width) / 2f) / size, (v + (if (side) width else height) / 2f) / size, SystemClock.uptimeMillis())
         return true
     }
 
@@ -57,9 +73,10 @@ class ClubView(context: Context, private val club: Club, private val deckScreen:
                     val side = w < h
                     // The front screen looks the other way, so what leans left there leans right here.
                     val turn = (if (!side) 0 else if (deckScreen.rotation == Surface.ROTATION_270) 1 else 3) + if (over) 2 else 0
+                    turnNow = turn
                     val across = if (side) h else w
                     val down = if (side) w else h
-                    val size = (minOf(w, h) / 300).coerceAtLeast(1)
+                    size = (minOf(w, h) / 300).coerceAtLeast(1)
                     if (picture.w != across / size || picture.h != down / size) {
                         picture = Pixels(across / size, down / size)
                         sheets = List(2) { Bitmap.createBitmap(picture.w, picture.h, Bitmap.Config.ARGB_8888) }
@@ -78,4 +95,6 @@ class ClubView(context: Context, private val club: Club, private val deckScreen:
             }
         }
     }
+
+    private companion object { const val HOLD = 1000L }
 }

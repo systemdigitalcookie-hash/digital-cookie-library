@@ -18,9 +18,9 @@ enum class Kind {
     /** The whole song in small, and the song passing the needle: both can be slid. */
     STRIP, WAVE,
     PAD, EFFECT, LOOP, SHORTER, LONGER,
-    SLOWER, AUTO, FASTER, RECORD, MIC, REPLAY, CLUB, DROP,
+    SLOWER, AUTO, FASTER, CLUB, DROP,
     /** Two little recordings to play over the music; the deck number tells them apart. */
-    CLIP, LIGHTS,
+    CLIP,
 }
 
 class Control(val kind: Kind, val deck: Int, val box: Box) {
@@ -118,14 +118,10 @@ class Layout(val w: Int, val h: Int, creaseTop: Int = -1, creaseBottom: Int = -1
         controls += Control(Kind.FASTER, 0, Box(row.right - third, row.y, third, row.h))
         controls += Control(Kind.CROSSFADER, 0, Box(mixer.x + 5, mixer.bottom - 32, mixer.w - 10, 26))
         controls += Control(Kind.DROP, 0, Box(mixer.x + 4, mixer.bottom - 35 - dropH, mixer.w - 8, dropH))
-        controls += Control(Kind.RECORD, 0, Box(4, info[0].bottom + 4, 58, 20))
-        controls += Control(Kind.MIC, 0, Box(65, info[0].bottom + 4, 42, 20))
-        controls += Control(Kind.CLUB, 0, Box(w - 109, info[1].bottom + 4, 44, 20))
-        val second = info[0].bottom + 27
-        val rowH = min(28, waves[0].y - 3 - second)
-        for (i in 0..1) controls += Control(Kind.CLIP, i, Box(4 + i * 52, second, if (i == 0) 50 else 51, rowH))
-        controls += Control(Kind.LIGHTS, 0, Box(w - 109, second, 105, min(rowH, 20)))
-        controls += Control(Kind.REPLAY, 0, Box(w - 62, info[1].bottom + 4, 58, 20))
+        val row2 = info[0].bottom + 5
+        val rowH = min(38, waves[0].y - 4 - row2)
+        for (i in 0..1) controls += Control(Kind.CLIP, i, Box(4 + i * 54, row2, 52, rowH))
+        controls += Control(Kind.CLUB, 0, Box(w - 66, row2, 62, rowH))
     }
 
     private fun loopRow(d: Int, x: Int, y: Int, w: Int, h: Int) {

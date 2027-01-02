@@ -76,7 +76,6 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         drawMixer(out, l, millis)
         flair.over(out, l, millis)
         drawDrop(out, l, millis)
-        flair.lamps(out)
     }
 
     /** Sky, drifting clouds, city, the DJ, and the notes that rise while a song plays. */
@@ -420,40 +419,12 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.centred(number, b.cx, b.y + (if (size == 2) 3 else 6) - hop, WHITE, size)
         p.centred("AUTO", b.cx, b.bottom - 9, if (mixer.auto) 0xFFFFE36E.toInt() else 0xFF6A5FC9.toInt())
 
-        val seconds = board.songs.recorded
-        fun clock(t: Int) = "%d:%02d".format(java.util.Locale.ROOT, t / 60, t % 60)
-        l.box(Kind.RECORD).let { r ->
-            button(p, r, 0, seconds >= 0, down(Kind.RECORD), "")
-            val cy = r.y + 8 + if (down(Kind.RECORD)) 3 else 0
-            if (seconds < 0 || millis / 400 % 2 == 0L) p.disc(r.x + 11, cy, 4, 0xFFFF3B6B.toInt())
-            p.text(if (seconds < 0) "REC" else clock(seconds), r.x + 21, cy - 3, if (seconds < 0) WHITE else WAVE[0])
-        }
-        l.box(Kind.MIC).let { r ->
-            val on = board.songs.micOn
-            button(p, r, 1, on, down(Kind.MIC), "")
-            val cy = r.y + 8 + if (down(Kind.MIC)) 3 else 0
-            val ink = if (on) WAVE[1] else 0xFF8F86FF.toInt()
-            p.fill(r.x + 7, cy - 5, 4, 7, ink); p.fill(r.x + 5, cy - 1, 1, 3, ink); p.fill(r.x + 12, cy - 1, 1, 3, ink); p.fill(r.x + 6, cy + 2, 6, 1, ink); p.fill(r.x + 8, cy + 3, 2, 2, ink)
-            if (!on) p.line(r.x + 4, cy + 4, r.x + 13, cy - 5, 0xFFFF3B6B.toInt(), 2)
-            p.text("MIC", r.x + 18, cy - 3, ink)
-            // fills as it hears you
-            if (on && seconds >= 0) p.fill(r.x + 2, r.bottom - 5, ((r.w - 4) * min(1f, board.songs.voice * 3)).toInt(), 2, 0xFFFF3B6B.toInt())
-        }
         l.box(Kind.CLUB).let { r ->
             val on = board.songs.club
             button(p, r, 0, on, down(Kind.CLUB), "CLUB")
             if (on && party.pulse > .5) p.fill(r.x + 3, r.y + 3 + if (down(Kind.CLUB)) 3 else 0, 3, 3, 0xFFFFE36E.toInt())
         }
         for (i in 0..1) drawClip(p, l.box(Kind.CLIP, i), i, board.pressed(l.controls.first { it.kind == Kind.CLIP && it.deck == i }), millis)
-        button(p, l.box(Kind.LIGHTS), 1, board.songs.lights, down(Kind.LIGHTS), "LIGHTS")
-        if (board.songs.hasRecording) l.box(Kind.REPLAY).let { r ->
-            val on = mixer.replay.playing
-            button(p, r, 1, on, down(Kind.REPLAY), "")
-            val cy = r.y + 8 + if (down(Kind.REPLAY)) 3 else 0
-            if (on) p.fill(r.x + 8, cy - 3, 7, 7, WAVE[1]) else for (i in 0..3) p.fill(r.x + 8 + 2 * i, cy - 3 + i, 2, 7 - 2 * i, WHITE)
-            val t = mixer.replay.track
-            p.text(if (on && t != null) clock((mixer.replay.needle / t.rate).toInt()) else "MIX", r.x + 21, cy - 3, if (on) WAVE[1] else WHITE)
-        }
         for (d in 0..1) {
             val deck = board.mixer.decks[d]
             val k = l.box(Kind.BASS, d)
@@ -480,7 +451,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         cap(p, Box(c.x + ((c.w - Board.CAP) * board.mixer.crossfader).roundToInt(), c.y + 2, Board.CAP, c.h - 4), 0, false)
     }
 
-    /** A clip button: a mic to hold while it is empty, and after that the sound itself, to press. */
+    /** A clip button: hold it to grab a bit of what is playing, and after that press it to play that. */
     private fun drawClip(p: Pixels, b: Box, i: Int, down: Boolean, millis: Long) {
         val clip = board.mixer.clips[i]
         val recording = board.songs.clip == i
@@ -489,13 +460,11 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         val cy = top + (b.h - 3) / 2
         val red = 0xFFFF3B6B.toInt()
         if (recording) {
-            val on = board.songs.listening
-            p.fill(b.x + 1, top + 1, b.w - 2, b.h - 5, if (on) red else 0xFF6A5FC9.toInt())
-            p.disc(b.x + 9, cy, if (on && millis / 300 % 2 == 0L) 4 else 3, WHITE)
-            p.text(if (!on) "WAIT" else if (board.songs.micOn) "TALK" else "SONG", b.x + 18, cy - 3, WHITE)
-            if (on) p.fill(b.x + 3, top + b.h - 7, ((b.w - 6) * min(1f, board.songs.voice * 3)).toInt(), 2, WHITE)
+            p.fill(b.x + 1, top + 1, b.w - 2, b.h - 5, red)
+            p.disc(b.x + 9, cy, if (millis / 300 % 2 == 0L) 4 else 3, WHITE)
+            p.text("GRAB", b.x + 18, cy - 3, WHITE)
         } else if (clip == null) {
-            p.fill(b.x + 7, cy - 5, 4, 7, WHITE); p.fill(b.x + 5, cy - 1, 1, 3, WHITE); p.fill(b.x + 12, cy - 1, 1, 3, WHITE); p.fill(b.x + 6, cy + 2, 6, 1, WHITE); p.fill(b.x + 8, cy + 3, 2, 2, WHITE)
+            p.disc(b.x + 9, cy, 4, LIGHT[i]); p.disc(b.x + 9, cy, 2, red)
             p.text("HOLD", b.x + 18, cy - 3, LIGHT[i])
         } else {
             val clear = board.clearing(i, millis)

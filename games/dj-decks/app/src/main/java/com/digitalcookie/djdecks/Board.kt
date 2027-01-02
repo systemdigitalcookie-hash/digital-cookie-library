@@ -16,30 +16,15 @@ class Board(val mixer: Mixer, val songs: Songs) {
         /** Lets the person choose files to bring in. */
         fun import(deck: Int)
         fun remove(song: Song)
-        /** Starts recording the mix, or stops and keeps it. */
-        fun record()
-        /** Seconds recorded so far, or -1 when not recording. */
-        val recorded: Int
-        /** Whether REC takes the person's voice too, and how loud it is just now. */
-        val micOn: Boolean
-        val voice: Float
-        fun toggleMic()
-        /** Plays the last recording, or stops it. */
-        fun replay()
-        val hasRecording: Boolean
         /** Whether the night club on the phone's front screen is switched on. */
         val club: Boolean
         fun toggleClub()
-        /** Room lights: the edges of the screens pulse with the kick. */
-        val lights: Boolean
-        fun toggleLights()
-        /** Records clip [i] until [stopClip]: the person's voice, or the song itself while MIC is off. */
+        /** Copies what is heard into clip [i] until [stopClip]. */
         fun startClip(i: Int)
         fun stopClip()
         fun clearClip(i: Int)
-        /** The clip being recorded, or -1, and whether it is really listening yet. */
+        /** The clip being filled, or -1. */
         val clip: Int
-        val listening: Boolean
     }
 
     lateinit var layout: Layout
@@ -56,7 +41,7 @@ class Board(val mixer: Mixer, val songs: Songs) {
     val busy = arrayOfNulls<String>(2)
 
     /** Something that just happened, for the DJ to react to. */
-    enum class Moment { PLAY, STOP, CUE, SPOT, LOOP, RECORD, KEPT, LOAD, MATCH }
+    enum class Moment { PLAY, STOP, CUE, SPOT, LOOP, LOAD, MATCH }
     var moment = Moment.LOAD
         private set
     var momentAt = Long.MIN_VALUE / 2
@@ -108,12 +93,12 @@ class Board(val mixer: Mixer, val songs: Songs) {
         holds[finger] = Hold(control, x, y, angle(control, x, y), at, if (control.kind == Kind.CLIP) mixer.clips[control.deck] != null else deck.spot >= 0)
         val twice = lastTap === control && at - lastTapAt < 300
         lastTap = control
-        feel(when (control.kind) { Kind.PLAY, Kind.CUE, Kind.LOOP, Kind.RECORD, Kind.DROP -> Touch.THUD; Kind.PITCH, Kind.VOLUME, Kind.BASS, Kind.CROSSFADER -> Touch.TICK; else -> Touch.CLICK })
+        feel(when (control.kind) { Kind.PLAY, Kind.CUE, Kind.LOOP, Kind.DROP -> Touch.THUD; Kind.PITCH, Kind.VOLUME, Kind.BASS, Kind.CROSSFADER -> Touch.TICK; else -> Touch.CLICK })
         lastTapAt = at
         when (control.kind) {
             Kind.PLATTER, Kind.WAVE -> deck.grab()
             Kind.PLAY -> if (deck.track != null) {
-                if (deck.playing) deck.playing = false else { mixer.replay.playing = false; mixer.start(deck) }
+                if (deck.playing) deck.playing = false else mixer.start(deck)
                 happened(if (deck.playing) Moment.PLAY else Moment.STOP, at, control.deck)
             }
             Kind.CUE -> if (deck.track != null) {
@@ -135,12 +120,8 @@ class Board(val mixer: Mixer, val songs: Songs) {
                 if (!mixer.auto) mixer.decks.forEach { it.follows = null }
                 else if (mixer.decks.all { it.playing }) { mixer.leader.let { lead -> mixer.decks.first { it !== lead }.follow(lead) }; happened(Moment.MATCH, at) }
             }
-            Kind.RECORD -> { happened(if (songs.recorded >= 0) Moment.KEPT else Moment.RECORD, at); songs.record() }
-            Kind.MIC -> songs.toggleMic()
-            Kind.REPLAY -> songs.replay()
             Kind.CLUB -> songs.toggleClub()
             Kind.DROP -> mixer.rise.held = true
-            Kind.LIGHTS -> songs.toggleLights()
             Kind.CLIP -> if (mixer.clips[control.deck] != null) mixer.clips.play(control.deck) else if (songs.clip < 0) songs.startClip(control.deck)
             Kind.PITCH -> if (twice) { deck.follows = null; deck.pitch = 1.0 }
             Kind.BASS -> if (twice) deck.bass = .5f

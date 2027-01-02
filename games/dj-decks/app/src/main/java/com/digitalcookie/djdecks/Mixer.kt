@@ -316,10 +316,9 @@ private class Shelf {
     }
 }
 
-/** Both decks, the crossfader, and a third player that only plays back recordings. */
+/** Both decks and the crossfader. */
 class Mixer {
     val decks = listOf(Deck(), Deck())
-    val replay = Deck().apply { volume = .9f }
     /** 0 = only the left deck, 1 = only the right one. */
     @Volatile var crossfader = .5f
     /** AUTO BPM: a deck that starts while the other plays takes over its tempo and beat. */
@@ -355,7 +354,6 @@ class Mixer {
             val lead = leader.takeIf { it.playing && it.track != null }
             rise.run(out, from, to, rate, lead?.beat(), lead?.bpm ?: 120.0)
             clips.run(out, from, to, rate, lead?.beat())
-            replay.addTo(out, from, to, rate, 1f)
         }
         for (i in 0 until frames * 2) out[i] = soft(out[i])
     }

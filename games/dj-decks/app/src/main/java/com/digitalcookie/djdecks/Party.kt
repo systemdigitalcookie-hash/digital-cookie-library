@@ -39,11 +39,6 @@ class Party(private val board: Board) {
         private set
     var cutEyes = Eyes.FOCUS
         private set
-    /** The colour and strength, 0..1, of the room lights. Never more than three flashes a second. */
-    val lampColour get() = LAMPS[Math.floorMod(floor(beat / lampBeats).toLong(), LAMPS.size.toLong()).toInt()]
-    val lamp get() = if (!board.songs.lights || lead == null || hush) 0f
-        else ((1 - (beat / lampBeats).let { it - floor(it) }) .let { it * it } * (.45 + .55 * strength)).toFloat()
-    private val lampBeats get() = if ((lead?.bpm ?: 0.0) > 175) 2 else 1
     /** FEVER: on once the moves are good enough, until they have been lacking for a while. */
     var fever = false
         private set
@@ -124,7 +119,6 @@ class Party(private val board: Board) {
             Board.Moment.CUE -> if (onBeat) { say("ON BEAT!", millis, board.momentDeck); .16 } else .05
             Board.Moment.LOOP -> { say("LOOP!", millis, board.momentDeck); .1 }
             Board.Moment.PLAY -> if (board.mixer.decks.all { it.playing }) { say("IN SYNC!", millis, board.momentDeck); .15 } else 0.0
-            Board.Moment.KEPT -> { say("GOT IT!", millis, -1); 0.0 }
             else -> 0.0
         }
         hype += good
@@ -148,7 +142,6 @@ class Party(private val board: Board) {
     private fun say(text: String, millis: Long, deck: Int) { shout = Shout(text, millis, deck) }
 
     private companion object {
-        val LAMPS = intArrayOf(0xFFFF7CC6.toInt(), 0xFF8BEBFF.toInt(), 0xFFB9A2FF.toInt())
         val WORDS = listOf("NICE!", "COOL!", "FEVER!", "LEGEND!")
     }
 }

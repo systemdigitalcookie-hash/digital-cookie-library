@@ -116,8 +116,6 @@ class Dj(private val board: Board, private val party: Party, private val art: Ar
                 Board.Moment.CUE -> if (since < 700) return Look(Eyes.HAPPY, Mouth.SHOUT, hop, hairs = 1.0, shrug = -hop, sign = Sign.BANG)
                 Board.Moment.SPOT -> return Look(Eyes.SMIRK, Mouth.GRIN, hop, -10.0, -.4, hairs = .5, sign = Sign.SPARKLE)
                 Board.Moment.LOOP -> return Look(Eyes.STAR, Mouth.LAUGH, hop + 4 * pulse, 8 * wave, shrug = 5 * pulse, hairs = 1.0, sign = Sign.SPARKLE)
-                Board.Moment.RECORD -> return Look(Eyes.WIDE, Mouth.GRIN, hop, nod = -.6, shrug = 4.0, hairs = 1.0, sign = Sign.BANG)
-                Board.Moment.KEPT -> return Look(Eyes.HEART, Mouth.LAUGH, hop, 8 * sin(since / 170.0), hairs = 1.0, blush = true, sign = Sign.HEART)
                 Board.Moment.LOAD -> return if (since < 1000) Look(if (since < 500) Eyes.LEFT else Eyes.RIGHT, Mouth.OH, lean = 9.0, turn = if (since < 500) -.8 else .8, hairs = .4, sign = Sign.WHAT)
                     else Look(Eyes.HAPPY, Mouth.CAT, hop, 5.0, hairs = .6)
                 Board.Moment.MATCH -> return Look(Eyes.SMIRK, Mouth.CAT, hop, 9.0, .4, nod = -.4, hairs = .5, sign = Sign.SPARKLE)

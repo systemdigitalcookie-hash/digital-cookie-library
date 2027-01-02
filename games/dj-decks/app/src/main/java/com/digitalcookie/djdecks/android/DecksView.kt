@@ -36,9 +36,7 @@ class DecksView(context: Context, private val board: Board, private val scene: S
     init {
         board.feel = { touch ->
             val now = SystemClock.uptimeMillis()
-            // no buzzing while the mic records, as it would be heard
-            val heard = board.songs.recorded >= 0 && board.songs.micOn
-            if (!heard && (touch != Board.Touch.TICK || now - felt > 28)) {
+            if (touch != Board.Touch.TICK || now - felt > 28) {
                 felt = now
                 performHapticFeedback(when (touch) {
                     Board.Touch.TICK -> HapticFeedbackConstants.CLOCK_TICK

@@ -1,10 +1,8 @@
 package com.digitalcookie.djdecks.android
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -64,12 +62,7 @@ class MainActivity : Activity(), Board.Songs {
     private lateinit var speaker: Speaker
     private lateinit var front: FrontScreen
     private lateinit var clipStore: ClipStore
-    private val recorder = Recorder({ speaker.timeOf(it) }) { file -> runOnUiThread { recorded(file) } }
     private val settings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
-    /** Whether the person wants their voice in the recording; it also takes the phone's permission. */
-    private var wantsMic = true
-    private var recordAfterAsking = false
-    private var lastMix: Song? = null
     /** While a file is being chosen, the other deck plays on. */
     private var picking = false
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -85,17 +78,16 @@ class MainActivity : Activity(), Board.Songs {
         }
         window.setDecorFitsSystemWindows(false)
         turnToFit()
-        speaker = Speaker(this, mixer, recorder)
+        speaker = Speaker(this, mixer)
         library = Library(this)
         clipStore = ClipStore(this)
         reader.execute { for (i in 0 until Clips.COUNT) clipStore.load(i)?.let { mixer.clips[i] = it } }
-        wantsMic = settings.getBoolean("mic", true)
         refresh()
         val scene = Scene(board, Art(::picture), ::write)
         val view = DecksView(this, board, scene)
         setContentView(view)
         front = FrontScreen(this, scope, ::say) { screen ->
-            ClubView(screen, Club(board, scene.party, picture("dancers"), ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
+            ClubView(screen, Club(board, scene.party, picture("dancers"), picture("duck"), ::write), display!!, settings.getBoolean("clubOver", false)) { settings.edit().putBoolean("clubOver", it).apply() }
         }
         scope.launch {
             WindowInfoTracker.getOrCreate(this@MainActivity).windowLayoutInfo(this@MainActivity).collect { info ->
@@ -117,11 +109,9 @@ class MainActivity : Activity(), Board.Songs {
 
     override fun onStop() {
         front.pause()
-        if (clip >= 0) { clipJob?.cancel(); endClip() }
+        stopClip()
         if (!picking) {
             stopDecks()
-            mixer.replay.playing = false
-            recorder.stopAndWait()
             speaker.stop()
             getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
         }
@@ -130,7 +120,6 @@ class MainActivity : Activity(), Board.Songs {
 
     override fun onDestroy() {
         speaker.stop()
-        closeMic()
         scope.cancel()
         reader.shutdownNow()
         super.onDestroy()
@@ -161,137 +150,38 @@ class MainActivity : Activity(), Board.Songs {
 
     private fun refresh() {
         all = library.songs() + builtIn
-        lastMix = library.lastRecording()
     }
-
-    override val recorded get() = recorder.seconds
-    override val hasRecording get() = lastMix != null
-
-    private val micAllowed get() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-    override val micOn get() = wantsMic
-    override val voice get() = (clipMic ?: recorder.mic)?.level ?: 0f
 
     override val club get() = front.wanted
     override fun toggleClub() {
         front.toggle()
-        if (front.wanted && !settings.getBoolean("clubTip", false)) {
-            settings.edit().putBoolean("clubTip", true).apply()
-            say("Is the club upside down? Tap the front screen to turn it over")
+        if (front.wanted && !settings.getBoolean("clubTip2", false)) {
+            settings.edit().putBoolean("clubTip2", true).apply()
+            say("Tap and swipe the club. Hold a finger on it to turn it over.")
         }
-    }
-
-    override var lights = false
-        private set
-    /** The frame of light only lights a room on a bright screen. */
-    override fun toggleLights() {
-        lights = !lights
-        window.attributes = window.attributes.apply { screenBrightness = if (lights) 1f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
     }
 
     override var clip = -1
         private set
-    private var clipMic: Mic? = null
-    private var clipFrom = 0L
     private var clipJob: Job? = null
-    override val listening get() = clip >= 0 && (clipMic?.let { it.heard > clipFrom } ?: true)
 
     override fun startClip(i: Int) {
-        if (wantsMic && !micAllowed) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC_CLIP); return }
-        if (clipJob?.isActive == true) return // still putting the last one away
-        if (wantsMic) {
-            val mic = recorder.mic ?: Mic(this, speaker.rate)
-            if (!mic.works) { say("The mic didn't open. Turn MIC off to record a bit of the song instead."); return }
-            clipMic = mic
-            clipFrom = mic.heard
-            mixer.clips.hushMusic = mic.hearsSpeaker
-        } else mixer.clips.startTape(speaker.rate)
+        mixer.clips.startTape(speaker.rate)
         clip = i
-        clipJob = scope.launch { delay(Clip.LONGEST * 1000L - 300); endClip() }
+        clipJob = scope.launch { delay(Clip.LONGEST * 1000L); stopClip() }
     }
 
     override fun stopClip() {
-        if (clip < 0) return
-        clipJob?.cancel()
-        // the last word is still on its way from the mic
-        clipJob = scope.launch { if (clipMic != null) delay(160); endClip() }
-    }
-
-    private fun endClip() {
         val i = clip
-        val mic = clipMic
+        if (i < 0) return
         clip = -1
-        clipMic = null
-        mixer.clips.hushMusic = false
-        val made = if (mic == null) mixer.clips.stopTape(speaker.rate) else {
-            val from = maxOf(clipFrom, mic.heard - Clip.LONGEST * speaker.rate + speaker.rate / 10)
-            val voice = FloatArray((mic.heard - from).toInt().coerceAtLeast(0)) { mic.sample(from + it) }
-            if (mic !== recorder.mic) mic.close()
-            Clip.ofVoice(voice, speaker.rate)
-        }
-        if (made == null) { say(if (mic == null) "Hold it a little longer" else "I didn't hear anything. Hold it while you talk."); return }
+        clipJob?.cancel()
+        val made = mixer.clips.stopTape(speaker.rate) ?: return say("Hold it a little longer")
         mixer.clips[i] = made
         reader.execute { runCatching { clipStore.save(i, made) } }
     }
 
     override fun clearClip(i: Int) { mixer.clips[i] = null; clipStore.clear(i) }
-
-    override fun record() {
-        if (recorder.seconds >= 0) recorder.stop()
-        else if (wantsMic && !micAllowed) { recordAfterAsking = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC) }
-        else startRecording()
-    }
-
-    private fun startRecording() {
-        if (wantsMic) openMic()
-        recorder.start(library.newRecording(), speaker.rate, speaker.burst)
-    }
-
-    override fun toggleMic() {
-        setMic(!wantsMic)
-        if (wantsMic && !micAllowed) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC)
-        else if (recorder.seconds >= 0) { if (wantsMic) openMic() else closeMic() }
-    }
-
-    private fun setMic(on: Boolean) { wantsMic = on; settings.edit().putBoolean("mic", on).apply() }
-
-    private fun openMic() {
-        val mic = Mic(this, speaker.rate)
-        if (mic.works) recorder.mic = mic else say("The mic didn't open, so this records the music only")
-    }
-
-    private fun closeMic() { recorder.mic?.close(); recorder.mic = null }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        if (requestCode == ASK_MIC_CLIP) { say(if (micAllowed) "Now hold it and talk" else "To use your voice, allow the mic for DJ Decks in the phone's settings"); return }
-        if (requestCode != ASK_MIC) return
-        val go = recordAfterAsking
-        recordAfterAsking = false
-        if (!micAllowed) {
-            setMic(false)
-            say(if (go) "Recording the music only" else "To use the mic, allow it for DJ Decks in the phone's settings")
-        } else if (recorder.seconds >= 0) openMic()
-        if (go) startRecording()
-    }
-
-    private fun recorded(file: File?) {
-        closeMic()
-        val mix = file?.let(library::keep)
-        refresh()
-        say(if (mix != null) "Saved as ${mix.title}. Tap MIX to hear it, or find it in SONGS." else "That recording didn't work")
-    }
-
-    override fun replay() {
-        val player = mixer.replay
-        if (player.playing) { player.playing = false; return }
-        val file = lastMix?.file ?: return
-        say("Opening ${lastMix?.title}…")
-        reader.execute {
-            val track = runCatching { AudioFile.readFile(file) {}.let { Track(file.nameWithoutExtension, it.pcm, it.rate, 120.0, 0.0, 1, false, 0) } }
-            runOnUiThread {
-                track.onSuccess { stopDecks(); player.load(it); player.play() }.onFailure { Log.w("DjDecks", "could not replay", it); say("Could not open that recording") }
-            }
-        }
-    }
 
     override fun load(deck: Int, song: Song) = put(deck) { progress ->
         val file = song.file
@@ -378,5 +268,4 @@ class MainActivity : Activity(), Board.Songs {
         return pixels(b)
     }
 
-    private companion object { const val ASK_MIC = 7; const val ASK_MIC_CLIP = 8 }
 }

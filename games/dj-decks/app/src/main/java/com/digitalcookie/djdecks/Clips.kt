@@ -20,18 +20,6 @@ class Clip(val sound: FloatArray, val rate: Int) {
         const val SLICES = 24
         const val LONGEST = 5
 
-        /** Makes a clip of a [voice] (one channel): without the quiet before and after, and as loud as the music. Null if nothing was said. */
-        fun ofVoice(voice: FloatArray, rate: Int): Clip? {
-            val top = voice.maxOfOrNull { abs(it) } ?: 0f
-            if (top < .015f) return null
-            val loud = max(.012f, top * .12f)
-            val from = max(0, voice.indexOfFirst { abs(it) > loud } - rate / 100)
-            val to = min(voice.size, voice.indexOfLast { abs(it) > loud } + rate / 8)
-            if (to - from < rate / 20) return null
-            val gain = min(14f, .85f / top)
-            return Clip(FloatArray((to - from) * 2) { voice[from + it / 2] * gain }.also { soften(it, rate) }, rate)
-        }
-
         /** Fades the very ends, so that they don't click. */
         fun soften(s: FloatArray, rate: Int) {
             val n = min(rate / 200, s.size / 4)
@@ -60,11 +48,9 @@ class Clips {
     fun part(i: Int) = players[i].let { p -> p.clip?.let { if (p.asked) 0f else if (p.at < 0) -1f else (p.at / it.frames).toFloat() } ?: -1f }
     val sounding get() = players.any { it.at >= 0 }
 
-    /** Set while a voice is recorded through the phone's own mic: the music steps back, as the mic hears it too. */
-    @Volatile var hushMusic = false
     private var music = 1f
 
-    // A bit of the song itself can be a clip too: the sound thread copies what it plays while this is on.
+    // The sound thread copies what it plays while this is on.
     @Volatile private var tape: FloatArray? = null
     @Volatile private var taped = 0
     @Volatile private var taping = false
@@ -84,7 +70,7 @@ class Clips {
         val onGrid = beat == null || floor(now) != floor(lastBeat) || now - floor(now) < .3
         lastBeat = now
 
-        val target = if (hushMusic) .22f else if (sounding) .78f else 1f
+        val target = if (sounding) .78f else 1f
         val glide = 1 - exp(-1f / (.02f * rate))
         val t = tape
         if (t != null && !taping && onGrid) taping = true

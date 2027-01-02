@@ -29,7 +29,6 @@ class Flair(private val board: Board, private val party: Party) {
             fire.burn(millis, party.heat * (.7f + .3f * party.pulse.toFloat()))
             fire.standing(stage, board.layout.waves[0].y * Art.FINE - 2, 4, Fire.PINK)
         }
-        if (party.lamp > 0) stage.tint(party.lampColour, (80 * party.lamp).toInt())
         if (party.lead == null) return
         val lights = if (party.hype > .4 || board.mixer.decks.all { it.playing }) 4 else 2
         val strength = (.1 + .1 * party.strength + .13 * party.pulse * party.strength + .08 * party.hype).toFloat()
@@ -79,18 +78,6 @@ class Flair(private val board: Board, private val party: Party) {
         for (i in 0..2) {
             val age = (millis - slamRing - i * 90) / 600f
             if (age in 0f..1f) circle(p, b.cx, b.cy, (20 + 260 * age).roundToInt(), LIGHTS[i], if (age < .4f) 4 else 2)
-        }
-    }
-
-    /** Room lights: a frame of light round the whole screen, in the margin where there are no controls. */
-    fun lamps(p: Pixels) {
-        val k = party.lamp
-        if (k < .05f) return
-        for (i in 0 until 4) {
-            val c = if (i == 0) Pixels.mix(party.lampColour, -1, .5f) else party.lampColour
-            if (k * 1.5f < i / 4f) break
-            p.fill(i, i, p.w - 2 * i, 1, c); p.fill(i, p.h - 1 - i, p.w - 2 * i, 1, c)
-            p.fill(i, i, 1, p.h - 2 * i, c); p.fill(p.w - 1 - i, i, 1, p.h - 2 * i, c)
         }
     }
 
@@ -155,7 +142,6 @@ class Flair(private val board: Board, private val party: Party) {
                 Board.Moment.LOOP, Board.Moment.SPOT -> l.box(if (board.moment == Board.Moment.LOOP) Kind.LOOP else Kind.CUE, d).let { sparks.burst(it.cx.toFloat(), it.cy.toFloat(), 18, 90f, SPARK[d]) }
                 else -> {}
             }
-            if (board.moment == Board.Moment.KEPT) sparks.confetti(l.w, 60, LIGHTS, 110f)
         }
         if (party.droppedAt != seenDrop) {
             seenDrop = party.droppedAt
