@@ -16,15 +16,21 @@ class Board(val mixer: Mixer, val songs: Songs) {
         /** Lets the person choose files to bring in. */
         fun import(deck: Int)
         fun remove(song: Song)
+        /** The songs that play by themselves after this one. */
+        val queue: Queue
         /** Whether the night club on the phone's front screen is switched on. */
         val club: Boolean
         fun toggleClub()
-        /** Copies what is heard into clip [i] until [stopClip]. */
+        /** Pauses the music and records the person's voice into clip [i] until [stopClip]. */
         fun startClip(i: Int)
         fun stopClip()
         fun clearClip(i: Int)
         /** The clip being filled, or -1. */
         val clip: Int
+        /** How full it is, 0..1, or negative while the mic is still opening. */
+        val clipPart: Float
+        /** How loud the voice is just now. */
+        val voice: Float
     }
 
     lateinit var layout: Layout
@@ -191,7 +197,7 @@ class Board(val mixer: Mixer, val songs: Songs) {
     fun up(finger: Int, at: Long = 0) {
         swipe?.takeIf { it.finger == finger }?.let {
             swipe = null
-            if (!it.moved && list >= 0) tapList(it.x, it.y)
+            if (!it.moved && list >= 0) tapList(it.x, it.y, at)
             return
         }
         val hold = holds.remove(finger) ?: return
@@ -216,16 +222,22 @@ class Board(val mixer: Mixer, val songs: Songs) {
         deck.pad.y = (1 - (y - c.box.y) / c.box.h).coerceIn(0f, 1f)
     }
 
-    private fun tapList(x: Float, y: Float) {
+    private fun tapList(x: Float, y: Float, at: Long) {
         val deck = list
         val area = layout.listArea(deck)
         val asking = removing
         removing = null
-        if (y < area.y) { list = -1; return }
+        if (y < area.y) {
+            if (songs.queue.songs.isNotEmpty() && x > area.right - 60 && x < area.right - 18) { songs.queue.clear(at); feel(Touch.CLICK) } else list = -1
+            return
+        }
         val row = ((y - area.y + scroll) / ROW).toInt()
         if (row == 0) { list = -1; return songs.import(deck) }
         val song = songList.getOrNull(row - 1) ?: return
-        if (song.file != null && x > area.right - if (asking === song) 54 else 26) {
+        if (asking !== song && x > area.right - 4 - QUEUE) {
+            songs.queue.toggle(song, at)
+            feel(Touch.CLICK)
+        } else if (song.file != null && x > area.right - if (asking === song) 54 else 4 + QUEUE + CROSS) {
             if (asking === song) songs.remove(song) else removing = song
         } else {
             list = -1
@@ -241,6 +253,9 @@ class Board(val mixer: Mixer, val songs: Songs) {
         const val SECONDS_PER_TURN = 1.8
         /** Height of a row in the song list. */
         const val ROW = 29
+        /** Width of the queue button and of the X in it. */
+        const val QUEUE = 26
+        const val CROSS = 18
         const val PITCH_RANGE = .16
         /** Waves move this many art pixels a second. */
         const val WAVE_SPEED = 50.0

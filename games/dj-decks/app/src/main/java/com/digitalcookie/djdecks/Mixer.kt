@@ -72,16 +72,58 @@ class Deck {
     private val padSound = PadSound(pad)
     private val heard = FloatArray(2)
 
-    fun load(next: Track) {
-        jump = Jump {
-            track = next
-            needle = next.firstBeat
-            loop = null
-            spot = -1.0
-            speed = 0.0
-            held = false
-        }
+    /** The song that is on, or that is about to be. */
+    @Volatile var wanted: Track? = null
+        private set
+    /** Put on to play at once, in the blink before it does. */
+    @Volatile private var due = false
+    val running get() = playing || due
+    /** Seconds until the song is over. */
+    val left get() = track?.let { (it.frames - needle) / it.rate } ?: 0.0
+    /** Set by the sound thread when the song has played to its end. */
+    @Volatile var ended = false
+    /** Whether a song made to go round stops at its end all the same, because another one is waiting. */
+    @Volatile var once = false
+
+    /**
+     * Puts on another song. With [start] it plays at once, in time with [beside] if there is one, else at its own speed.
+     * A [still] one waits at its own speed.
+     */
+    fun load(next: Track, start: Boolean = false, beside: Deck? = null, still: Boolean = false) {
+        wanted = next
+        ended = false
+        due = start
         playing = false
+        jump = Jump {
+            put(next)
+            if (beside != null) {
+                beside.follows = null
+                follows = beside
+                matchedPitch()?.let { pitch = it }
+                needle += offBeat(phrase = true)
+            } else if (start || still) { follows = null; pitch = 1.0 }
+            if (start) { speed = pitch; playing = true }
+            due = false
+        }
+    }
+
+    private fun put(next: Track) {
+        track = next
+        needle = next.firstBeat
+        loop = null
+        spot = -1.0
+        speed = 0.0
+        held = false
+    }
+
+    /** Starts [next] right now, from where it waits if it is on already. Only for the sound thread, and only on a deck at rest. */
+    fun begin(next: Track) {
+        if (track !== next || left <= 0) { put(next); follows = null; pitch = 1.0 }
+        wanted = next
+        jump = null
+        due = false
+        speed = pitch
+        playing = true
     }
 
     /** Remembers this spot the first time; after that, plays from it. */
@@ -155,7 +197,9 @@ class Deck {
     val seconds get() = track?.let { needle / it.rate } ?: 0.0
 
     fun play() {
-        if (follows?.playing == true) jump = Jump { needle += offBeat(phrase = true); speed = pitch }
+        val over = left <= 0 // played out: from the top again
+        if (follows?.playing == true) jump = Jump { if (over) needle = track?.firstBeat ?: 0.0; needle += offBeat(phrase = true); speed = pitch }
+        else if (over) jump = Jump { needle = track?.firstBeat ?: 0.0 }
         playing = true
     }
 
@@ -230,11 +274,11 @@ class Deck {
                 if (abs(speed - motor) < 1e-5) speed = motor
             }
             var at = needle + speed * ratio
-            if (t.loops) {
+            if (t.loops && !(once && playing && !held && loop == null)) {
                 if (at >= t.frames) { at -= t.frames; lap += t.frames }
                 if (at < 0) { at += t.frames; lap -= t.frames }
             }
-            else if (at >= t.frames) { at = t.frames.toDouble(); playing = false }
+            else if (at >= t.frames) { at = t.frames.toDouble(); if (playing && !held) { playing = false; ended = true } }
             else if (at < -t.rate) at = -t.rate.toDouble()
             val round = loop
             val length = if (round == null) 0.0 else round.end - round.start
@@ -325,6 +369,49 @@ class Mixer {
     @Volatile var auto = true
     val clips = Clips()
 
+    /** The song to go on with when the music runs out, and the deck it waits on, if any. */
+    class Next(val track: Track, val deck: Deck?)
+    @Volatile var next: Next? = null
+    /** The last one that started by itself, and where. */
+    @Volatile var begun: Next? = null
+        private set
+    @Volatile var begunOn: Deck? = null
+        private set
+    /** The music ran out with nothing waiting, and nobody has started anything since. */
+    @Volatile var ranOut = false
+    @Volatile private var go = false
+
+    /** Starts the waiting song now. */
+    fun startNext() { go = true }
+
+    /** Sound thread: goes on with the next song the moment the last one is over. Without [over] it starts on any deck at rest. */
+    private fun goOn(over: Deck?) {
+        val n = next
+        if (n == null) { if (over != null) ranOut = true; return }
+        val there = n.deck?.takeIf { !it.held && it.track === n.track }
+        val deck = there ?: over ?: decks.firstOrNull { !it.held && it.left <= 0 } ?: return
+        next = null
+        go = false
+        deck.begin(n.track)
+        reach(deck)
+        begunOn = deck
+        begun = n
+    }
+
+    /** Makes sure that the one deck left playing can be heard. */
+    private fun reach(d: Deck) {
+        val x = crossfader * PI.toFloat() / 2
+        if ((if (d === decks[0]) cos(x) else sin(x)) < .35f) crossfader = .5f
+        if (d.volume < .3f) d.volume = .8f
+    }
+
+    /** Puts a song on by hand: it plays as soon as it is there. */
+    fun loadAndPlay(deck: Deck, track: Track) {
+        val other = decks[1 - decks.indexOf(deck)]
+        deck.load(track, start = true, beside = other.takeIf { auto && it.playing })
+        if (!other.playing) reach(deck)
+    }
+
     /** The deck that sets the tempo. */
     val leader get() = decks.firstOrNull { it.playing && it.follows == null } ?: decks.firstOrNull { it.playing }
         ?: decks.firstOrNull { it.track != null && it.follows == null } ?: decks[0]
@@ -341,14 +428,37 @@ class Mixer {
         if (lead.track != null) lead.setBpm(if (up) floor(lead.bpm + 1.001) else ceil(lead.bpm - 1.001))
     }
 
+    /** Stops time for everything that sounds, while the mic listens. Both decks go on afterwards exactly as they were. */
+    @Volatile var frozen = false
+    private var thaw = 1f
+
     fun render(out: FloatArray, frames: Int, rate: Int) {
         out.fill(0f, 0, frames * 2)
+        if (frozen && thaw < .001f) { thaw = 0f; return }
+        sound(out, frames, rate)
+        val glide = 1 - exp(-1f / (.003f * rate))
+        if (frozen || thaw < 1f) for (i in 0 until frames) {
+            thaw += ((if (frozen) 0f else 1f) - thaw) * glide
+            if (!frozen && thaw > .9995f) thaw = 1f
+            out[2 * i] *= thaw
+            out[2 * i + 1] *= thaw
+        }
+    }
+
+    private fun sound(out: FloatArray, frames: Int, rate: Int) {
         val x = crossfader * PI.toFloat() / 2
         // In small steps, so that a deck that follows the other always sees where it is now.
         for (from in 0 until frames step 16) {
             val to = minOf(from + 16, frames)
+            for ((i, d) in decks.withIndex()) d.once = next != null && !decks[1 - i].playing
             decks[0].addTo(out, from, to, rate, cos(x))
             decks[1].addTo(out, from, to, rate, sin(x))
+            for ((i, d) in decks.withIndex()) if (d.ended) {
+                d.ended = false
+                val other = decks[1 - i]
+                if (other.playing) reach(other) else goOn(d)
+            }
+            if (decks[0].playing || decks[1].playing) { ranOut = false; go = false } else if (go) goOn(null)
             val lead = leader.takeIf { it.playing && it.track != null }
             clips.run(out, from, to, rate, lead?.beat())
         }

@@ -1,8 +1,10 @@
 package com.digitalcookie.djdecks.android
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -29,6 +31,7 @@ import com.digitalcookie.djdecks.Clips
 import com.digitalcookie.djdecks.Club
 import com.digitalcookie.djdecks.Mixer
 import com.digitalcookie.djdecks.Pixels
+import com.digitalcookie.djdecks.Queue
 import com.digitalcookie.djdecks.Scene
 import com.digitalcookie.djdecks.Song
 import com.digitalcookie.djdecks.Track
@@ -59,6 +62,9 @@ class MainActivity : Activity(), Board.Songs {
     private val ready = ConcurrentHashMap<Song, Track>()
     /** Counts the songs asked for per deck, so that a slow one can't replace a later pick. */
     private val asked = IntArray(2)
+    override val queue = Queue(mixer, ::readAhead) { board.happened(Board.Moment.PLAY, SystemClock.uptimeMillis(), it) }
+    /** Whether the app is in front, or only behind its own file picker. */
+    private var open = false
     private lateinit var speaker: Speaker
     private lateinit var front: FrontScreen
     private lateinit var clipStore: ClipStore
@@ -95,13 +101,15 @@ class MainActivity : Activity(), Board.Songs {
                     .firstOrNull { it.state == FoldingFeature.State.HALF_OPENED && it.orientation == FoldingFeature.Orientation.HORIZONTAL }?.bounds
             }
         }
-        load(0, builtIn[0])
-        load(1, builtIn[1])
+        put(0, builtIn[0], play = false)
+        put(1, builtIn[1], play = false)
+        scope.launch { while (true) { queue.tick(SystemClock.uptimeMillis()); delay(50) } }
     }
 
     override fun onStart() {
         super.onStart()
         picking = false
+        open = true
         getSystemService(AudioManager::class.java).requestAudioFocus(focus)
         speaker.start()
         front.resume()
@@ -109,8 +117,10 @@ class MainActivity : Activity(), Board.Songs {
 
     override fun onStop() {
         front.pause()
-        stopClip()
+        clipJob?.cancel()
+        endClip(keep = false)
         if (!picking) {
+            open = false
             stopDecks()
             speaker.stop()
             getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
@@ -146,7 +156,7 @@ class MainActivity : Activity(), Board.Songs {
         if (requestedOrientation != way) requestedOrientation = way
     }
 
-    private fun stopDecks() = mixer.decks.forEach { it.playing = false }
+    private fun stopDecks() { mixer.decks.forEach { it.playing = false }; mixer.ranOut = false }
 
     private fun refresh() {
         all = library.songs() + builtIn
@@ -164,28 +174,62 @@ class MainActivity : Activity(), Board.Songs {
     override var clip = -1
         private set
     private var clipJob: Job? = null
+    private var mic: Mic? = null
+    /** The first sample that counts: the last of the music has to die away first. */
+    private var clipFrom = 0L
+    override val clipPart get() = mic?.let { (it.heard - clipFrom) / (Clip.LONGEST * speaker.rate).toFloat() } ?: -1f
+    override val voice get() = mic?.level ?: 0f
 
     override fun startClip(i: Int) {
-        mixer.clips.startTape(speaker.rate)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+            return requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC)
+        if (clipJob?.isActive == true) return // the last one is still being finished
+        mixer.frozen = true
         clip = i
-        clipJob = scope.launch { delay(Clip.LONGEST * 1000L); stopClip() }
+        clipJob = scope.launch {
+            delay(60) // the sound already on its way to the speaker
+            val m = Mic(speaker.rate)
+            if (!m.works) { say("The mic didn't open. Is another app using it?"); return@launch endClip(keep = false) }
+            clipFrom = m.heard + speaker.rate / 12
+            mic = m
+            delay(Clip.LONGEST * 1000L + 90)
+            endClip(keep = true)
+        }
     }
 
     override fun stopClip() {
-        val i = clip
-        if (i < 0) return
-        clip = -1
+        if (clip < 0) return
         clipJob?.cancel()
-        val made = mixer.clips.stopTape(speaker.rate) ?: return say("Hold it a little longer")
+        // the last word is still on its way in
+        clipJob = scope.launch { delay(120); endClip(keep = true) }
+    }
+
+    private fun endClip(keep: Boolean) {
+        val i = clip
+        val m = mic
+        clip = -1
+        mic = null
+        m?.close()
+        mixer.frozen = false
+        if (i < 0 || !keep) return
+        val sound = if (m == null) FloatArray(0) else FloatArray((m.heard - clipFrom).toInt().coerceAtLeast(0)) { m.sample(clipFrom + it) }
+        val made = Clip.ofVoice(sound, speaker.rate) ?: return say("I didn't hear anything. Hold it while you talk.")
         mixer.clips[i] = made
         reader.execute { runCatching { clipStore.save(i, made) } }
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode != ASK_MIC || grantResults.isEmpty()) return
+        say(if (grantResults[0] == PackageManager.PERMISSION_GRANTED) "Now hold it and talk. The music waits for you." else "To record your voice, allow the microphone for DJ Decks in the phone's settings")
+    }
+
     override fun clearClip(i: Int) { mixer.clips[i] = null; clipStore.clear(i) }
 
-    override fun load(deck: Int, song: Song) = put(deck) { progress ->
+    override fun load(deck: Int, song: Song) = put(deck, song, play = true)
+
+    private fun read(song: Song, progress: (Int) -> Unit): Track {
         val file = song.file
-        if (file == null) ready.getOrPut(song) {
+        return if (file == null) ready.getOrPut(song) {
             val sound = AudioFile.readAsset(this, song.asset!!, progress)
             Track(song.title, sound.pcm, sound.rate, song.bpm, 0.0, 16, true, song.label)
         } else {
@@ -197,6 +241,7 @@ class MainActivity : Activity(), Board.Songs {
     }
 
     override fun remove(song: Song) {
+        queue.remove(song, SystemClock.uptimeMillis())
         song.file?.delete()
         refresh()
     }
@@ -234,20 +279,35 @@ class MainActivity : Activity(), Board.Songs {
     }
 
     /** Reads a song away from the screen and puts it on a deck. */
-    private fun put(deck: Int, read: (progress: (Int) -> Unit) -> Track) {
+    private fun put(deck: Int, song: Song, play: Boolean) {
         val ask = ++asked[deck]
+        queue.taken[deck] = true
         board.busy[deck] = "LOADING"
         reader.execute {
-            val result = runCatching { read { if (asked[deck] == ask) board.busy[deck] = "LOADING $it%" } }
+            val result = runCatching { read(song) { if (asked[deck] == ask) board.busy[deck] = "LOADING $it%" } }
             runOnUiThread {
                 if (asked[deck] != ask) return@runOnUiThread
                 board.busy[deck] = null
-                result.onSuccess { mixer.decks[deck].load(it); board.happened(Board.Moment.LOAD, SystemClock.uptimeMillis()) }.onFailure {
-                    Log.w("DjDecks", "could not read the song", it)
-                    say(if (it is OutOfMemoryError) "That file is too big" else "Could not open that file")
-                }
+                queue.taken[deck] = false
+                result.onSuccess {
+                    if (play && open) mixer.loadAndPlay(mixer.decks[deck], it) else mixer.decks[deck].load(it)
+                    board.happened(Board.Moment.LOAD, SystemClock.uptimeMillis())
+                }.onFailure { failed(song, it) }
             }
         }
+    }
+
+    /** Reads the next song of the queue while another one plays. */
+    private fun readAhead(song: Song, progress: (Int) -> Unit, done: (Track?) -> Unit) {
+        reader.execute {
+            val result = runCatching { read(song, progress) }
+            runOnUiThread { result.onFailure { failed(song, it) }; done(result.getOrNull()) }
+        }
+    }
+
+    private fun failed(song: Song, e: Throwable) {
+        Log.w("DjDecks", "could not read the song", e)
+        say(if (e is OutOfMemoryError) "${song.title} is too big to open" else "Could not open ${song.title}")
     }
 
     private fun say(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
@@ -268,4 +328,5 @@ class MainActivity : Activity(), Board.Songs {
         return pixels(b)
     }
 
+    private companion object { const val ASK_MIC = 7 }
 }

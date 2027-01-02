@@ -20,6 +20,18 @@ class Clip(val sound: FloatArray, val rate: Int) {
         const val SLICES = 24
         const val LONGEST = 5
 
+        /** Makes a clip of a [voice] (one channel): without the quiet before and after, and as loud as the music. Null if nothing was said. */
+        fun ofVoice(voice: FloatArray, rate: Int): Clip? {
+            val top = voice.maxOfOrNull { abs(it) } ?: 0f
+            if (top < .015f) return null
+            val loud = max(.012f, top * .12f)
+            val from = max(0, voice.indexOfFirst { abs(it) > loud } - rate / 100)
+            val to = min(voice.size, voice.indexOfLast { abs(it) > loud } + rate / 8)
+            if (to - from < rate / 20) return null
+            val gain = min(14f, .85f / top)
+            return Clip(FloatArray((to - from) * 2) { voice[from + it / 2] * gain }.also { soften(it, rate) }, rate)
+        }
+
         /** Fades the very ends, so that they don't click. */
         fun soften(s: FloatArray, rate: Int) {
             val n = min(rate / 200, s.size / 4)
@@ -50,34 +62,19 @@ class Clips {
 
     private var music = 1f
 
-    // The sound thread copies what it plays while this is on.
-    @Volatile private var tape: FloatArray? = null
-    @Volatile private var taped = 0
-    @Volatile private var taping = false
     private var lastBeat = 0.0
 
-    fun startTape(rate: Int) { taped = 0; taping = false; tape = FloatArray(rate * Clip.LONGEST * 2) }
-    fun stopTape(rate: Int): Clip? {
-        val t = tape ?: return null
-        tape = null
-        val n = taped
-        return if (n < rate / 10) null else Clip(t.copyOf(n * 2).also { Clip.soften(it, rate) }, rate)
-    }
-
     fun run(out: FloatArray, from: Int, to: Int, rate: Int, beat: Double?) {
-        // both start on a quarter of a beat: this one if it has only just begun, else the next
+        // it starts on a quarter of a beat: this one if it has only just begun, else the next
         val now = (beat ?: 0.0) * 4
         val onGrid = beat == null || floor(now) != floor(lastBeat) || now - floor(now) < .3
         lastBeat = now
 
         val target = if (sounding) .78f else 1f
         val glide = 1 - exp(-1f / (.02f * rate))
-        val t = tape
-        if (t != null && !taping && onGrid) taping = true
         for (i in from until to) {
             music += (target - music) * glide
             for (side in 0..1) out[2 * i + side] *= music
-            if (t != null && taping && taped * 2 < t.size) { t[2 * taped] = out[2 * i]; t[2 * taped + 1] = out[2 * i + 1]; taped++ }
         }
 
         for (p in players) {

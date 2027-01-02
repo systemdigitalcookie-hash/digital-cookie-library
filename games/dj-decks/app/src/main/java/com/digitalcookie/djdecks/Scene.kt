@@ -67,7 +67,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         for (d in 0..1) {
             drawInfo(out, l, d, millis)
             drawWave(out, l.waves[d], d)
-            if (board.list == d) drawList(out, l, d) else drawDeck(out, l, d, millis)
+            if (board.list == d) drawList(out, l, d, millis) else drawDeck(out, l, d, millis)
         }
         val top = l.waves[0].y
         out.fill(l.w / 2 - 1, top - 3, 2, l.waves[1].bottom - top + 6, WHITE)
@@ -228,6 +228,13 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
     }
 
+    /** How far something [over] too long has walked along by now. */
+    private fun walk(over: Int, millis: Long): Int {
+        if (over <= 0) return 0
+        val at = (millis / 60 % (2 * over + 80)).toInt()
+        return if (at < 40 + over) (at - 40).coerceIn(0, over) else (2 * over + 80 - at).coerceIn(0, over)
+    }
+
     private fun drawInfo(p: Pixels, l: Layout, d: Int, millis: Long) {
         val deck = board.mixer.decks[d]
         val b = l.info[d]
@@ -238,15 +245,15 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         val clip = Box(b.x + 4, b.y + 3, b.w - 8, 14)
         val words = titles.getOrPut(title) { write(title) }
         // a title too long for its place walks along and back, resting at both ends
-        val over = max(0, words.w - clip.w)
-        val walk = (millis / 60 % (2 * over + 80)).toInt()
-        val shift = if (walk < 40 + over) (walk - 40).coerceIn(0, over) else (2 * over + 80 - walk).coerceIn(0, over)
-        p.draw(words, clip.x - shift, b.y + 6, clip)
+        p.draw(words, clip.x - walk(words.w - clip.w, millis), b.y + 6, clip)
         val box = l.box(Kind.STRIP, d)
         if (track == null) return
         p.text("%.1f BPM".format(java.util.Locale.ROOT, track.bpm * deck.pitch), b.x + 4, b.y + 18, LIGHT[d])
         val percent = "%+.1f%%".format(java.util.Locale.ROOT, (deck.pitch - 1) * 100)
-        if (b.w > 120) p.text(percent, b.right - 4 - percent.length * 6, b.y + 18, WHITE)
+        if (board.songs.queue.deck === deck && !deck.playing) { // waiting for its turn
+            p.panel(Box(b.right - 33, b.y + 16, 29, 11), if (millis / 500 % 2 == 0L) SPOT else 0xFFFFB04A.toInt())
+            p.text("NEXT", b.right - 30, b.y + 18, Pixels.INK)
+        } else if (b.w > 120) p.text(percent, b.right - 4 - percent.length * 6, b.y + 18, WHITE)
         p.fill(box, Pixels.INK)
         val done = (deck.needle / track.frames).coerceIn(0.0, 1.0)
         fun place(frame: Double) = box.x + (frame / track.frames * (box.w - 1)).roundToInt().coerceIn(0, box.w - 1)
@@ -342,6 +349,9 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         key(Kind.CUE, deck.spot >= 0, "CUE")
         key(Kind.SYNC, deck.follows != null, "SYNC")
         key(Kind.SONGS, track == null && millis / 400 % 2 == 0L, "SONGS")
+        board.songs.queue.songs.size.let { n -> // how many are lined up
+            if (n > 0) l.box(Kind.SONGS, d).let { c -> val text = min(n, 99).toString(); val w = text.length * 6 + 5; p.panel(Box(c.right - w + 2, c.y - 5, w, 11), SPOT); p.text(text, c.right - w + 5, c.y - 3, Pixels.INK) }
+        }
         key(Kind.SHORTER, false, "-")
         key(Kind.LONGER, false, "+")
         val wide = l.box(Kind.LOOP, d).w > 44
@@ -461,7 +471,13 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         cap(p, Box(c.x + ((c.w - Board.CAP) * board.mixer.crossfader).roundToInt(), c.y + 2, Board.CAP, c.h - 4), 0, false)
     }
 
-    /** A clip button: hold it to grab a bit of what is playing, and after that press it to play that. */
+    /** A little microphone. */
+    private fun mic(p: Pixels, x: Int, y: Int, c: Int) {
+        p.disc(x, y - 3, 2, c); p.fill(x - 2, y - 3, 5, 3, c)
+        p.fill(x - 4, y - 1, 1, 2, c); p.fill(x + 4, y - 1, 1, 2, c); p.fill(x - 3, y + 1, 7, 1, c); p.fill(x, y + 2, 1, 2, c); p.fill(x - 2, y + 4, 5, 1, c)
+    }
+
+    /** A clip button: hold it and talk, and after that press it to hear that over the music. */
     private fun drawClip(p: Pixels, b: Box, i: Int, down: Boolean, millis: Long) {
         val clip = board.mixer.clips[i]
         val recording = board.songs.clip == i
@@ -471,11 +487,19 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         val red = 0xFFFF3B6B.toInt()
         if (recording) {
             p.fill(b.x + 1, top + 1, b.w - 2, b.h - 5, red)
-            p.disc(b.x + 9, cy, if (millis / 300 % 2 == 0L) 4 else 3, WHITE)
-            p.text("GRAB", b.x + 18, cy - 3, WHITE)
+            val part = board.songs.clipPart
+            if (part < 0) return p.centred("WAIT", b.cx, cy - 3, WHITE) // the mic is still opening
+            p.fill(b.x + 1, top + b.h - 8, ((b.w - 2) * part).toInt(), 4, WHITE) // how much of it is full
+            val loud = (2 + 9 * sqrt(board.songs.voice)).toInt().coerceAtMost(8) // and that it hears you
+            p.disc(b.x + 12, cy - 2, loud, 0xFFFF8FA8.toInt())
+            mic(p, b.x + 12, cy - 2, WHITE)
+            p.text("TALK", b.x + 24, cy - 5, WHITE)
         } else if (clip == null) {
-            p.disc(b.x + 9, cy, 4, LIGHT[i]); p.disc(b.x + 9, cy, 2, red)
-            p.text("HOLD", b.x + 18, cy - 3, LIGHT[i])
+            val two = b.h >= 26
+            val y = if (two) cy - 5 else cy
+            mic(p, b.x + 8, y, LIGHT[i])
+            p.text("VOICE", b.x + 17, y - 3, WHITE)
+            if (two) p.centred("HOLD", b.cx, y + 8, LIGHT[i])
         } else {
             val clear = board.clearing(i, millis)
             if (clear > 0) {
@@ -492,11 +516,13 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
     }
 
-    private fun drawList(p: Pixels, l: Layout, d: Int) {
+    private fun drawList(p: Pixels, l: Layout, d: Int, millis: Long) {
         val body = l.bodies[d]
         p.panel(body, 0xFF35339F.toInt())
         p.fill(body.x + 1, body.y + 1, body.w - 2, 2, LIGHT[d])
-        p.text("PICK A SONG", body.x + 7, body.y + 7, WHITE)
+        val queue = board.songs.queue
+        p.text(if (queue.songs.isEmpty()) "TAP PLAYS, + QUEUES" else "${queue.songs.size} IN QUEUE", body.x + 7, body.y + 7, WHITE)
+        if (queue.songs.isNotEmpty()) p.text("CLEAR", body.right - 55, body.y + 7, SPOT)
         p.text("X", body.right - 13, body.y + 7, LIGHT[d])
 
         val area = l.listArea(d)
@@ -520,12 +546,19 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             page.disc(12, row.cy, 5, art.labels[song.label].let { it.px[it.w * 30 + 14] })
             page.disc(12, row.cy, 1, WHITE)
             val asking = own && board.removing === song
-            val room = Box(25, max(0, row.y), row.w - 25 - if (own) 24 else 4, row.h)
-            page.draw(titles.getOrPut(song.title) { write(song.title) }, room.x, row.cy - 3, room)
+            val room = Box(25, max(0, row.y), row.w - 27 - Board.QUEUE - if (own) Board.CROSS else 0, row.h)
+            val words = titles.getOrPut(song.title) { write(song.title) }
+            page.draw(words, room.x - walk(words.w - room.w, millis), row.cy - 3, room)
             if (asking) {
                 page.panel(Box(row.right - 50, row.y + 3, 47, row.h - 6), 0xFFFF4FA8.toInt())
                 page.text("REMOVE?", row.right - 47, row.cy - 3, WHITE)
-            } else if (own) page.text("X", row.right - 15, row.cy - 3, 0xFF8F86FF.toInt())
+            } else {
+                if (own) page.text("X", row.right - Board.QUEUE - 12, row.cy - 3, 0xFF8F86FF.toInt())
+                val place = queue.place(song)
+                val q = Box(row.right - Board.QUEUE, row.y + 3, Board.QUEUE - 4, row.h - 6)
+                page.panel(q, if (place > 0) SPOT else 0xFF473A86.toInt(), if (place > 0) SPOT else 0xFF8F86FF.toInt())
+                if (place > 0) page.centred("$place", q.cx, q.cy - 3, Pixels.INK) else { page.fill(q.cx - 4, q.cy - 1, 9, 2, WHITE); page.fill(q.cx - 1, q.cy - 4, 2, 9, WHITE) }
+            }
         }
         val all = (songs.size + 1) * Board.ROW
         if (all > area.h) page.fill(area.w - 2, (board.scroll * area.h / all).toInt(), 2, area.h * area.h / all, LIGHT[d])
