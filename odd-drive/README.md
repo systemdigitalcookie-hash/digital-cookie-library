@@ -4,15 +4,15 @@ Swipe up and the ball flies. Lean the phone to steer, or drag a finger. Hold a l
 
 There are two maps, and you pick one on the tee.
 
-**Sabah.** One long run with no stops. Everything you land on throws you on faster.
+**Sabah.** The same ball and the same weight as in the forest, in another place.
 
-- The sea at sunset. Hop from turtle to turtle. Land on one just as the dolphins jump and the next hop goes much further. An elephant waits at the end of a good run.
-- Kampung Air, the houses on stilts. Race down the water between them, from roof to roof.
-- Kota Kinabalu at night. Heavy traffic: land on a car or a bus and it throws you on, and a truck's board is a ramp. Then the power goes, and you steer by the ball's own light, the reflectors and the wind.
-- Deep jungle. Proboscis monkeys on vines catch the ball at full speed and whip it on to the next one. You only steer.
-- Gunung Kinabalu. Around and around it, with hornbills to fly behind and shoot past, while the view backs away until you see the whole mountain. Then off the top at 4095 m, all the way down to the sea.
+- The sea at sunset. The waves lift the ball. Hop from turtle to turtle, and land on one just as you tap, and dolphins carry you further. An elephant waits at the end of a good run.
+- Kampung Air, the houses on stilts, and then straight through a longhouse: in at the front, along the wooden floor past doors and gongs, and out over the water. In the middle is a springy floor for dancing. Jump for the thing that hangs above it.
+- Kota Kinabalu at night. A real road with lanes, crossings and a few cars. Land on one and it throws you on, and a truck's board is a ramp. Then the power goes, and the fireflies you gathered light the way.
+- Deep jungle. Roll between the trunks, over moss and roots. Now and then a proboscis monkey on a vine catches the ball: you drop, it gets heavy, and he flings you up and to the side you lean to.
+- Gunung Kinabalu. Around and around it, past ferns, pitcher plants and waterfalls, with a hornbill to fly behind and shoot past, while the view backs away until you see the whole mountain. Then off the top at 4095 m, all the way down to the sea.
 
-There is wind here instead of flowers. Fly through a curl and it comes along as a ribbon, with the sound of a gong. More ribbons, more speed. Hit something and some of it blows away. Tap just as you land for a bigger hop.
+Every place has something calm to gather, the way the forest has petals: bubbles, paper lanterns, fireflies, seed fluff and mist. They part when you come, drift along with you and protect you, and where one place ends they turn into the next kind. Each has its own soft sound, and together they play one tune.
 
 After about two minutes a portal opens with the other map inside. Arrows point at it. Fly in, or leave it. It works both ways.
 

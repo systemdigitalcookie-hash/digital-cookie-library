@@ -64,12 +64,20 @@ const Snd = (() => {
   A.whoosh = now((t, n) => { hiss(t, .42, .34 + n * .03, 380, 1.1, 2400 + n * 420, 'bandpass', .12); });
   A.dolphins = now(t => { for (const d of [0, .12, .2]) tone(1700 + d * 2600, t + d, .13, .09, 'sine', 3300 + d * 1800, .01); });
   A.boom = now(t => { tone(90, t, .8, 1, 'sine', 28); hiss(t, 1.5, .8, 1600, .5, 240); hiss(t + .1, 1.1, .4, 5600, .6, 1800); });
-  A.gale = now(t => { hiss(t, 1.3, .6, 300, .9, 5200, 'bandpass', .25); [0, 5, 10, 15].forEach((n, i) => gongs(note(n), t + i * .07, .2, 1.4)); tone(60, t, .7, .7, 'sine', 140); });
   A.door = now(t => { [12, 14, 17, 19, 22].forEach((n, i) => pluck(note(n), t + i * .12, .12, .9)); tone(220, t, 1.2, .1, 'triangle', 660, .2); });
   A.falling = now(t => { hiss(t, 4.6, .5, 300, .8, 3600, 'bandpass', .8); tone(1500, t, 4.4, .07, 'sine', 240, .1); });
   // Gongs, small ones in a row, like the kulintangan of Sabah. They answer the wind
   function gongs(f, t, v, d = .8) { for (const [k, a, e] of [[1, v, 1], [1.51, v * .4, .6], [2.02, v * .5, .7], [2.74, v * .22, .35], [4.1, v * .12, .2]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * k * 1.012, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .05); env(g, t, .003, a, d * e); o.connect(g); g.connect(out); g.connect(echo); o.start(t); o.stop(t + d * e + .1); } }
-  let lastGong = 0, step = 0; const RIFF = [5, 7, 8, 7, 5, 3, 5, 8, 10, 8, 7, 5, 3, 5, 2, 3]; A.gong = now((t, flow) => { if (t - lastGong < .07) return; lastGong = t; const n = RIFF[step++ % 16] + (flow > .62 ? 5 : 0); gongs(note(n), t, .15 + flow * .05, .5 + flow * .4); if (step % 4 == 0) gongs(note(n - 5), t, .1, 1); hiss(t, .2, .1 + flow * .1, 900, .9, 3000 + flow * 2000, 'bandpass', .04); });
+  // What you gather sounds soft, and every place has its own instrument. They all play the one walk up and down the same five notes, so the tune goes on from place to place
+  let lastSoft = 0; A.soft = now((t, n) => { if (t - lastSoft < .09) return; lastSoft = t; walk += [1, 1, -1, 2, -2, 1, -1][Math.random() * 7 | 0]; if (walk > 12) walk = 8; if (walk < 2) walk = 5; const f = note(walk);
+    if (n == 3) { tone(f * .94, t, .16, .17, 'sine', f * 1.02, .006); tone(f * 2, t + .03, .3, .05, 'sine', f * 2.02, .01); hiss(t, .05, .03, 2600, 2, 4200); } // a bubble: round, and it slides up
+    else if (n == 7) { for (const [k, v, d] of [[1, .15, 1.1], [2.01, .06, .8], [3.02, .025, .5]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * k; env(g, t, .012, v, d); o.connect(g); g.connect(out); g.connect(echo); o.start(t); o.stop(t + d + .1); } } // a lantern: a small warm bell
+    else if (n == 4) { pluck(f * 2, t, .07, .3); pluck(f * 3, t + .05, .03, .25); } // a firefly: high, and gone
+    else if (n == 5) { tone(f, t, .34, .13, 'triangle', f * .995, .045); hiss(t, .3, .035, f * 2, 5, f * 2, 'bandpass', .05); } // fluff: a breath on a bamboo flute
+    else { for (const [k, v] of [[.5, .1], [1, .09], [1.503, .045]]) tone(f * k, t, .9, v, 'sine', f * k, .12); } }); // mist: it swells, and fades
+  A.gongs = now(t => [5, 7, 9].forEach((n, i) => gongs(note(n), t + .3 + i * .09, .16, 1.2)));
+  A.board = now((t, w) => { tone(190, t, .09, .35 + .3 * w, 'triangle', 120); tone(310, t + .012, .05, .16, 'triangle', 240); hiss(t, .05, .14, 1100, .9, 500); }); // on wood
+  A.creak = now(t => { tone(240, t, .7, .05, 'sawtooth', 130, .1); hiss(t, 1, .2, 260, 1.1, 1500, 'bandpass', .5); }); // the vine takes the weight
   let mute = 0;
   A.tick = now(t => tone(1800, t, .02, .1, 'square', 1200));
   return A;
