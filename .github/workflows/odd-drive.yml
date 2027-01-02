@@ -40,7 +40,7 @@ jobs:
           echo "::notice title=shots::$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input /tmp/blob.json --jq .sha)"
   perf:
     runs-on: ubuntu-latest
-    strategy: { matrix: { part: [2] } }
+    strategy: { matrix: { part: [1, 2] } }
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }

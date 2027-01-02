@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Odd Drive</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"><title>Odd Drive</title>
 <style>
 @font-face{font-family:Jersey;src:url(jersey20.woff2)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;touch-action:none;overflow:hidden;background:#15161d;font:26px/1.05 Jersey,monospace;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:absolute;will-change:transform;image-rendering:pixelated;touch-action:none}[hidden]{display:none!important}
 div{pointer-events:none}
+/* The picture is wider than the screen, so that it can lean. This cuts it off at the edge: if it stuck out, the phone would zoom the page to make room for it */
+#glass{position:fixed;inset:0;overflow:hidden;contain:strict;pointer-events:auto}
 #hint{position:absolute;left:14px;right:14px;bottom:44px;max-width:460px;margin:auto;background:#14181df2;color:#f6ead0;border:2px solid #a9cfc6;box-shadow:0 0 0 3px #14181d;padding:17px 16px 13px}
 #hint{border-color:#ffd9a0;color:#ffd9a0;text-align:center;padding:11px 14px 14px;font-size:28px}
 #word{position:absolute;left:0;right:0;top:19%;text-align:center;color:#fff8e0;text-shadow:3px 3px 0 #15161d,-2px 0 0 #15161d,0 -2px 0 #15161d;font-size:66px;line-height:.95;animation:pop .28s steps(5)}
@@ -15,5 +17,5 @@ div{pointer-events:none}
 #maps button{pointer-events:auto;font:30px/1 Jersey,monospace;color:#f6ead0;background:#14181dd9;border:2px solid #6a7a8a;box-shadow:0 0 0 3px #14181d;padding:13px 20px 15px;min-width:132px}
 #maps button.on{background:#ffd9a0;color:#2a1a3a;border-color:#fff4d8}
 @keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.15)}}
-</style></head><body><canvas id="c" aria-label="A golf ball on a tee. Swipe up to hit it."></canvas><div id="maps"><button data-map="sabah">SABAH</button><button data-map="wild">FOREST</button></div><div id="far" hidden></div><div id="word" hidden></div><div id="hint" hidden></div><div id="test" hidden></div>
+</style></head><body><div id="glass"><canvas id="c" aria-label="A golf ball on a tee. Swipe up to hit it."></canvas></div><div id="maps"><button data-map="sabah">SABAH</button><button data-map="wild">FOREST</button></div><div id="far" hidden></div><div id="word" hidden></div><div id="hint" hidden></div><div id="test" hidden></div>
 <script src="art.js"></script><script src="feel.js"></script><script src="look.js"></script><script src="club.js"></script><script src="sound.js"></script><script src="town.js"></script><script src="flight.js"></script><script src="climb.js"></script><script src="sabah.js"></script><script src="range.js"></script><script src="game.js"></script></body></html>

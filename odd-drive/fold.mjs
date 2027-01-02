@@ -7,7 +7,7 @@ const send = (method, params = {}) => new Promise(r => { open[++id] = r; ws.send
 await send('Runtime.enable'); await send('Page.enable'); const size = (w, h, d) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: true });
 const deaf = (await send('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('resize', e => { if (window.deaf) e.stopImmediatePropagation(); }, true);" }));
 // how many times the screen is filled: 1 is right, 3 is what Thomas saw
-const fill = () => ev("(()=>{const r=cv.offsetWidth*VW/W/visualViewport.width,q=cv.offsetHeight*VH/H/visualViewport.height;return [r.toFixed(2),q.toFixed(2),VW+'x'+VH,mode].join(' ')})()");
+const fill = () => ev("(()=>{const r=cv.offsetWidth*VW/W/visualViewport.width,q=cv.offsetHeight*VH/H/visualViewport.height;return [r.toFixed(2),q.toFixed(2),VW+'x'+VH,mode,'inner '+innerWidth,'scale '+visualViewport.scale.toFixed(2)].join(' ')})()");
 const shot = async n => writeFileSync(`/tmp/shots/${n}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 const out = {}; for (const [n, dir] of [['old', process.argv[2]], ['new', process.argv[3]]]) { const o = out[n] = {}; const load = async (...s) => { await size(...s); await send('Page.navigate', { url: 'file://' + dir + '/index.html' }); await wait(2500); await ev("hit(14,0);0"); await wait(700); };
   await load(904, 2231, 1); await size(301, 744, 3); await wait(400); o.densityLate = await fill();
@@ -15,4 +15,5 @@ const out = {}; for (const [n, dir] of [['old', process.argv[2]], ['new', proces
   await load(725, 870, 2.5); await size(344, 850, 2.625); await wait(400); o.folded = await fill(); await size(725, 870, 2.5); await wait(400); o.unfolded = await fill();
   await load(725, 870, 2.5); await ev('deaf=true;0'); await size(344, 850, 2.625); await wait(400); o.foldedNotTold = await fill();
   await load(301, 744, 3); await send('Emulation.setPageScaleFactor', { pageScaleFactor: 3 }); await wait(400); o.zoomed = await fill() + ' zoom ' + await ev('visualViewport.scale'); }
+for (const [n, dir] of [['old', process.argv[2]], ['new', process.argv[3]]]) { await size(301, 744, 3); await send('Page.navigate', { url: 'file://' + dir + '/index.html' }); await wait(2500); await ev('hit(14,0);0'); await ev("lean=()=>{Ball.steer=Math.sin(Ball.t*3)>0?1:-1};window.SE=new Set;(f=>f(f))(f=>requestAnimationFrame(()=>{SE.add(innerWidth);f(f)}));0"); const bad = []; for (let i = 0; i < 24; i++) { await size(...[[725, 870, 2.5], [344, 850, 2.625], [301, 744, 3]][i % 3]); await wait(140 + i * 17); const k = await fill(); if (!/^1.00 1.00/.test(k)) bad.push(k); } out[n].foldingWhileLeaning = bad.length + ' of 24 wrong ' + (bad[0] ?? ''); out[n].widthsSeen = await ev('SE.size'); await shot('lean-' + n); }
 console.log('::notice title=fold::' + JSON.stringify({ ...out, errors: errors.slice(0, 4) })); process.exit(0);
