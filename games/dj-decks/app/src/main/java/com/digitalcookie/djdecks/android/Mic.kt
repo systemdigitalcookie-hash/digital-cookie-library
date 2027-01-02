@@ -29,9 +29,12 @@ class Mic(context: Context, private val rate: Int) {
         private set
     @Volatile private var on = true
     private val record: AudioRecord?
+    /** Whether the phone's own speaker can be heard in it. */
+    val hearsSpeaker: Boolean
 
     init {
         val headphones = context.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADPHONES }
+        hearsSpeaker = !headphones
         // Without headphones the music comes back in through the mic, so use the input that takes out the phone's own sound.
         val source = if (headphones) MediaRecorder.AudioSource.MIC else MediaRecorder.AudioSource.VOICE_COMMUNICATION
         record = open(source) ?: open(MediaRecorder.AudioSource.MIC)

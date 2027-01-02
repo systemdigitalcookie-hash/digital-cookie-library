@@ -28,6 +28,28 @@ class Party(private val board: Board) {
     /** When the beat last came crashing back. */
     var droppedAt = Long.MIN_VALUE / 2
         private set
+    /** How far the DROP button has wound the room up, 0..1, and whether it holds its breath for the beat. */
+    val climb get() = board.mixer.rise.height
+    val hush get() = board.mixer.rise.stage == Rise.Stage.HUSH
+    /** When the button last let everything loose, and from how high. */
+    var slammedAt = Long.MIN_VALUE / 2
+        private set
+    /** When her eyes last flashed across the stage, and how she looked. */
+    var cutAt = Long.MIN_VALUE / 2
+        private set
+    var cutEyes = Eyes.FOCUS
+        private set
+    /** The colour and strength, 0..1, of the room lights. Never more than three flashes a second. */
+    val lampColour get() = LAMPS[Math.floorMod(floor(beat / lampBeats).toLong(), LAMPS.size.toLong()).toInt()]
+    val lamp get() = if (!board.songs.lights || lead == null || hush) 0f
+        else ((1 - (beat / lampBeats).let { it - floor(it) }) .let { it * it } * (.45 + .55 * strength)).toFloat()
+    private val lampBeats get() = if ((lead?.bpm ?: 0.0) > 175) 2 else 1
+    /** FEVER: on once the moves are good enough, until they have been lacking for a while. */
+    var fever = false
+        private set
+    /** How hot it looks, 0..1, gliding. */
+    var heat = 0f
+        private set
     /** How cool the last few moves were, 0..1. It sinks slowly by itself. */
     var hype = 0.0
         private set
@@ -37,6 +59,8 @@ class Party(private val board: Board) {
     var shout: Shout? = null
         private set
 
+    private var drops = 0
+    private var hits = 0
     private var last = -1L
     private var seenMoment = Long.MIN_VALUE
     private var bestWord = 0
@@ -57,7 +81,7 @@ class Party(private val board: Board) {
         val before = (lead?.punch(-4.5, -.6) ?: 0.0) / usual
         strength += (min(1.0, now * .6) - strength) * min(1.0, dt * 3)
         dreamy = lead != null && lead!!.punch(-1.5, 1.5) < .55 * usual
-        if (lead?.held == false && now > .85 && now > 1.6 * before && lead!!.seconds > 5 && millis - droppedAt > 8000) {
+        if (lead?.held == false && now > .85 && now > 1.6 * before && lead!!.seconds > 5 && millis - droppedAt > 8000 && climb == 0f && !hush) {
             droppedAt = millis
             say("DROP!", millis, -1)
             hype = min(1.0, hype + .2)
@@ -72,9 +96,24 @@ class Party(private val board: Board) {
         }
         hype = (hype - dt * .035).coerceIn(0.0, 1.0)
 
+        val rise = board.mixer.rise
+        if (rise.hits != hits) { hits = rise.hits; board.feel(Board.Touch.TICK) }
+        if (rise.drops != drops) {
+            drops = rise.drops
+            board.feel(Board.Touch.THUD)
+            slammedAt = millis
+            hype = min(1.0, hype + .06 + .36 * rise.power)
+            if (rise.power > .2f) { droppedAt = millis; say("DROP!", millis, -1) }
+            if (rise.power > .4f) cut(Eyes.FOCUS, millis)
+        }
+        val wasHot = fever
+        fever = if (fever) hype > .3 else hype >= .7
+        if (fever && !wasHot) cut(Eyes.STAR, millis)
+        heat += ((if (fever) 1f else max(0.0, (hype - .3) * .9).toFloat()) - heat) * min(1.0, dt * 2.5).toFloat()
+
         // Each step up earns a better word, once, until things have calmed down.
         val step = when { hype >= .95 -> 4; hype >= .7 -> 3; hype >= .45 -> 2; hype >= .22 -> 1; else -> 0 }
-        if (step > bestWord) { bestWord = step; say(WORDS[step - 1], millis, -1) }
+        if (step > bestWord) { if (step == 4) cut(Eyes.SMIRK, millis); bestWord = step; if (millis - slammedAt > 900 || step >= 3) say(WORDS[step - 1], millis, -1) }
         if (hype < .1) bestWord = 0
         if (bestWord == 4 && hype < .6) bestWord = 2
     }
@@ -104,9 +143,14 @@ class Party(private val board: Board) {
         faderWas = x
     }
 
+    private fun cut(eyes: Eyes, millis: Long) { if (millis - cutAt > 4000) { cutAt = millis; cutEyes = eyes } }
+
     private fun say(text: String, millis: Long, deck: Int) { shout = Shout(text, millis, deck) }
 
-    private companion object { val WORDS = listOf("NICE!", "COOL!", "ON FIRE!", "LEGEND!") }
+    private companion object {
+        val LAMPS = intArrayOf(0xFFFF7CC6.toInt(), 0xFF8BEBFF.toInt(), 0xFFB9A2FF.toInt())
+        val WORDS = listOf("NICE!", "COOL!", "FEVER!", "LEGEND!")
+    }
 }
 
 /** Bits of light and paper that fly, fall and fade. */

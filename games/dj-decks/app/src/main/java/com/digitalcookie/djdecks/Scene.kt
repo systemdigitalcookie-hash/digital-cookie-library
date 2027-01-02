@@ -47,6 +47,7 @@ class Scene(private val board: Board, private val art: Art, private val write: (
     val party = Party(board)
     private val dj = Dj(board, party, art)
     private val flair = Flair(board, party)
+    private val fires = List(2) { Fire(72, 12) }
     private val titles = HashMap<String, Pixels>()
 
     fun draw(out: Pixels, millis: Long) {
@@ -74,6 +75,8 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         out.fill(l.w / 2 - 2, top - 3, 4, 1, WHITE)
         drawMixer(out, l, millis)
         flair.over(out, l, millis)
+        drawDrop(out, l, millis)
+        flair.lamps(out)
     }
 
     /** Sky, drifting clouds, city, the DJ, and the notes that rise while a song plays. */
@@ -96,7 +99,11 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         flair.under(s, millis)
         val x = (s.w - art.body.w) / 2
         val y = max(-2, l.waves[0].y * FINE - art.body.h + 8)
-        dj.show(s, x, y)
+        // the whole stage jolts when the drop lands
+        val jolt = (millis - party.slammedAt).let { if (it in 0..300) (5 * (1 - it / 300f) * sin(it / 18f)).roundToInt() else 0 }
+        dj.show(s, x + jolt, y)
+        flair.dim(s)
+        cutIn(s, l, millis)
         val beat = party.beat
         val part = party.part
         if (party.lead != null) for (back in 0..3) {
@@ -106,6 +113,41 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             val nx = s.w / 2 + side * (136 + 30 * age + 6 * sin(age * 9 + n)).roundToInt()
             note(s, nx, y + 130 - (110 * age).roundToInt(), NOTES[Math.floorMod(n, 3L).toInt()], Math.floorMod(n, 4L) < 2)
         }
+    }
+
+    private val closeUps = HashMap<Eyes, Pixels>()
+
+    /** A strip of manga across the stage: her eyes, close, with the world rushing by. Behind every button. */
+    private fun cutIn(s: Pixels, l: Layout, millis: Long) {
+        val age = millis - party.cutAt
+        if (age !in 0..CUT) return
+        val face = closeUps.getOrPut(party.cutEyes) {
+            val whole = Pixels(art.face.w, art.face.h)
+            for (p in listOf(art.back, art.face)) whole.draw(p, 0, 0)
+            whole.draw(art.eyes[party.cutEyes.ordinal], 68, 92)
+            whole.draw(art.hair, 0, 0)
+            Pixels(176 * 2, 52 * 2).also { big -> for (y in 0 until big.h) for (x in 0 until big.w) big.px[y * big.w + x] = whole.px[(y / 2 + 99) * whole.w + x / 2 + 40] }
+        }
+        val bottom = l.waves[0].y * FINE - 4
+        val top = max(l.info[0].bottom * FINE - 2, bottom - face.h)
+        val open = min(1f, min(age / 80f, (CUT - age) / 110f))
+        val half = ((bottom - top) / 2 * open).toInt()
+        val mid = (top + bottom) / 2
+        if (half < 2) return
+        for (y in mid - half until mid + half) for (x in 0 until s.w) {
+            val at = (y - top).toFloat() / (bottom - top)
+            s.px[y * s.w + x] = if (at + (x * 7 + y * 13) % 5 * .04f > .55f) 0xFF7A1FA8.toInt() else 0xFFC22E9A.toInt()
+        }
+        for (i in 0 until 26) { // speed lines
+            val y = mid - half + 3 + (i * 37) % max(1, 2 * half - 6)
+            val long = 60 + (i * 53) % 140
+            val x = s.w - ((millis * (3 + i % 4) / 2 + i * 211) % (s.w + long)).toInt()
+            s.fill(x, y, long, 1 + i % 2, if (i % 3 == 0) WHITE else if (i % 3 == 1) 0xFFFFB0DC.toInt() else 0xFF8BEBFF.toInt())
+        }
+        // she comes in fast, then hardly moves
+        val slide = (-260 * exp(-age / 55f) + age / 45f).roundToInt()
+        s.draw(face, (s.w - face.w) / 2 + slide, mid - face.h / 2, Box(0, mid - half, s.w, 2 * half))
+        for ((y, c, h) in listOf(Triple(mid - half - 4, Pixels.INK, 4), Triple(mid + half, Pixels.INK, 4), Triple(mid - half, WHITE, 2), Triple(mid + half - 2, WHITE, 2))) s.fill(0, y, s.w, h, c)
     }
 
     private fun note(s: Pixels, x: Int, y: Int, c: Int, pair: Boolean) {
@@ -136,16 +178,17 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         p.fill(m.x + 1, m.y + 1, m.w - 2, 2, 0xFF8F86FF.toInt())
         for (d in 0..1) {
             val knob = l.box(Kind.BASS, d)
-            p.centred("BASS", knob.cx, knob.y - 10, WHITE)
+            if (l.words) p.centred("BASS", knob.cx, knob.y - 10, WHITE)
             for (i in -4..4) {
                 val a = i * .58
                 p.fill(knob.cx + (sin(a) * (knob.w / 2 + 2)).roundToInt(), knob.cy - (cos(a) * (knob.w / 2 + 2)).roundToInt(), 2, 2, LIGHT[d])
             }
             val fader = l.box(Kind.VOLUME, d)
-            p.centred("VOL", fader.cx, fader.y - 9, WHITE)
+            if (l.words) p.centred("VOL", fader.cx, fader.y - 9, WHITE)
             p.fill(fader.cx - 2, fader.y + 4, 4, fader.h - 8, Pixels.INK)
             for (i in 0..4) p.fill(fader.cx - 9, fader.y + 6 + i * (fader.h - 13) / 4, 5, 1, LIGHT[d])
         }
+        if (!l.words) "BASS".forEachIndexed { i, c -> p.centred(c.toString(), m.cx, l.box(Kind.BASS).y - 1 + i * 8, WHITE) }
         val x = l.box(Kind.CROSSFADER)
         p.panel(x, 0xFF35339F.toInt())
         p.fill(x.x + 5, x.cy - 1, x.w - 10, 3, Pixels.INK)
@@ -257,6 +300,10 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         val angle = if (track == null) 0.0 else deck.needle / track.rate / Board.SECONDS_PER_TURN * 2 * PI
         fun at(a: Double, far: Double) = (b.cx + cos(a) * far).roundToInt() to (b.cy + sin(a) * far).roundToInt()
         for (i in 0 until 24) at(angle + i * PI / 12, r - 2.5).let { (x, y) -> p.fill(x - 1, y - 1, 2, 2, BODY[d]) }
+        if (track != null && party.heat > .02f && deck.playing) {
+            fires[d].burn(millis, party.heat * (.75f + .25f * party.pulse.toFloat()))
+            fires[d].round(p, b.cx, b.cy, 21, r - 6, angle, if (d == 0) Fire.PINK else Fire.BLUE)
+        }
         if (track != null) {
             // a sticker on the record, to see and to hold
             val (x0, y0) = at(angle - PI / 2, 24.0)
@@ -397,6 +444,8 @@ class Scene(private val board: Board, private val art: Art, private val write: (
             button(p, r, 0, on, down(Kind.CLUB), "CLUB")
             if (on && party.pulse > .5) p.fill(r.x + 3, r.y + 3 + if (down(Kind.CLUB)) 3 else 0, 3, 3, 0xFFFFE36E.toInt())
         }
+        for (i in 0..1) drawClip(p, l.box(Kind.CLIP, i), i, board.pressed(l.controls.first { it.kind == Kind.CLIP && it.deck == i }), millis)
+        button(p, l.box(Kind.LIGHTS), 1, board.songs.lights, down(Kind.LIGHTS), "LIGHTS")
         if (board.songs.hasRecording) l.box(Kind.REPLAY).let { r ->
             val on = mixer.replay.playing
             button(p, r, 1, on, down(Kind.REPLAY), "")
@@ -429,6 +478,63 @@ class Scene(private val board: Board, private val art: Art, private val write: (
         }
         val c = l.box(Kind.CROSSFADER)
         cap(p, Box(c.x + ((c.w - Board.CAP) * board.mixer.crossfader).roundToInt(), c.y + 2, Board.CAP, c.h - 4), 0, false)
+    }
+
+    /** A clip button: a mic to hold while it is empty, and after that the sound itself, to press. */
+    private fun drawClip(p: Pixels, b: Box, i: Int, down: Boolean, millis: Long) {
+        val clip = board.mixer.clips[i]
+        val recording = board.songs.clip == i
+        button(p, b, i, clip != null, down, "")
+        val top = b.y + if (down) 3 else 0
+        val cy = top + (b.h - 3) / 2
+        val red = 0xFFFF3B6B.toInt()
+        if (recording) {
+            val on = board.songs.listening
+            p.fill(b.x + 1, top + 1, b.w - 2, b.h - 5, if (on) red else 0xFF6A5FC9.toInt())
+            p.disc(b.x + 9, cy, if (on && millis / 300 % 2 == 0L) 4 else 3, WHITE)
+            p.text(if (!on) "WAIT" else if (board.songs.micOn) "TALK" else "SONG", b.x + 18, cy - 3, WHITE)
+            if (on) p.fill(b.x + 3, top + b.h - 7, ((b.w - 6) * min(1f, board.songs.voice * 3)).toInt(), 2, WHITE)
+        } else if (clip == null) {
+            p.fill(b.x + 7, cy - 5, 4, 7, WHITE); p.fill(b.x + 5, cy - 1, 1, 3, WHITE); p.fill(b.x + 12, cy - 1, 1, 3, WHITE); p.fill(b.x + 6, cy + 2, 6, 1, WHITE); p.fill(b.x + 8, cy + 3, 2, 2, WHITE)
+            p.text("HOLD", b.x + 18, cy - 3, LIGHT[i])
+        } else {
+            val clear = board.clearing(i, millis)
+            if (clear > 0) {
+                p.fill(b.x + 1, top + 1, ((b.w - 2) * clear).toInt(), b.h - 5, red)
+                p.centred("CLEAR", b.cx, cy - 3, Pixels.INK)
+                return
+            }
+            val part = board.mixer.clips.part(i)
+            for (s in 0 until Clip.SLICES) {
+                val x = b.x + 1 + (b.w - 2 * Clip.SLICES) / 2 + s * 2
+                val tall = max(1, (clip.shape[s] * (b.h - 9)).roundToInt())
+                p.fill(x, cy - tall / 2, 1, tall, if (part >= 0 && s > part * Clip.SLICES) LIGHT[i] else WAVE[i])
+            }
+        }
+    }
+
+    /** The big one. It fills up while it is held, and stays bright while the rest goes dark. */
+    private fun drawDrop(p: Pixels, l: Layout, millis: Long) {
+        val b = l.box(Kind.DROP)
+        val climb = party.climb
+        val down = climb > 0 || party.hush
+        val shake = if (climb > .5f) (millis / 30 % 3 - 1).toInt() else 0
+        val top = b.y + if (down) 3 else 0
+        p.panel(b, if (party.hush) WHITE else 0xFFC2276F.toInt())
+        p.panel(Box(b.x, top, b.w, b.h - 3), if (party.hush) WHITE else 0xFFFF4FA8.toInt())
+        if (!party.hush) {
+            p.fill(b.x + 2, top + 2, b.w - 4, 1, 0xFFFFB0DC.toInt())
+            val full = ((b.w - 2) * climb).roundToInt()
+            p.fill(b.x + 1, top + 1, full, b.h - 5, 0xFFFFC04A.toInt())
+            p.fill(b.x + 1, top + 1, full, 3, 0xFFFFF3B0.toInt())
+            if (full > 1) p.fill(b.x + full - 1, top + 1, 2, b.h - 5, WHITE)
+            // it breathes with the beat, asking to be pressed
+            if (climb == 0f && party.lead != null && party.pulse > .45) { p.fill(b.x + 1, top, b.w - 2, 1, WHITE); p.fill(b.x + 1, top + b.h - 4, b.w - 2, 1, WHITE); p.fill(b.x, top + 1, 1, b.h - 5, WHITE); p.fill(b.right - 1, top + 1, 1, b.h - 5, WHITE) }
+        }
+        val y = top + (b.h - 3) / 2 - 7
+        val text = if (climb >= 1f) "NOW!" else "DROP"
+        for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 2, 1 to 2)) p.centred(text, b.cx + dx + shake, y + dy, if (party.hush) 0xFFFFB0DC.toInt() else Pixels.INK, 2)
+        p.centred(text, b.cx + shake, y, if (party.hush) 0xFFFF4FA8.toInt() else WHITE, 2)
     }
 
     private fun drawList(p: Pixels, l: Layout, d: Int) {
@@ -473,6 +579,8 @@ class Scene(private val board: Board, private val art: Art, private val write: (
 
     private companion object {
         const val WHITE = -1
+        /** How long a cut-in lasts. */
+        const val CUT = 850
         /** The remembered spot. */
         const val SPOT = 0xFFFFE36E.toInt()
         val LOOPED = intArrayOf(0xFF8A2C78.toInt(), 0xFF2A57B5.toInt())

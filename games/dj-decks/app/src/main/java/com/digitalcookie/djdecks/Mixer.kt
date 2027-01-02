@@ -324,6 +324,9 @@ class Mixer {
     @Volatile var crossfader = .5f
     /** AUTO BPM: a deck that starts while the other plays takes over its tempo and beat. */
     @Volatile var auto = true
+    /** The DROP button: works on the decks together, after the crossfader. */
+    val rise = Rise()
+    val clips = Clips()
 
     /** The deck that sets the tempo. */
     val leader get() = decks.firstOrNull { it.playing && it.follows == null } ?: decks.firstOrNull { it.playing }
@@ -349,6 +352,9 @@ class Mixer {
             val to = minOf(from + 16, frames)
             decks[0].addTo(out, from, to, rate, cos(x))
             decks[1].addTo(out, from, to, rate, sin(x))
+            val lead = leader.takeIf { it.playing && it.track != null }
+            rise.run(out, from, to, rate, lead?.beat(), lead?.bpm ?: 120.0)
+            clips.run(out, from, to, rate, lead?.beat())
             replay.addTo(out, from, to, rate, 1f)
         }
         for (i in 0 until frames * 2) out[i] = soft(out[i])

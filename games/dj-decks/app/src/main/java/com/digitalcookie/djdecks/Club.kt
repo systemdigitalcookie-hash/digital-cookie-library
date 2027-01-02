@@ -49,6 +49,11 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
         }
         dancers(p, floor, millis)
 
+        val dark = if (party.hush) 170 else (120 * party.climb).toInt()
+        if (dark > 0) p.tint(0xFF0E0828.toInt(), dark)
+        val after = millis - party.slammedAt
+        if (after in 0..260) p.tint(Flair.FLASH, (100 * (1 - after / 260f)).toInt())
+        if (party.lamp > 0) p.tint(party.lampColour, (95 * party.lamp).toInt())
         if (party.droppedAt != seenDrop) { seenDrop = party.droppedAt; sparks.confetti(p.w, 200, Flair.LIGHTS, 110f) }
         party.shout?.let { if (it.at != seenShout) { seenShout = it.at; if (it.text == "LEGEND!" || it.text == "GOT IT!") sparks.confetti(p.w, 200, Flair.LIGHTS, 110f) } }
         sparks.draw(p, dt, millis)
@@ -96,10 +101,10 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
                 val bar = (deck.needle / track.framesPerBar).toInt() - c * 4
                 val loud = track.full[Math.floorMod(bar, track.full.size)] * .6f + track.low[Math.floorMod(bar, track.low.size)] * .4f
                 (loud * rows).roundToInt().coerceIn(1, rows)
-            }
+            }.let { if (party.hush) 0 else if (party.climb > .02f) max(1, (rows * party.climb).roundToInt()) else it            }
             val x = if (side < 0) edge - 13 - c * 14 else edge + 1 + c * 14
             for (r in 0 until rows) {
-                val colour = if (r >= high) 0xFF35268A.toInt() else if (r > rows * .7) -1 else Pixels.mix(0xFF2FA4F5.toInt(), 0xFFFF4FA8.toInt(), r / (rows * .7f))
+                val colour = if (r >= high) 0xFF35268A.toInt() else if (r > rows * .7) -1 else if (party.fever) Fire.PINK[2 + r * 3 / rows] else Pixels.mix(0xFF2FA4F5.toInt(), 0xFFFF4FA8.toInt(), r / (rows * .7f))
                 p.fill(x, floor - 11 - r * 12, 11, 9, colour)
             }
         }
@@ -150,6 +155,8 @@ class Club(private val board: Board, private val party: Party, dancers: Pixels, 
                 val part = beat - floor(beat)
                 val count = Math.floorMod(floor(beat).toLong(), 64L).toInt()
                 when {
+                    party.hush -> { pose = 1; up = -30.0 } // down low, holding their breath
+                    party.climb > .02f -> { pose = 1; up = -28.0 * party.climb; if (party.climb > .4f) x += (1.6 * sin(millis / 24.0 + id)).roundToInt() }
                     party.lead == null -> { pose = if (millis / 900 % 9 == (id % 9).toLong()) 2 + id % 2 else 0 }
                     scratch != null && abs(scratch.speed) > .4 -> { pose = 4; x += (3 * sin(millis / 28.0 + id)).roundToInt(); up = 3.0 * (id % 3) }
                     roll != null -> { val t = beat / roll.step.second; val q = t - floor(t); pose = if (Math.floorMod(floor(t).toLong(), 2L) == 0L) 5 else 1; up = (4 + 8 * roll.y) * sin(q * PI) }

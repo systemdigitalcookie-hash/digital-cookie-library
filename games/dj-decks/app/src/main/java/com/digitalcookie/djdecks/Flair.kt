@@ -10,17 +10,26 @@ import kotlin.math.sin
 /** What makes the person at the decks feel cool: stage lights, sparks under the fingers, bursts and words. Looks only. */
 class Flair(private val board: Board, private val party: Party) {
     private val sparks = Sparks(260)
+    private val fire = Fire(120, 16)
     private var last = -1L
     private var seenMoment = Long.MIN_VALUE
     private var seenDrop = Long.MIN_VALUE / 2
     private var seenShout = 0L
     private var ringAt = Long.MIN_VALUE / 2
     private var ringDeck = -1
+    private var seenSlam = Long.MIN_VALUE / 2
+    private var slamRing = Long.MIN_VALUE / 2
     private class Trail { val x = FloatArray(14); val y = FloatArray(14); var n = 0 }
     private val trails = List(2) { Trail() }
 
     /** Stage lights behind the DJ. */
     fun under(stage: Pixels, millis: Long) {
+        if (party.heat > .02f) {
+            stage.tint(0xFFFF5A3C.toInt(), (70 * party.heat).toInt())
+            fire.burn(millis, party.heat * (.7f + .3f * party.pulse.toFloat()))
+            fire.standing(stage, board.layout.waves[0].y * Art.FINE - 2, 4, Fire.PINK)
+        }
+        if (party.lamp > 0) stage.tint(party.lampColour, (80 * party.lamp).toInt())
         if (party.lead == null) return
         val lights = if (party.hype > .4 || board.mixer.decks.all { it.playing }) 4 else 2
         val strength = (.1 + .1 * party.strength + .13 * party.pulse * party.strength + .08 * party.hype).toFloat()
@@ -35,6 +44,7 @@ class Flair(private val board: Board, private val party: Party) {
     fun over(p: Pixels, l: Layout, millis: Long) {
         val dt = if (last < 0) 0f else ((millis - last) / 1000f).coerceIn(0f, .1f)
         last = millis
+        suspense(p, l, millis)
         rims(p, l)
         fingers(p, l)
         moments(l, millis)
@@ -46,6 +56,48 @@ class Flair(private val board: Board, private val party: Party) {
         }
         sparks.draw(p, dt, millis)
         words(p, l, millis)
+    }
+
+    /** DROP: the room darkens while it is held and everything is drawn to the button; one flash when it lets go. */
+    private fun suspense(p: Pixels, l: Layout, millis: Long) {
+        val dark = if (party.hush) 185 else (130 * party.climb).toInt()
+        if (dark > 0) p.tint(NIGHT, dark)
+        val after = millis - party.slammedAt
+        if (after in 0..260) p.tint(FLASH, (100 * (1 - after / 260f)).toInt())
+        val b = l.box(Kind.DROP)
+        if (party.climb > 0) repeat(1 + (5 * party.climb).toInt()) {
+            val a = sparks.chance() * 6.283f
+            val far = 90f + 90 * sparks.chance()
+            val x = cos(a) * far
+            val y = sin(a) * far
+            sparks.throwOne(b.cx + x, b.cy + y, -x * 2.2f, -y * 2.2f, .42f, LIGHTS[(sparks.chance() * 4).toInt()], 2, 0f)
+        }
+        if (party.slammedAt != seenSlam) {
+            seenSlam = party.slammedAt
+            if (after < 1000) { sparks.burst(b.cx.toFloat(), b.cy.toFloat(), 70, 320f, LIGHTS, 3, 60f, 1.1f); slamRing = millis }
+        }
+        for (i in 0..2) {
+            val age = (millis - slamRing - i * 90) / 600f
+            if (age in 0f..1f) circle(p, b.cx, b.cy, (20 + 260 * age).roundToInt(), LIGHTS[i], if (age < .4f) 4 else 2)
+        }
+    }
+
+    /** Room lights: a frame of light round the whole screen, in the margin where there are no controls. */
+    fun lamps(p: Pixels) {
+        val k = party.lamp
+        if (k < .05f) return
+        for (i in 0 until 4) {
+            val c = if (i == 0) Pixels.mix(party.lampColour, -1, .5f) else party.lampColour
+            if (k * 1.5f < i / 4f) break
+            p.fill(i, i, p.w - 2 * i, 1, c); p.fill(i, p.h - 1 - i, p.w - 2 * i, 1, c)
+            p.fill(i, i, 1, p.h - 2 * i, c); p.fill(p.w - 1 - i, i, 1, p.h - 2 * i, c)
+        }
+    }
+
+    /** The dark over the scene behind, to go with the decks. */
+    fun dim(stage: Pixels) {
+        val dark = if (party.hush) 185 else (130 * party.climb).toInt()
+        if (dark > 0) stage.tint(NIGHT, dark)
     }
 
     /** The platters' edges light up on the beat, more the better it is going. */
@@ -138,6 +190,8 @@ class Flair(private val board: Board, private val party: Party) {
     }
 
     companion object {
+        const val FLASH = 0xFFE0C8FF.toInt()
+        private const val NIGHT = 0xFF0E0828.toInt()
         val LIGHTS = intArrayOf(0xFFFF7CC6.toInt(), 0xFF8BEBFF.toInt(), 0xFFB9A2FF.toInt(), 0xFFFFE36E.toInt())
         private val GLOW = intArrayOf(0xFFFFB0DC.toInt(), 0xFF8BEBFF.toInt())
         private val SPARK = listOf(intArrayOf(0xFFFF4FA8.toInt(), 0xFFFFB0DC.toInt(), 0xFFFFE36E.toInt()), intArrayOf(0xFF2FA4F5.toInt(), 0xFF8BEBFF.toInt(), 0xFFFFE36E.toInt()))

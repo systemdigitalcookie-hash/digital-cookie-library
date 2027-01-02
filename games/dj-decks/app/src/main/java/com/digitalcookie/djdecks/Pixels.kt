@@ -21,6 +21,17 @@ class Pixels(val w: Int, val h: Int, val px: IntArray = IntArray(w * h)) {
     fun fill(b: Box, c: Int) = fill(b.x, b.y, b.w, b.h, c)
 
     /** A box with clipped corners, an ink line round it and a flat [c] inside. */
+    /** Mixes [c] into every pixel that is there, [part] of 256. */
+    fun tint(c: Int, part: Int) {
+        val rb = (c and 0xFF00FF) * part
+        val g = (c and 0xFF00) * part
+        val keep = 256 - part
+        for (i in px.indices) {
+            val p = px[i]
+            if (p != 0) px[i] = 0xFF000000.toInt() or (((p and 0xFF00FF) * keep + rb ushr 8) and 0xFF00FF) or (((p and 0xFF00) * keep + g ushr 8) and 0xFF00)
+        }
+    }
+
     fun panel(b: Box, c: Int, ink: Int = INK) {
         fill(b.x + 1, b.y, b.w - 2, b.h, ink)
         fill(b.x, b.y + 1, b.w, b.h - 2, ink)
