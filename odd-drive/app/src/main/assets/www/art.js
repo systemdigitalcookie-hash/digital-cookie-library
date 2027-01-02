@@ -9,7 +9,7 @@ const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s 
 const disc = (c, cx, cy, r) => { for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r + r * .8 - y * y)); R(c, cx - w, cy + y, w * 2 + 1, 1); } };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-const mix = (a, b, f) => { a = rgb(a); b = rgb(b); return hex(a.map((v, i) => v + (b[i] - v) * f)); };
+const mixed = new Map(), mix = (a, b, f) => { const k = a + b + f; let c = mixed.get(k); if (!c) { const A = rgb(a), B = rgb(b); if (mixed.size > 20000) mixed.clear(); mixed.set(k, c = hex(A.map((v, i) => v + (B[i] - v) * f))); } return c; };
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const paintOn = (c, fn) => { const old = ctx; ctx = c.getContext('2d'); fn(); ctx = old; return c; };
 
