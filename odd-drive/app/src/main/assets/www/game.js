@@ -41,7 +41,7 @@ Ball.on = { land(v, first) { const w = Math.min(1, v / 20); Snd.thump(.25 + w * 
   door(d) { Snd.door(); Feel.hum(.6); View.early(d.to == 'sabah'); if (d.to == 'sabah') View.sow(); else View.warm(); }, passed() { },
   suck() { Snd.suck(); flash('WHOOOA', 30); for (let i = 0; i < 8; i++) setTimeout(() => Feel.hit(.2 + i * .1), i * 70); }, // the portal has you
   portal() { Snd.tunnel(); wordEl.hidden = true; quick = 0; jolt = 6; for (let i = 0; i < 10; i++) setTimeout(() => Feel.hum(.3 + .07 * i), i * 150); },
-  arrive(n) { View.air.length = 0; View.cam.snap = true; sky = { a: n, b: n, k: 1 }; roll = 0; ALL.map = n == 3 ? 'sabah' : 'wild'; mark(); Snd.arrive(); Feel.hit(1); flash(NAME[n] ?? '', 56); kick = 1.2; View.spray(34, ['#ff8fd8', '#fff0ff', '#a04ae8', '#a8f0ff'], 0, 2); },
+  arrive(n) { View.early(n == 3); View.air.length = 0; View.cam.snap = true; sky = { a: n, b: n, k: 1 }; roll = 0; ALL.map = n == 3 ? 'sabah' : 'wild'; mark(); Snd.arrive(); Feel.hit(1); flash(NAME[n] ?? '', 56); kick = 1.2; View.spray(34, ['#ff8fd8', '#fff0ff', '#a04ae8', '#a8f0ff'], 0, 2); },
   dark(on) { if (on) { Snd.blackout(); Feel.hit(1); setTimeout(() => Feel.hit(.6), 120); flash('BLACKOUT!', 40); jolt = 5; } else { Snd.power(); Feel.hum(.6); flash('LIGHTS ON!', 34); } },
   whirl() { Snd.boost(); flash('UP UP UP!', 34); kick = 1.4; Feel.hum(1); }, top() { Snd.hum(0, 200); testEl.hidden = true; if (Ball.out || Ball.warp) return; Snd.star(); Feel.hum(1); flash('4095 m!', 44); kick = 1; },
   fork(s) { flash(s < 0 ? 'LEFT!' : 'RIGHT!', 24); Snd.boost(); Feel.hit(.8); kick = .6; }, hoop() { Snd.sweet(); Snd.shoot(2); Feel.hum(.8); flash(times('RING'), 20); kick = 1.3; View.spray(24, ['#8ff6e0', '#ffffff', '#fff0a8'], 0, 2); },
